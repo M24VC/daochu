@@ -1,0 +1,10 @@
+name: 功能建議
+description: 想要的功能或地區
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想做什麼，解決什麼問題
+    validations:
+      required: true

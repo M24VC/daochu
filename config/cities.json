@@ -1,0 +1,134 @@
+[
+  {
+    "id": "taipei",
+    "name": "臺北市",
+    "code": "TPE",
+    "batch": 1
+  },
+  {
+    "id": "newtaipei",
+    "name": "新北市",
+    "code": "NTP",
+    "batch": 1
+  },
+  {
+    "id": "taoyuan",
+    "name": "桃園市",
+    "code": "TYN",
+    "batch": 1
+  },
+  {
+    "id": "taichung",
+    "name": "臺中市",
+    "code": "TXG",
+    "batch": 1
+  },
+  {
+    "id": "tainan",
+    "name": "臺南市",
+    "code": "TNN",
+    "batch": 1
+  },
+  {
+    "id": "kaohsiung",
+    "name": "高雄市",
+    "code": "KHH",
+    "batch": 1
+  },
+  {
+    "id": "keelung",
+    "name": "基隆市",
+    "code": "KEL",
+    "batch": 0
+  },
+  {
+    "id": "hsinchu_city",
+    "name": "新竹市",
+    "code": "HSZ",
+    "batch": 2
+  },
+  {
+    "id": "hsinchu_county",
+    "name": "新竹縣",
+    "code": "HSQ",
+    "batch": 2
+  },
+  {
+    "id": "yilan",
+    "name": "宜蘭縣",
+    "code": "ILA",
+    "batch": 2
+  },
+  {
+    "id": "hualien",
+    "name": "花蓮縣",
+    "code": "HUA",
+    "batch": 2
+  },
+  {
+    "id": "taitung",
+    "name": "臺東縣",
+    "code": "TTT",
+    "batch": 2
+  },
+  {
+    "id": "miaoli",
+    "name": "苗栗縣",
+    "code": "MIA",
+    "batch": 3
+  },
+  {
+    "id": "changhua",
+    "name": "彰化縣",
+    "code": "CHA",
+    "batch": 3
+  },
+  {
+    "id": "nantou",
+    "name": "南投縣",
+    "code": "NAN",
+    "batch": 3
+  },
+  {
+    "id": "yunlin",
+    "name": "雲林縣",
+    "code": "YUN",
+    "batch": 3
+  },
+  {
+    "id": "chiayi_city",
+    "name": "嘉義市",
+    "code": "CYI",
+    "batch": 3
+  },
+  {
+    "id": "chiayi_county",
+    "name": "嘉義縣",
+    "code": "CYQ",
+    "batch": 3
+  },
+  {
+    "id": "pingtung",
+    "name": "屏東縣",
+    "code": "PIF",
+    "batch": 3
+  },
+  {
+    "id": "penghu",
+    "name": "澎湖縣",
+    "code": "PEN",
+    "batch": 4
+  },
+  {
+    "id": "kinmen",
+    "name": "金門縣",
+    "code": "KIN",
+    "batch": 4
+  },
+  {
+    "id": "lienchiang",
+    "name": "連江縣",
+    "code": "LIE",
+    "batch": 4
+  }
+]

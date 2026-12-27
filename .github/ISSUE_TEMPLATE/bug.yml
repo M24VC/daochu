@@ -1,0 +1,20 @@
+name: 回報問題
+description: 畫面、操作或資料錯誤
+labels: [bug]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: 座標或網址
+      placeholder: 24.5668, 120.8226
+  - type: textarea
+    id: what
+    attributes:
+      label: 發生什麼事
+      description: 可直接貼截圖
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 瀏覽器與顯示卡

@@ -1,0 +1,41 @@
+name: 檢查
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    name: 檢查
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 內容檢查
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BRANCH: ${{ github.head_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # PR 使用 main 上的檢查程式，改掉自己分支的版本也沒有用
+          if [ -n "$BASE" ]; then
+            git show "$BASE:tools/check.py" > "$RUNNER_TEMP/check.py"
+            python "$RUNNER_TEMP/check.py" --base "$BASE" --branch "$BRANCH" --author "$AUTHOR"
+          else
+            python tools/check.py
+          fi
+      - name: 型別與建置
+        working-directory: landscape/web
+        run: npm ci --no-audit --no-fund && npm run build

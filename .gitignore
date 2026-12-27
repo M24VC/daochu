@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+/data/
+/landscape/data/
+/landscape/out/
+/landscape/work/
+/terrain/out/
+/osm_extract/out/
+/osm_extract/analysis/
+.env*

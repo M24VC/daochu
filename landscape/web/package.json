@@ -1,0 +1,22 @@
+{
+  "name": "daochu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "proj4": "2.19.10",
+    "@msgpack/msgpack": "3.1.2",
+    "earcut": "3.0.2"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/three": "0.180.0",
+    "@types/earcut": "3.0.0",
+    "vite": "7.3.1"
+  }
+}

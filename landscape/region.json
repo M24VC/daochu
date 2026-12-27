@@ -1,0 +1,59 @@
+{
+  "city": "miaoli",
+  "code": "K",
+  "bounds": [
+    228500,
+    2716500,
+    233500,
+    2721500
+  ],
+  "tile": 500,
+  "release": "2026-11-18.0",
+  "osm": "taiwan-261204.osm.pbf",
+  "snapshot": "2026-12-04",
+  "street": null,
+  "horizon": 16000,
+  "levels": [
+    [
+      800,
+      280,
+      100,
+      0,
+      512,
+      0.3
+    ],
+    [
+      1500,
+      500,
+      160,
+      1024,
+      1024,
+      0.6
+    ],
+    [
+      3000,
+      750,
+      220,
+      2048,
+      2048,
+      1
+    ]
+  ],
+  "widths": {
+    "motorway": 11,
+    "trunk": 11,
+    "primary": 12,
+    "secondary": 10,
+    "tertiary": 8,
+    "residential": 5.6,
+    "unclassified": 5,
+    "service": 3.8,
+    "living_street": 4,
+    "track": 2.7,
+    "footway": 1.6,
+    "path": 1.4,
+    "steps": 1.5,
+    "cycleway": 2.1
+  },
+  "streetVersion": "6b83b82430cb7b1e"
+}
