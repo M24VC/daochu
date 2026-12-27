@@ -12,7 +12,7 @@ UNCOUNTED = re.compile(r'(^|/)package-lock\.json$|^landscape/sample/')
 PROTECTED = re.compile(r'^(\.github/|\.githooks/|tools/(check|agent|smoke)\.py$|AGENTS\.md$|LICENSE$|DATA_LICENSES\.md$)')
 ALLOWED = re.compile(
     r'\.(py|ts|js|mjs|json|html|css|md|yml|yaml|txt|csv)$|(^|/)(LICENSE|CODEOWNERS|\.gitignore|\.gitattributes)$'
-    r'|^\.githooks/|^docs/images/[^/]+\.(jpg|png|webp)$|^landscape/sample/region/[^/]+\.bin$'
+    r'|^\.githooks/|^docs/images/[^/]+\.(jpg|png|webp)$|^landscape/sample/region/[^/]+\.bin$|^landscape/sample/shared/[^/]+\.(glb|webp)$'
     r'|^terrain/reference/egm2008_25min_taiwan\.npz$')
 BANNED_PATH = re.compile(r'military|streetview|/work/|/out/', re.I)
 CONTENT = {
