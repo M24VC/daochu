@@ -9,7 +9,7 @@ import sys
 MAX_BYTES = 1 << 20
 MAX_FILES, MAX_LINES = 40, 1500
 UNCOUNTED = re.compile(r'(^|/)package-lock\.json$|^landscape/sample/')
-PROTECTED = re.compile(r'^(\.github/|\.githooks/|tools/(check|agent)\.py$|AGENTS\.md$|LICENSE$|DATA_LICENSES\.md$)')
+PROTECTED = re.compile(r'^(\.github/|\.githooks/|tools/(check|agent|smoke)\.py$|AGENTS\.md$|LICENSE$|DATA_LICENSES\.md$)')
 ALLOWED = re.compile(
     r'\.(py|ts|js|mjs|json|html|css|md|yml|yaml|txt|csv)$|(^|/)(LICENSE|CODEOWNERS|\.gitignore|\.gitattributes)$'
     r'|^\.githooks/|^docs/images/[^/]+\.(jpg|png|webp)$|^landscape/sample/region/[^/]+\.bin$'

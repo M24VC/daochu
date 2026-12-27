@@ -1,15 +1,27 @@
+# 每個生態系合成一個 PR；大改版由維護者另外安排。安全更新不受 ignore 的 update-types 影響。
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /landscape/web
     schedule: {interval: monthly}
     groups:
-      web: {patterns: ['*']}
+      web: {applies-to: version-updates, patterns: ['*']}
+      web-security: {applies-to: security-updates, patterns: ['*']}
+    ignore:
+      - {dependency-name: '*', update-types: ['version-update:semver-major']}
+      # three.js 的 0.x 次版本就可能不相容
+      - {dependency-name: three, update-types: ['version-update:semver-minor']}
+      - {dependency-name: '@types/three', update-types: ['version-update:semver-minor']}
   - package-ecosystem: pip
     directory: /landscape
     schedule: {interval: monthly}
     groups:
-      python: {patterns: ['*']}
+      python: {applies-to: version-updates, patterns: ['*']}
+      python-security: {applies-to: security-updates, patterns: ['*']}
+    ignore:
+      - {dependency-name: '*', update-types: ['version-update:semver-major']}
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: monthly}
+    groups:
+      actions: {patterns: ['*']}

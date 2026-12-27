@@ -13,6 +13,7 @@
    ```
    python tools/check.py
    cd landscape/web && npm ci && npm run build
+   python ../../tools/smoke.py   # 需要 Chrome 與 pip install playwright
    ```
 
 4. 改到畫面時，附同一位置的前後對照圖。
