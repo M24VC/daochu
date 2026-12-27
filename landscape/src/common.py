@@ -1,5 +1,5 @@
 from pathlib import Path
-import os, sys, json, hashlib, shutil
+import os, sys, json, hashlib, shutil, importlib.util
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
@@ -15,8 +15,23 @@ sys.path.insert(0, str(ROOT.parent / "terrain/src"))
 import numpy as np, shapely as sh, terrain_lib as T
 from pyproj import Transformer
 
+# Rasterio wheels ship a compatible PROJ database. Do not inherit an unrelated PostGIS installation.
+spec = importlib.util.find_spec("rasterio")
+if spec and spec.origin:
+    proj_data = Path(spec.origin).parent / "proj_data"
+    if (proj_data / "proj.db").is_file():
+        os.environ["PROJ_DATA"] = os.environ["PROJ_LIB"] = str(proj_data)
+
+
 C = json.loads((ROOT / "region.json").read_text("utf8"))
 CITY = C["city"]
+# Resolve the authoritative key on every run, even when region.json was copied from another area.
+C["code"] = next(
+    t["code"]
+    for t in json.loads((ROOT.parent / "config/cities.json").read_text("utf8"))
+    if t["id"] == CITY
+)
+RULES = C["streetRules"]
 E, N, E1, N1 = C["bounds"]
 W = E1 - E
 H = N1 - N
