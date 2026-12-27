@@ -1,8 +1,19 @@
 import { decode } from '@msgpack/msgpack'
-export async function unpack(path: string): Promise<any> {
+async function read(path: string) {
   const r = await fetch(path)
   if (!r.ok) throw new Error(path + ' ' + r.status)
   return decode(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+}
+// 連線偶爾會中斷，重試兩次，否則那一片會一直空著。
+export async function unpack(path: string): Promise<any> {
+  for (const wait of [400, 1500]) {
+    try {
+      return await read(path)
+    } catch {
+      await new Promise((done) => setTimeout(done, wait))
+    }
+  }
+  return read(path)
 }
 export function height(z: Float32Array, x: number, n: number) {
   const u = Math.min(99.99999, Math.max(0, x / 5)),
