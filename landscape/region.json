@@ -1,6 +1,6 @@
 {
   "city": "miaoli",
-  "code": "K",
+  "code": "MIA",
   "bounds": [
     228500,
     2716500,
@@ -55,5 +55,49 @@
     "steps": 1.5,
     "cycleway": 2.1
   },
-  "streetVersion": "6b83b82430cb7b1e"
+  "streetRules": {
+    "rowMinArea": 300,
+    "rowMinFront": 13,
+    "rowMaxDepth": 32,
+    "bayTarget": 5,
+    "bayMin": 4,
+    "bayMax": 6,
+    "maxFrontDistance": 16,
+    "densityRadius": 85,
+    "stationClearance": 6.4,
+    "roadClearance": 3.8,
+    "referenceLevel": 3.25,
+    "serviceWidths": {
+      "parking_aisle": 3.1,
+      "driveway": 2.8,
+      "alley": 3.0,
+      "passage": 2.8,
+      "other": 3.3
+    },
+    "minWidths": {
+      "service": 2.6,
+      "residential": 4.2,
+      "tertiary": 6.3,
+      "secondary": 8.5,
+      "primary": 10,
+      "living_street": 3.2,
+      "unclassified": 3.8,
+      "pedestrian": 2.6,
+      "track": 2.6
+    },
+    "widths": {
+      "residential": 4.9,
+      "tertiary": 7.2,
+      "secondary": 9,
+      "primary": 11,
+      "living_street": 3.6,
+      "unclassified": 4.4,
+      "pedestrian": 2.8,
+      "track": 2.7
+    }
+  },
+  "planting": {
+    "forest": 0.87,
+    "flowerFraction": 0.035
+  }
 }

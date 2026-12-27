@@ -3,10 +3,11 @@ import math, statistics, os
 
 # Real-time motion and requestAnimationFrame intervals. No synthetic clock.
 code = """([mode,seconds,start])=>new Promise((resolve,reject)=>{
- let a,last,miss=0,frames=[],first=null;const range=tw.config.bounds,w=range[2]-range[0],h=range[3]-range[1];
+ let a,last,miss=0,frames=[],first=null,hidden=0,slow=[];tw.resetPerf?.();const range=tw.config.bounds,w=range[2]-range[0],h=range[3]-range[1];
  function frame(now){
   if(window.loss) return reject(Error('WebGL context lost, measurement invalid'));
-  if(!a){a=last=now}else{frames.push(now-last);last=now}
+  if(document.hidden)hidden++
+  if(!a){a=last=now}else{if(now-last>40)slow.push([now-a,now-last,tw.stats().waiting,document.visibilityState,document.hasFocus()]);frames.push(now-last);last=now}
   const t=Math.min(seconds,(now-a)/1000);
   if(mode==='walk'||mode==='air'){
    const v=start.slice(),d=t*(mode==='walk'?1.45:11);v[0]+=d*Math.sin(v[2]*Math.PI/180);v[1]+=d*Math.cos(v[2]*Math.PI/180);tw.pose(v)
@@ -15,7 +16,7 @@ code = """([mode,seconds,start])=>new Promise((resolve,reject)=>{
    tw.pose([x,y,90*sign,8,-6]);
    for(let m=0;m<=300;m+=1){const px=x+m*sign;if(px>=0&&px<w&&!tw.has(px,y)){miss++;if(!first)first=[t,px,y];break}}
   }
-  if(t>=seconds)resolve({frames,miss,first,state:tw.stats()});else requestAnimationFrame(frame)
+  if(t>=seconds)resolve({frames,miss,first,hidden,slow,state:tw.stats()});else requestAnimationFrame(frame)
  }requestAnimationFrame(frame)
 })"""
 
@@ -70,6 +71,7 @@ def run():
             page.wait_for_timeout(550)
             m0 = memory(cdp)
             r = page.evaluate(code, [mode, dt, v])
+            save(WORK / (label + "-long-" + str(len(rows)) + ".json"), r.pop("slow"))
             fr = r.pop("frames")
             n = len(fr)
             low = sorted(fr, reverse=True)[: math.ceil(n * 0.01)]
