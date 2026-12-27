@@ -2,7 +2,7 @@
 
 Daochu generates a walkable 3D landscape of Taiwan from open data and renders it in the browser. The name is a Mandarin pun: 島處走走 sounds like "walk around everywhere", with "everywhere" spelled using the character for island.
 
-[中文](README.md)
+**[Open the demo](https://daochu.m24vc.com)** · [中文](README.md)
 
 ![Overview of the Miaoli sample](docs/images/overview.jpg)
 
