@@ -1,5 +1,8 @@
 from common import *
 from extras import extra, excluded
+from estimates import infer
+from clearance import road_widths, lower_structure, summary
+from collections import defaultdict
 from collections import Counter
 from shapely import Polygon, LineString, Point
 from shapely.ops import polygonize
@@ -116,7 +119,17 @@ def collect():
     stats["nodes"] = dict(Counter(p[-1] for p in props))
     for k in ["roads", "railways", "barriers", "water"]:
         for ident, t, g in src[k]:
-            if excluded(t) or t.get("tunnel", "no") != "no" or t.get("covered") == "yes":
+            passage = (
+                k == "roads"
+                and t.get("highway") == "service"
+                and (
+                    t.get("tunnel") == "building_passage"
+                    or (t.get("covered") == "yes" and t.get("tunnel", "no") == "no")
+                )
+            )
+            if excluded(t) or (
+                not passage and (t.get("tunnel", "no") != "no" or t.get("covered") == "yes")
+            ):
                 counts["hidden"] += 1
                 continue
             g = g.intersection(REG).difference(zone)
@@ -162,7 +175,7 @@ def collect():
         for ref in d["sources"]:
             if ref.get("dataset") == "OpenStreetMap":
                 osm_h[str(ref["record_id"]).split("@")[0]] = d
-    for source, records in [("osm", src["buildings"]), ("ov", allov)]:
+    for source, records in [("OSM", src["buildings"]), ("OVT", allov)]:
         for i, t, g in records:
             if excluded(t) or zone.intersects(g):
                 counts["rejected"] += 1
@@ -187,7 +200,7 @@ def collect():
             q = geos[idx]
             inter = p.intersection(q).area
             if inter / min(p.area, q.area) > 0.52 or inter / (p.area + q.area - inter) > 0.34:
-                if source == "ov" and build[idx][3] == "osm":
+                if source == "OVT" and build[idx][3] == "OSM":
                     osm_h.setdefault(build[idx][-1], t)
                     if not any(r["dataset"] == "OpenStreetMap" for r in t["sources"]):
                         match.append(p.centroid.distance(q.centroid))
@@ -203,8 +216,35 @@ def collect():
         independent_pairs=len(match),
         pair_median=round(float(np.median(match)), 2) if match else None,
     )
-    ghs = np.load(DATA / "ghs.npy") if (DATA / "ghs.npy").exists() else None
+    records = [build[j] for j in keep]
+    before = set()
+    old_rail = set()
+    old_service = Counter()
+    baseline = []
+    road_tags = {i: t for i, t, g in src["roads"]}
+    for l, k, w, bridge, _, idx in lines:
+        if bridge or w < 2.6:
+            continue
+        q = l.buffer(w / 2, cap_style=2)
+        for j in tree.query(q, predicate="intersects"):
+            if j not in seen:
+                continue
+            area = q.intersection(geos[j]).area
+            if area > 20:
+                before.add(build[j][1])
+                baseline.append([build[j][1], idx, k, round(area, 3)])
+                if k == "rail":
+                    old_rail.add(build[j][1])
+                if k == "service":
+                    old_service[road_tags[idx].get("service", "other")] += 1
+    save(WORK / "baseline-conflicts20.json", baseline)
+    lines, road_summary, by_way = road_widths(lines, records, road_tags)
+    road_summary.update(old_rail20=len(old_rail), old_service20_pairs=dict(old_service))
+    groups = defaultdict(set)
+    operation = Counter()
+    audit_rows = []
     cover = np.load(DATA / "cover.npy")
+    predictions, supports, context = infer(records, lines, land, osm_h, cover)
     buildings = []
     hs = Counter()
     types = Counter()
@@ -214,64 +254,43 @@ def collect():
         (l.buffer(w / 2, cap_style=2), k, i) for l, k, w, b, _, i in lines if not b and w >= 2.6
     ]
     rt = sh.STRtree([r[0] for r in corridors])
-    for j in keep:
+    for order, j in enumerate(keep):
         p, ident, t, source, i = build[j]
-        x, y = p.representative_point().coords[0]
+        prediction = predictions[order]
         seed = zlib.crc32(ident.encode())
-        ov = t if source == "ov" else osm_h.get(i, {})
-        urban = (
-            cover[min(H // 10 - 1, int((y - N) / 10)), min(W // 10 - 1, int((x - E) / 10))] == 50
-        )
-        kind = t.get("building") or t.get("class") or t.get("subtype") or "yes"
-        if kind in ["storage_tank", "silo"]:
-            ty = "tank"
-        elif kind in ["school", "education", "university", "kindergarten"]:
-            ty = "school"
-        elif kind in ["religious", "temple", "shrine"]:
-            ty = "temple"
-        elif kind in ["warehouse", "industrial", "factory", "shed", "barn"] or (
-            kind == "yes" and p.area > 650
-        ):
-            ty = "factory"
-        elif not urban and kind in ["yes", "farm", "house"]:
-            ty = "farm"
-        else:
-            ty = "town"
-        h = num(t.get("height")) if source == "osm" else 0
-        lv = num(t.get("building:levels"))
-        oh = num(ov.get("height"))
-        ol = num(ov.get("num_floors"))
-        if h:
-            how = "osm_h"
-        elif lv:
-            h = lv * 3.25
-            how = "osm_lv"
-        elif oh or ol:
-            h = oh or ol * 3.25
-            how = "ov_h" if oh else "ov_lv"
-        elif ghs is not None and 2 <= ghs[int((y - N) / 100), int((x - E) / 100)] <= 80:
-            h = float(ghs[int((y - N) / 100), int((x - E) / 100)])
-            how = "ghs_area"
-        else:
-            lv = {
-                "school": 3,
-                "factory": 2,
-                "tank": 2,
-                "farm": 1 + seed % 2,
-                "temple": 2,
-                "town": (2 + seed % 3 if p.area > 56 else 1 + seed % 2),
-            }[ty]
-            h = lv * 3.25
-            how = "type"
+        ty = prediction["ty"]
+        h = prediction["h"]
+        lv = prediction["lv"]
+        how = prediction["source"]
         hs[how] += 1
         types[ty] += 1
         hits = set()
-        for k in rt.query(p, predicate="intersects"):
+        intersections = []
+        # Use the same centimetre coordinates as the browser for the impact test, without altering source geometry.
+        footprint = sh.transform(p, lambda xy: np.rint(xy * 100) / 100)
+        if not footprint.is_valid:
+            footprint = sh.make_valid(footprint)
+        for k in rt.query(footprint, predicate="intersects"):
             q, key, rid = corridors[k]
-            area = q.intersection(p).area
+            area = q.intersection(footprint).area
             if area > 0:
                 hits.add("rail" if key == "rail" else "road")
                 conflicts.append([ident, rid, key, round(area, 3)])
+                intersections.append((q, key, rid, area))
+        options, ground, action = lower_structure(
+            footprint, ident, t, ty, h, intersections, supports.get(ident, {}), operation
+        )
+        for q, k, rid, a in intersections:
+            left = q.intersection(ground).area
+            if a > 20:
+                groups["width20"].add(ident)
+                groups[("rail" if k == "rail" else "road") + "20"].add(ident)
+                audit_rows.append([ident, rid, by_way[rid], round(a, 3), action, round(left, 3)])
+            if left > 20:
+                groups["residual20"].add(ident)
+                groups[("rail" if k == "rail" else "road") + "Residual20"].add(ident)
+            if left > 0:
+                groups["groundRail" if k == "rail" else "groundRoad"].add(ident)
         overlap.update(hits)
         shared = []
         ring = list(p.exterior.coords)
@@ -282,16 +301,22 @@ def collect():
             for a, (u, v) in enumerate(zip(ring, ring[1:])):
                 if Point((u[0] + v[0]) / 2, (u[1] + v[1]) / 2).distance(q) < 0.45:
                     shared.append(a)
+        fronts = [i for i in prediction["row"] if i not in shared]
+        if fronts:
+            options["fronts"] = fronts
+            operation["row_objects"] += 1
+            operation["row_edges"] += len(fronts)
         buildings.append(
             (
                 p,
                 ident,
                 ty,
                 round(h, 2),
-                int(lv or ol or max(1, round(h / 3.25))),
+                int(lv),
                 seed,
                 how,
                 sorted(set(shared)),
+                options,
             )
         )
     stats.update(
@@ -300,6 +325,9 @@ def collect():
         intersections=dict(overlap),
         sources=dict(Counter(b[1].split("-")[2] for b in buildings)),
     )
+    stats["clearance"] = summary(groups, before, operation, road_summary)
+    stats["height_context"] = context
+    save(WORK / "clearance20.json", audit_rows)
     save(WORK / "conflicts.json", conflicts)
     dem = T.load(CITY)
     z = dem.heights(*np.meshgrid(np.arange(E, E1 + 1, 20), np.arange(N, N1 + 1, 20)))

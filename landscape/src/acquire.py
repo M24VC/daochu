@@ -142,9 +142,6 @@ def overture(kind):
 
 
 def rasters():
-    import rasterio as rio
-    from rasterio.warp import reproject, Resampling
-    from rasterio.transform import from_origin
 
     wc = DATA / "cover.npy"
     log = []
@@ -195,36 +192,10 @@ def rasters():
         save(DATA / "worldcover.json", log)
         np.save(wc, grid[::-1])
         print("WorldCover", np.unique(grid, return_counts=True), flush=True)
-    gh = DATA / "ghs.npy"
-    if gh.exists():
-        return
-    tag = "GHS_BUILT_H_AGBH_E2018_GLOBE_R2023A_54009_100_V1_0"
-    logs = []
-    a, b, c, d = Transformer.from_crs(3826, "ESRI:54009", always_xy=True).transform_bounds(
-        E, N, E1, N1
-    )
-    grid = np.zeros((H // 100, W // 100), np.float32)
-    for row in range(9 - int(d // 1e6), 10 - int(b // 1e6)):
-        for col in range(19 + int(a // 1e6), 20 + int(c // 1e6)):
-            url = f"https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/GHS_BUILT_H_AGBH_E2018_GLOBE_R2023A_54009_100/V1-0/tiles/{tag}_R{row}_C{col}.zip"
-            try:
-                r = get(url)
-                logs.append([url, r.url, len(r.content), str(datetime.date.today())])
-                save(DATA / "ghs.json", logs)
-                with zipfile.ZipFile(io.BytesIO(r.content)) as z:
-                    name = next(n for n in z.namelist() if n.endswith(".tif"))
-                    with rio.MemoryFile(z.read(name)) as mem, mem.open() as ds:
-                        reproject(
-                            rio.band(ds, 1),
-                            grid,
-                            dst_crs="EPSG:3826",
-                            dst_transform=from_origin(E, N1, 100, 100),
-                            init_dest_nodata=False,
-                        )
-            except (requests.RequestException, zipfile.BadZipFile) as exc:
-                print("GHS unavailable", exc, flush=True)
-                return
-    np.save(gh, grid[::-1])
+    from elevation_inputs import refresh
+
+    refresh("wsf")
+    refresh("ghs", "--retry-ghs" in sys.argv)
 
 
 if __name__ == "__main__":

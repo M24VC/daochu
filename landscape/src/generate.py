@@ -12,17 +12,14 @@ if __name__ == "__main__":
         if key.lower().endswith("proxy") and "127.0.0.1:9" in os.environ[key]:
             del os.environ[key]
     if "--offline" in sys.argv:
-        required = ["building.json", "land_use.json", "cover.npy", "ghs.json"]
+        required = ["building.json", "land_use.json", "cover.npy"]
         missing = [name for name in required if not (DATA / name).is_file()]
         if missing or "--retry-ghs" in sys.argv:
             raise RuntimeError(f"Offline inputs missing or refresh requested: {missing}")
     for layer in ["buildings/building", "base/land_use"]:
         overture(layer)
-    if (
-        not (DATA / "cover.npy").exists()
-        or not (DATA / "ghs.json").exists()
-        or "--retry-ghs" in sys.argv
-    ):
+    if "--offline" not in sys.argv:
+        # A failed download has no success marker. Recheck it on the next online generation.
         rasters()
     extra()
     runs = []
