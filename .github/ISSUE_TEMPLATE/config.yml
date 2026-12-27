@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 地圖資料有錯
+    url: https://www.openstreetmap.org/
+    about: 路名、道路或建物外框錯誤，請直接在 OpenStreetMap 修正

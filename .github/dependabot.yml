@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /landscape/web
+    schedule: {interval: monthly}
+    groups:
+      web: {patterns: ['*']}
+  - package-ecosystem: pip
+    directory: /landscape
+    schedule: {interval: monthly}
+    groups:
+      python: {patterns: ['*']}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
