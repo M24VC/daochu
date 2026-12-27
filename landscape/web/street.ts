@@ -10,7 +10,8 @@ const base = new URL('street/', document.baseURI).href
 export async function prepareStreet() {
   const root = new T.Group(),
     data = await (await fetch(base + 'index.json')).json(),
-    skip = new Set<string>(data.hide)
+    skip = new Set<string>(data.hide),
+    railIDs = new Set<number>(data.rail_ids || [])
   const [a, b, c, d] = data.bound,
     [x, y, h] = data.origin
   const loader = new GLTFLoader(),
@@ -88,7 +89,11 @@ export async function prepareStreet() {
         [i, j + 5],
         [i + 5, j + 5],
       ]) {
-        positions.push(u, sample(u, v) - 1.25, -v)
+        // Keep the backing below adjacent ground as well, even when an overpass crosses a rail tile.
+        let below = sample(u, v)
+        for (const di of [-4, 0, 4])
+          for (const dj of [-4, 0, 4]) below = Math.min(below, sample(u + di, v + dj))
+        positions.push(u, below - 1.25, -v)
         colors.push(0.19, 0.19, 0.17)
       }
       indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2)
@@ -112,6 +117,7 @@ export async function prepareStreet() {
       if (!o.isMesh || o.isInstancedMesh) return
       const g = o.geometry,
         u = o.userData
+      if (u.rail && !railIDs.size) return
       if (u.ground) {
         const p = g.attributes.position
         for (let k = 0; k < p.count; k++) {
@@ -143,7 +149,8 @@ export async function prepareStreet() {
         ps = g.attributes.position
       for (let i = 0; i < arr.length; i += 3) {
         const k = arr[i]
-        if (u.ids ? skip.has(u.meta[u.ids[k]][0]) : distance(ps.getX(k) + X, Y - ps.getZ(k)) < 0)
+        const inside = distance(ps.getX(k) + X, Y - ps.getZ(k)) < 0
+        if (u.ids ? skip.has(u.meta[u.ids[k]][0]) : inside && (!u.rail || railIDs.has(u.rail[k] >>> 0)))
           continue
         idx.push(k, arr[i + 1], arr[i + 2])
       }

@@ -11,7 +11,7 @@ Daochu generates a walkable 3D landscape of Taiwan from open data and renders it
 Early development. The repository includes a 5 × 5 km sample around Miaoli City. No other area has been generated yet.
 
 - Terrain, roads, water, railways and building footprints come from open data.
-- Most building heights are estimated from building type. Facades, roofs and vegetation are procedural and do not show the real appearance.
+- Most building heights are estimated from regional averages on a grid of about 90 m. Facades, signs, street furniture and vegetation are also estimated and do not show the real appearance.
 - Do not use it for navigation, surveying or engineering.
 
 ## Run it locally
@@ -28,7 +28,7 @@ Open http://127.0.0.1:8871/. Drag to look, use WASD to move, F to fly and Shift 
 
 ## How it works
 
-Python scripts merge OpenStreetMap, Overture Maps, ESA WorldCover and Taiwan's 20 m terrain model into 500 m tiles. Each tile stores footprints, types and seeds instead of meshes. Web workers build the geometry in the browser with three.js, which keeps the 25 km² sample under 2 MB.
+Python scripts merge OpenStreetMap, Overture Maps, ESA WorldCover, WSF 3D and Taiwan's 20 m terrain model into 500 m tiles. Each tile stores footprints, types and seeds instead of meshes. Web workers build the geometry in the browser with three.js, which keeps the 25 km² sample at about 2.3 MB, plus about 6.4 MB of shared models and textures.
 
 A single command that rebuilds everything from raw sources does not exist yet.
 
