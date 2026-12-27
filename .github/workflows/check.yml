@@ -39,3 +39,9 @@ jobs:
       - name: 型別與建置
         working-directory: landscape/web
         run: npm ci --no-audit --no-fund && npm run build
+      - name: 產生流程的套件可安裝
+        run: pip install --dry-run --only-binary=:all: -r landscape/requirements.txt
+      - name: 打開網頁
+        run: |
+          pip install playwright==1.60.0
+          python tools/smoke.py

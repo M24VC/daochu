@@ -22,7 +22,7 @@ python tools/agent.py pr -t "標題" -F <說明檔>
 ## 不可以做
 - 推送 `main`、合併 PR、核准 PR、把草稿轉成正式、發版、建立 tag、部署。
 - force push、改寫已推送的紀錄、刪別人的分支。
-- 改 `.github/`、`tools/check.py`、`tools/agent.py`、`AGENTS.md`、授權檔。需要改就在 PR 說明提出。
+- 改 `.github/`、`tools/check.py`、`tools/agent.py`、`tools/smoke.py`、`AGENTS.md`、授權檔。需要改就在 PR 說明提出。
 - 對外發言：回覆或關閉 issue、留言、邀請協作者、改庫的設定。
 - 放寬或跳過檢查、刪測試、改門檻來讓 PR 通過。
 - 為了增加活動紀錄而提交，或修改提交日期。
