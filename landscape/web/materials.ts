@@ -1,24 +1,113 @@
 import * as T from 'three'
 import { hash } from './world'
+const loader = new T.TextureLoader()
+const [finish, crowns] = await Promise.all(
+  ['finishes', 'canopy'].map((f) => loader.loadAsync(new URL(`shared/${f}.webp`, document.baseURI).href)),
+)
+for (const t of [finish, crowns]) {
+  t.colorSpace = T.SRGBColorSpace
+  t.wrapS = t.wrapT = T.RepeatWrapping
+  t.anisotropy = 4
+}
+const atlasCode = `uniform sampler2D finish;
+vec3 materialCell(float index,vec2 coord){vec2 origin=vec2(mod(index,4.),3.-floor(index/4.));
+ vec2 uv=(origin+clamp(fract(coord),.005,.995))*.25;
+ return textureGrad(finish,uv,dFdx(coord)*.25,dFdy(coord)*.25).rgb;}
+`
+export const hills = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+hills.onBeforeCompile = (s) => {
+  s.uniforms.canopy = { value: crowns }
+  s.vertexShader =
+    'varying vec3 world;\n' +
+    s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nworld=position;')
+  s.fragmentShader =
+    'varying vec3 world;uniform sampler2D canopy;\n' +
+    s.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+ vec3 norm=abs(normalize(cross(dFdx(world),dFdy(world))));
+ vec3 weight=pow(norm,vec3(2.));weight/=max(.001,dot(weight,vec3(1.)));
+ vec3 c=world/119.;
+ vec3 trees=weight.x*texture2D(canopy,c.zy).rgb+weight.y*texture2D(canopy,c.xz).rgb+weight.z*texture2D(canopy,c.xy).rgb;
+ vec2 t=vec2(world.x+world.z*.41,world.z-world.x*.41);
+ float grove=texture2D(canopy,t/493.).g;
+ trees=mix(trees,texture2D(canopy,t/93.).rgb,.16);
+ trees=mix(trees,vec3(dot(trees,vec3(.24,.61,.15))),.13);
+ if(world.y>0.)diffuseColor.rgb=mix(diffuseColor.rgb,trees*(.75+grove*1.94),.69);`,
+    )
+}
 export const cut = { value: new T.Vector4(0, 0, -1, -1) }
 export const night = { value: 0 },
   trust = { value: 0 }
 function atlas() {
   const c = document.createElement('canvas')
   c.width = 256
-  c.height = 2048
+  c.height = 4096
   const a = c.getContext('2d')!
   a.fillStyle = 'white'
-  a.fillRect(0, 0, 256, 2048)
-  for (let i = 1; i < 8; i++) {
+  a.fillRect(0, 0, 256, 4096)
+  for (let i = 1; i < 16; i++) {
     a.save()
-    a.translate(0, (7 - i) * 256)
+    a.translate(0, (15 - i) * 256)
     function r(x: number, y: number, w: number, h: number, col: string) {
       a.fillStyle = col
       a.fillRect(x, y, w, h)
     }
-    for (let y = 0; y < 256; y += i === 5 ? 8 : 18) r(0, y, 256, 1, '#e7e5df')
-    if (i === 3) {
+
+    if (i >= 8) {
+      // Shared infill modules: sliding balcony doors, paired windows, grille, shop and gate.
+      const frame = (x: number, y: number, w: number, h: number, n: number, col: string) => {
+        r(x - 6, y - 6, w + 12, h + 12, '#c0c7c4')
+        r(x - 3, y - 3, w + 6, h + 6, '#3e4241')
+        r(x, y, w, h, col)
+        r(x, y, w, h * 0.22, '#809095')
+        r(x, y + h * 0.22, w, 4, '#adb6b3')
+        for (let k = 1; k < n; k++) r(x + (w * k) / n - 2, y, 4, h, '#a8b3b5')
+        r(x - 9, y - 12, w + 18, 7, '#717b79')
+      }
+      if (i === 8) {
+        frame(19, 44, 218, 164, 4, '#43555c')
+        r(9, 159, 238, 7, '#414c4d')
+        for (let k = 14; k < 251; k += 13) r(k, 165, 3, 55, '#606d6c')
+        r(0, 218, 256, 22, '#d5d2c4')
+      }
+      if (i === 9) {
+        frame(26, 60, 70, 103, 2, '#5d7073')
+        frame(130, 60, 95, 104, 2, '#475962')
+        r(118, 181, 118, 9, '#848878')
+      }
+      if (i === 10) {
+        frame(24, 78, 206, 81, 4, '#56656c')
+        r(8, 58, 238, 13, '#627476')
+        for (let j = 24; j < 232; j += 10) r(j, 100, 2, 65, '#889493')
+        r(20, 149, 216, 4, '#92a1a2')
+      }
+      if (i === 11) {
+        frame(30, 48, 141, 138, 3, '#526369')
+        r(185, 122, 62, 49, '#dadad5')
+        r(192, 129, 42, 33, '#697479')
+        for (let j = 130; j < 164; j += 5) r(192, j, 42, 2, '#909692')
+        r(16, 189, 161, 10, '#96958e')
+      }
+      if (i === 12) {
+        frame(18, 48, 220, 209, 4, '#33434a')
+        r(28, 181, 200, 5, '#acb9ba')
+        r(12, 15, 232, 23, '#416066')
+        r(17, 231, 222, 25, '#687175')
+      }
+      if (i === 13) {
+        frame(19, 46, 57, 211, 1, '#4f5960')
+        r(90, 44, 150, 212, '#87918b')
+        for (let j = 53; j < 255; j += 8) r(90, j, 150, 2, '#656c6a')
+        r(10, 24, 236, 15, '#766357')
+      }
+      if (i === 14 || i === 15) {
+        frame(16, 53, 224, 211, 3, '#4a5960')
+        for (let j = 16; j < 240; j += 13) r(j, 108, 3, 148, '#89908b')
+        r(14, 168, 228, 5, '#9fa5a3')
+        r(9, 22, 238, 24, '#6e7673')
+      }
+    } else if (i === 3) {
       r(13, 32, 230, 224, '#5c605d')
       r(18, 48, 220, 208, '#a09e94')
       for (let j = 50; j < 250; j += 7) r(18, j, 220, 2, '#797a76')
@@ -67,17 +156,22 @@ export const facades = new T.MeshLambertMaterial({
   side: T.DoubleSide,
 })
 facades.onBeforeCompile = (s) => {
+  s.uniforms.finish = { value: finish }
   s.uniforms.uNight = night
   s.uniforms.uTrust = trust
   s.vertexShader =
-    'attribute float style;attribute float verified;varying vec2 vs;\n' +
-    s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vs=vec2(style,verified);')
+    'attribute float style;attribute float verified;attribute float cladding;varying vec2 vs;varying vec3 masonry;\n' +
+    s.vertexShader.replace(
+      '#include <uv_vertex>',
+      '#include <uv_vertex>\n vs=vec2(style,verified);masonry=vec3(abs(normal.x)>abs(normal.z)?position.z:position.x,cladding>14.5?position.z:position.y,cladding);',
+    )
   s.fragmentShader =
-    'uniform float uNight,uTrust;varying vec2 vs;\n' +
+    atlasCode +
+    'uniform float uNight,uTrust;varying vec2 vs;varying vec3 masonry;\n' +
     s.fragmentShader
       .replace(
         '#include <map_fragment>',
-        `vec2 t=vec2(fract(vMapUv.x),(vs.x+fract(vMapUv.y))/8.);vec4 tex=textureGrad(map,t,dFdx(vMapUv)/vec2(1.,8.),dFdy(vMapUv)/vec2(1.,8.));float variant=fract(sin(dot(floor(vMapUv),vec2(72.22,19.51))+dot(floor(vColor*255.+.5)/255.,vec3(6.3,11.9,8.4))+floor(vs.x+.5)*1.71)*452.1);
+        `vec2 t=vec2(fract(vMapUv.x),(vs.x+fract(vMapUv.y))/16.);vec4 tex=textureGrad(map,t,dFdx(vMapUv)/vec2(1.,16.),dFdy(vMapUv)/vec2(1.,16.));float variant=fract(sin(dot(floor(vMapUv),vec2(72.22,19.51))+dot(floor(vColor*255.+.5)/255.,vec3(6.3,11.9,8.4))+floor(vs.x+.5)*1.71)*452.1);
    vec2 cell=fract(vMapUv);
    if(vs.x>0.5&&tex.r<.21&&tex.r<tex.b&&abs(vs.x-3.)>.1){
     tex.rgb=mix(tex.rgb,vec3(.63,.56,.4),smoothstep(.58,.96,variant)*step(cell.y,.32+variant*.31));
@@ -93,6 +187,21 @@ facades.onBeforeCompile = (s) => {
     }
    }
    if(vs.x>0.)tex.rgb*=.75+.25*smoothstep(.0,.19,1.-cell.y);
+   float finishIndex=floor(masonry.z+.5);float scale=(finishIndex==10.?2.0:finishIndex==8.?1.2:1.0);
+   vec3 tile=materialCell(finishIndex,masonry.xy/scale);
+   vec3 base=tile/(finishIndex==11.?vec3(.40,.36,.29):finishIndex==12.?vec3(.215,.28,.26):finishIndex==13.?vec3(.49,.46,.41):finishIndex==14.?vec3(.14,.24,.33):vec3(.23,.21,.18));
+   float isWall=smoothstep(.57,.92,min(min(tex.r,tex.g),tex.b));
+   if(vs.x>.5)tex.rgb*=mix(vec3(1.),clamp(mix(base,vec3(dot(base,vec3(.22,.64,.14))),.42),vec3(.44),vec3(1.48)),isWall*.76);
+   if(vs.x>.5&&isWall>.5)tex.rgb*=.96+.035*cos(masonry.y*1.74+masonry.x*.62);
+   if(vs.x>.5&&vs.x<2.5&&cell.x>.19&&cell.x<.81&&cell.y>.34&&cell.y<.73&&variant>.54){
+     vec2 bars=abs(fract(cell*vec2(17.,8.))-.5);float wire=1.-smoothstep(.018,.055,min(bars.x,bars.y));tex.rgb=mix(tex.rgb,vec3(.3,.32,.32),wire*.7);
+   }
+   if(vs.x<.5&&abs(vNormal.y)<.1&&masonry.z>=8.)tex.rgb*=mix(vec3(1.),clamp(base,vec3(.37),vec3(1.42)),.32);
+   if(finishIndex>14.5){
+     float weather=dot(tile,vec3(.25,.55,.2));
+     tex.rgb=vec3(.78+clamp(weather*1.8,.05,.49));
+     if(vColor.r>vColor.g*1.7||vColor.b>vColor.r*1.65)tex.rgb*=.91+.09*cos(masonry.x*32.);
+   }
    diffuseColor*=tex;`,
       )
       .replace(
@@ -110,9 +219,12 @@ noise.magFilter = T.LinearFilter
 noise.minFilter = T.LinearMipMapLinearFilter
 noise.generateMipmaps = true
 noise.needsUpdate = true
-export function surface(t: T.Texture) {
+export function surface(t: T.Texture, asphaltMask: T.Texture) {
   const mat = new T.MeshLambertMaterial({ map: t })
   mat.onBeforeCompile = (s) => {
+    s.uniforms.finish = { value: finish }
+    s.uniforms.canopy = { value: crowns }
+    s.uniforms.asphaltMask = { value: asphaltMask }
     s.uniforms.cut = cut
     s.uniforms.grain = { value: noise }
     s.vertexShader =
@@ -122,24 +234,44 @@ export function surface(t: T.Texture) {
         '#include <begin_vertex>\nincline=normal.y;gp=(modelMatrix*vec4(position,1.)).xz;',
       )
     s.fragmentShader =
-      'varying vec2 gp;varying float incline;uniform vec4 cut;uniform sampler2D grain;\n' +
+      atlasCode +
+      'varying vec2 gp;varying float incline;uniform vec4 cut;uniform sampler2D grain,canopy,asphaltMask;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
-        `#include <map_fragment>
+        `
    if(gp.x>=cut.x && gp.x<=cut.z && -gp.y>=cut.y && -gp.y<=cut.w)discard;
-   float f=texture2D(grain,gp/31.).r-.5;float a=texture2D(grain,gp/534.).r-.5;float g=texture2D(grain,gp/4250.).r-.5;
-   diffuseColor.rgb*=1.+f*.34+a*.21+g*.2;
-   float grass=step(diffuseColor.r*1.3,diffuseColor.g);
-   diffuseColor.rgb*=1.+grass*(.42*a+.36*g);
-   if(diffuseColor.g>.23&&diffuseColor.r>diffuseColor.g){
-    vec2 slab=abs(fract(gp/vec2(2.8,3.2))-.5);float joint=smoothstep(.489,.499,max(slab.x,slab.y));
-    float fade=1.-smoothstep(.01,.19,length(fwidth(gp)));
-    diffuseColor.rgb*=1.-.15*joint*fade+.17*texture2D(grain,gp/195.).r-.1;
+   vec3 tag=texture2D(map,vMapUv).rgb;float stain=texture2D(grain,gp*.0019).r-.5;
+   float speck=texture2D(grain,gp*.016).r-.5;float haze=texture2D(grain,gp*.00029).r-.5;
+   vec3 result=tag;float dist=length(vViewPosition);vec2 p=gp+vec2(.18*stain,.12*stain);
+   float distanceMask=texture2D(asphaltMask,vMapUv).r;
+   float aa=clamp(fwidth(distanceMask)*.53,.012,.28);
+   if(tag.r>.38&&tag.g<.17&&tag.b<.15){result=materialCell(2.,gp/1.15)*1.57;
+   }else if(tag.r>.26&&abs(tag.r-tag.g)<.135&&tag.b>.22){
+     float flag=tag.r>.56?1.:0.;vec2 dims=mix(vec2(1.32,1.5),vec2(.5,.5),flag);
+     vec2 edge=abs(fract(gp/dims)-.5);vec2 footprint=fwidth(gp/dims);
+     float seam=smoothstep(.477,.498,max(edge.x,edge.y))*(1.-smoothstep(.03,.23,length(footprint)));
+     result=materialCell(flag>.5?6.:1.,gp/2.35)*1.82*(1.-.35*seam);
+     result*=.93+.16*texture2D(grain,(floor(gp/dims)+.5)/512.).r;
+   }else if(tag.g>tag.r*1.25&&tag.b>tag.r*1.15){
+     vec3 water=vec3(.067,.103,.094)+vec3(.09)*pow(texture2D(grain,gp*vec2(.005,.04)).r,7.);
+     result=mix(vec3(.21,.22,.135)*(1.+stain*.7),water,smoothstep(.982,.999,incline));
+   }else if(tag.g>tag.r*1.12&&tag.g>tag.b*1.36){
+     vec3 grass=materialCell(3.,p/4.);vec3 soil=materialCell(4.,p/2.5);
+     result=mix(soil,grass*vec3(1.23,1.45,1.25),smoothstep(-.49,-.06,stain+speck*.26))*(1.24+haze*.45);
+     result=mix(result,tag*(.85+.35*grass.g),smoothstep(.30,.48,tag.g)*.74);
+     if(tag.g<.15)result=mix(result,texture2D(canopy,gp/105.).rgb,smoothstep(12.,108.,dist)*.97);
+   }else if(tag.r>.23&&tag.r>tag.g*1.3){result=materialCell(4.,p/2.07)*1.72;}
+   else if(tag.g>tag.b*1.5){result=tag*(.81+materialCell(3.,p/3.).g*1.3+.29*stain+.19*haze);}
+   else{result*=.95+.29*stain+.15*speck;}
+   if(distanceMask>.06){
+    vec3 asphalt=materialCell(0.,gp/4.04);vec3 repair=materialCell(7.,gp/5.3);
+    vec3 tar=mix(asphalt,repair,smoothstep(.06,.24,haze)*.53)*1.65;
+    float shoulder=smoothstep(.35-aa,.35+aa,distanceMask);
+    result=mix(result,vec3(.16,.15,.135)*(1.+.32*speck),shoulder);
+    result=mix(result,tar,smoothstep(.502-aa,.502+aa,distanceMask));
    }
-   if(diffuseColor.b>diffuseColor.r*1.45&&diffuseColor.g>diffuseColor.r*1.5){
-    vec3 water=mix(diffuseColor.rgb,vec3(.11,.265,.29),.6)+vec3(.12)*pow(max(0.,texture2D(grain,gp*vec2(.007,.04)).r),9.);
-    diffuseColor.rgb=mix(vec3(.225,.245,.129)*(1.+a*.55+f*.28),water,smoothstep(.982,.999,incline));
-   }`,
+   diffuseColor.rgb=result*(1.+.12*speck+.19*stain+.16*haze);
+   `,
       )
   }
   return mat

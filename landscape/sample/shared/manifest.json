@@ -1,0 +1,38 @@
+{
+  "models": [
+    "streetlight",
+    "utility_pole",
+    "sedan_compact",
+    "batch2_suv_crossover",
+    "batch2_scooter_commuter",
+    "batch2_scooter_mini",
+    "batch2_terminalia_s",
+    "batch2_golden_shower_s",
+    "batch2_blackboard_tree_m",
+    "batch2_terminalia_m",
+    "batch2_flame_tree_m",
+    "batch2_van_micro"
+  ],
+  "finishes": [
+    "asphalt_scan",
+    "concrete_scan",
+    "tw_red_sidewalk_brick",
+    "grass_mix",
+    "dirt_scan",
+    "gravel_scan",
+    "curb_stone_scan",
+    "tw_asphalt_patch",
+    "tw_erding_gwa_tile",
+    "tw_washed_pebble",
+    "tw_cement_plaster_wall",
+    "tw_mosaic_beige",
+    "tw_mosaic_teal",
+    "tw_corrugated_cream",
+    "tw_corrugated_blue",
+    "tw_roof_waterproof"
+  ],
+  "source": "props / materials / templates",
+  "source_date": "2026-12-04",
+  "confidence": "estimated",
+  "pending_survey": true
+}

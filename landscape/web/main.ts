@@ -1,8 +1,9 @@
+import { Furniture } from './props'
 import type { prepareStreet } from './street'
 import * as T from 'three'
 import proj4 from 'proj4'
 import { unpack, height, colors } from './world'
-import { facades, plain, surface, atmosphere, night, trust } from './materials'
+import { facades, plain, surface, atmosphere, hills, night, trust } from './materials'
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement
 const query = new URLSearchParams(location.search),
   base = new URL(query.has('pilot') ? 'pilot/' : 'region/', document.baseURI).href
@@ -127,7 +128,7 @@ for (let j = 0; j < far.h; j++)
           : 0.6),
       -y,
     )
-    const col = new T.Color(h <= 0 ? 0x689b9e : 0x416040).multiplyScalar(
+    const col = new T.Color(h <= 0 ? 0x689b9e : 0x52694d).multiplyScalar(
       0.88 + 0.11 * Math.cos(i * 0.8 + j * 0.12) + 0.085 * Math.sin(j * 3.77 - i * 6.86),
     )
     cols.push(...col.toArray())
@@ -137,23 +138,13 @@ grid.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
 grid.setAttribute('color', new T.Float32BufferAttribute(cols, 3))
 grid.setIndex(idx)
 grid.computeVertexNormals()
-const horizon = new T.Mesh(grid, plain)
+const horizon = new T.Mesh(grid, hills)
 scene.add(horizon)
-const rough = new T.IcosahedronGeometry(1, 0),
-  crown = new T.DodecahedronGeometry(1, 0),
-  trunk = new T.CylinderGeometry(0.11, 0.19, 1, 5),
-  leaves = new T.MeshLambertMaterial(),
-  bark = new T.MeshLambertMaterial({ color: 0x65523e })
-// Give each crown an irregular silhouette, with light falling off below the upper leaves.
-const cp = crown.attributes.position
-for (let k = 0; k < cp.count; k++) {
-  const x = cp.getX(k),
-    y = cp.getY(k),
-    z = cp.getZ(k),
-    a = 1 + 0.17 * Math.sin(8 * x + 7 * z + 5 * y)
-  cp.setXYZ(k, x * a, y * a, z * a)
-}
-crown.computeVertexNormals()
+const furniture = new Furniture()
+const propLoad = furniture.open(scene).catch((e) => {
+  errors.push(String(e))
+  console.error(e)
+})
 const lampMaterial = new T.PointsMaterial({
   size: 5,
   depthWrite: false,
@@ -171,9 +162,37 @@ lampMaterial.onBeforeCompile = (s) => {
 #include <opaque_fragment>`,
     )
 }
-const indices: number[] = []
-for (let i = 0; i < 10100; i++) {
-  if (i % 101 !== 100) indices.push(i, i + 1, i + 101, i + 1, i + 102, i + 101)
+// Keep every boundary sample, including between dissimilar LODs. Only simplify interiors.
+function patchIndices(stride: number) {
+  const indices: number[] = []
+  for (let j = 0; j < 100; j += stride)
+    for (let i = 0; i < 100; i += stride) {
+      const k = i + j * 101,
+        w = stride,
+        h = stride * 101
+      if (stride === 1 || (i > 0 && j > 0 && i + stride < 100 && j + stride < 100)) {
+        indices.push(k, k + w, k + h, k + w, k + w + h, k + h)
+        continue
+      }
+      const rim: number[] = []
+      const edge = (a: number, step: number, full: boolean) => {
+        if (full) for (let m = 0; m < stride; m++) rim.push(a + m * step)
+        else rim.push(a)
+      }
+      edge(k, 1, j === 0)
+      edge(k + w, 101, i + w === 100)
+      edge(k + h + w, -1, j + w === 100)
+      edge(k + h, -101, i === 0)
+      const center = k + Math.floor(stride / 2) * 102
+      for (let m = 0; m < rim.length; m++) indices.push(center, rim[m], rim[(m + 1) % rim.length])
+    }
+  return new Uint16Array(indices)
+}
+const terrainIndices = [1, 2, 5].map(patchIndices)
+const groundUV = new Float32Array(10201 * 2)
+for (let k = 0; k < 10201; k++) {
+  groundUV[k * 2] = (k % 101) / 100
+  groundUV[k * 2 + 1] = Math.floor(k / 101) / 100
 }
 let street: Awaited<ReturnType<typeof prepareStreet>> | undefined
 async function setDetail(on: boolean) {
@@ -188,6 +207,7 @@ async function setDetail(on: boolean) {
     }
     street.toggle(on)
     detail = on
+    furniture.dirty = true
     for (const tile of loaded.values()) street.apply(tile, on)
     btn.classList.toggle('active', detail)
     dirty = true
@@ -204,6 +224,20 @@ const loaded = new Map<string, any>(),
   busy = new Set<string>(),
   workers: Worker[] = [],
   targets = new Map<string, any>()
+const arrivals: any[] = []
+const perf = {
+  installed: 0,
+  peakInstall: 0,
+  peakUpload: 0,
+  uploadSteps: 0,
+  idleDrain: 0,
+  peakFrameWork: 0,
+  peakRefresh: 0,
+  peakQueue: 0,
+  shadowFrames: 0,
+  peakSubmit: 0,
+  submitOver14: 0,
+}
 let pending: any[] = [],
   errors: string[] = [],
   bad = 0
@@ -215,7 +249,7 @@ function dispose(group: T.Group) {
     else if (o.isMesh) {
       o.geometry.dispose()
       if (o.userData.ground) {
-        o.material.map.image.close()
+        o.userData.mask?.dispose()
         o.material.map.dispose()
         o.material.dispose()
       }
@@ -229,30 +263,26 @@ function install(t: any) {
   const group = new T.Group()
   group.position.set(t.x0, 0, -t.y0)
   scene.add(group)
-  const texture = new T.Texture(t.texture)
-  texture.flipY = false
-  texture.colorSpace = T.SRGBColorSpace
-  texture.anisotropy = t.lod === 0 ? 8 : 2
-  texture.needsUpdate = true
-  const g = new T.BufferGeometry(),
-    p = [],
-    uv = []
-  for (let j = 0; j <= 100; j++)
-    for (let i = 0; i <= 100; i++) {
-      p.push(i * 5, t.z[j * 101 + i], -j * 5)
-      uv.push(i / 100, j / 100)
-    }
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  g.setIndex(indices)
-  g.computeVertexNormals()
-  const ground = new T.Mesh(g, surface(texture))
+  const texture = t.surfaceMap as T.DataTexture
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.BufferAttribute(t.groundP, 3))
+  g.setAttribute('normal', new T.BufferAttribute(t.groundN, 3))
+  g.setAttribute('uv', new T.BufferAttribute(groundUV, 2))
+  g.setIndex(new T.BufferAttribute(terrainIndices[t.lod], 1))
+  g.boundingSphere = new T.Sphere(new T.Vector3(250, t.z[5100], -250), 435)
+  const edgeSize = Math.sqrt(t.asphalt.length)
+  const mask = new T.DataTexture(t.asphalt, edgeSize, edgeSize, T.RedFormat)
+  mask.magFilter = T.LinearFilter
+  mask.minFilter = T.LinearFilter
+  mask.needsUpdate = true
+  const ground = new T.Mesh(g, surface(texture, mask))
+  ground.userData.mask = mask
   ground.receiveShadow = true
   ground.userData.ground = true
   group.add(ground)
-  for (const batch of [t.build, t.street]) {
+  for (const batch of [t.build, t.street, t.tracks]) {
     if (!batch.p.length) continue
-    if (!batch.p.every(Number.isFinite)) bad++
+
     const geo = new T.BufferGeometry(),
       isB = batch === t.build
     geo.setAttribute('position', new T.BufferAttribute(batch.p, 3))
@@ -261,32 +291,43 @@ function install(t: any) {
     if (isB) {
       geo.setAttribute('uv', new T.BufferAttribute(batch.uv, 2))
       geo.setAttribute('style', new T.BufferAttribute(batch.s, 1))
-      geo.setAttribute(
-        'verified',
-        new T.BufferAttribute(
-          Float32Array.from(batch.ids, (i: number) =>
-            ['type', 'ghs_area'].includes(t.meta[i][1]) ? 0 : 1,
-          ),
-          1,
-        ),
-      )
+      geo.setAttribute('cladding', new T.BufferAttribute(batch.cladding, 1))
+      geo.setAttribute('verified', new T.BufferAttribute(t.verified, 1))
     }
+    geo.boundingSphere = new T.Sphere(new T.Vector3(250, t.z[5100], -250), 455)
     geo.setAttribute('normal', new T.BufferAttribute(batch.normals, 3))
     const m = new T.Mesh(geo, isB ? facades : plain)
     m.castShadow = m.receiveShadow = t.lod === 0
+    if (batch === t.tracks) m.userData.rail = batch.ids
     if (isB) {
       // Rehydrate shared provenance instead of repeating strings in each tile.
       const features = t.meta.map(
-        ([building_id, height_source, building_type, height_m]: [string, string, string, number]) => {
-          const osm = building_id.includes('-osm-')
+        ([building_id, height_source, building_type, height_m, levels, bays, clearance]: [
+          string,
+          string,
+          string,
+          number,
+          number,
+          number,
+          number,
+        ]) => {
+          const osm = building_id.includes('-OSM-')
           return {
             building_id,
             height_source,
             building_type,
             height_m,
+            levels,
+            bays,
+            clearance,
+            frontage: bays ? 'estimated' : undefined,
             source: osm ? 'OSM' : 'Overture',
             source_date: osm ? config.snapshot : config.release.slice(0, 10),
-            confidence: ['type', 'ghs_area'].includes(height_source) ? 'estimated' : 'derived',
+            confidence: ['type', 'context', 'wsf_area', 'ghs_area', 'photo_lv', 'photo_h'].includes(
+              height_source,
+            )
+              ? 'estimated'
+              : 'derived',
             appearance: 'estimated',
             pending_survey: true,
           }
@@ -302,79 +343,35 @@ function install(t: any) {
     g.setAttribute('position', new T.Float32BufferAttribute(t.lamps.flat(), 3))
     group.add(new T.Points(g, lampMaterial))
   }
-  const count = t.trees.length / 5,
-    obj = new T.Object3D()
-  if (count) {
-    const canopy = new T.InstancedMesh(
-        t.lod === 0 ? crown : rough,
-        leaves,
-        t.lod === 0 ? count * 3 : count,
-      ),
-      stem = new T.InstancedMesh(trunk, bark, count)
-    canopy.castShadow = t.lod === 0
-    for (let j = 0; j < count; j++) {
-      const [x, y, z, h, c] = t.trees.subarray(j * 5, j * 5 + 5)
-      obj.position.set(x, y + 0.65 * h, z)
-      obj.rotation.y = c * 6.28
-      obj.scale.set((0.38 + 0.12 * c) * h, (0.39 + 0.21 * c) * h, 0.44 * h)
-      obj.updateMatrix()
-      canopy.setMatrixAt(j, obj.matrix)
-      canopy.setColorAt(j, new T.Color().setHSL(0.212 + c * 0.073, 0.31 + c * 0.12, 0.075 + c * 0.09))
-      if (!t.lod)
-        for (let k = 1; k < 3; k++) {
-          obj.position.set(
-            x + Math.cos(c * 32 + k * 3.1) * h * 0.27,
-            y + (0.5 + k * 0.105) * h,
-            z + Math.sin(c * 32 + k * 3.1) * h * 0.27,
-          )
-          obj.scale.set(0.28 * h, 0.29 * h, 0.25 * h)
-          obj.updateMatrix()
-          canopy.setMatrixAt(j + k * count, obj.matrix)
-          canopy.setColorAt(
-            j + k * count,
-            new T.Color().setHSL(0.21 + c * 0.07, 0.38, 0.095 + c * 0.105),
-          )
-        }
-      obj.position.set(x, y + 0.2 * h, z)
-      obj.scale.set(1, h * 0.43, 1)
-      obj.updateMatrix()
-      stem.setMatrixAt(j, obj.matrix)
-    }
-    group.add(canopy)
-    if (t.lod < 2) group.add(stem)
-    else stem.dispose()
-  }
-  loaded.set(key, { group, z: t.z, lod: t.lod, revision: t.revision })
+  loaded.set(key, {
+    group,
+    z: t.z,
+    lod: t.lod,
+    revision: t.revision,
+    trees: t.trees,
+    decor: t.decor || [],
+  })
+  if (t.d < 650) furniture.dirty = true
   if (detail) street?.apply(loaded.get(key), true)
   // A far tile cannot affect the 170 m shadow map.
   if (t.d < 160) dirty = true
 }
 function pump() {
-  while (pending.length && workers.length) {
+  while (pending.length && workers.length && arrivals.length < 4) {
     const t = pending.shift()
     if (busy.has(t.key)) continue
     const w = workers.pop()!
     busy.add(t.key)
-    w.postMessage(t)
+    w.postMessage({ ...t, forest: config.planting?.forest ?? 0.53 })
   }
 }
 for (let i = 0; i < 4; i++) {
   const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
   workers.push(w)
   w.onmessage = (e) => {
-    const d = e.data
-    busy.delete(d.key)
+    arrivals.push(e.data)
     workers.push(w)
-    if (d.error) {
-      errors.push(d.error)
-      console.error(d.error)
-    } else if (targets.has(d.key) && d.revision === revision) {
-      install(d)
-      if (targets.get(d.key).lod !== d.lod) dirty = true
-    } else {
-      d.texture.close()
-      if (targets.has(d.key)) dirty = true
-    }
+    perf.peakQueue = Math.max(perf.peakQueue, arrivals.length)
     pump()
   }
   w.onerror = (e) => {
@@ -410,6 +407,7 @@ function schedule() {
   }
   for (const [key, t] of loaded)
     if (!targets.has(key)) {
+      furniture.dirty = true
       dispose(t.group)
       loaded.delete(key)
     }
@@ -511,9 +509,15 @@ canvas.onpointerup = (e) => {
           temple: '廟宇',
           factory: '廠房',
           school: '校舍',
+          public: '大型建物',
+          station: '車站',
         },
         method: Record<string, string> = {
           type: '類型推估',
+          context: '街廓與鄰棟推估',
+          wsf_area: 'WSF 3D 區域推估',
+          photo_lv: '精細層照片樓層推估',
+          photo_h: '精細層照片高度推估',
           osm_lv: 'OSM 樓層推導',
           osm_h: 'OSM 高度',
           ov_h: 'Overture 高度',
@@ -521,7 +525,7 @@ canvas.onpointerup = (e) => {
           ghs_area: 'GHS 區域推估',
         }
       $('info').textContent =
-        `${id}\n${feature.source} ${feature.source_date}\n${typeName[ty] || ty}　${h} m　${method[how] || how}\n外觀推估 · 待補測`
+        `${id}\n${feature.source} ${feature.source_date}\n${typeName[ty] || ty}　${h} m　${method[how] || how}${feature.bays ? `\n臨路 ${feature.bays} 開間（推估）` : ''}${feature.clearance ? `\n下層架空／退縮（推估）` : ''}\n外觀推估 · 待補測`
     } else $('info').textContent = ''
   }
   drag = null
@@ -546,11 +550,89 @@ let prev = performance.now(),
   tick = prev,
   frames = 0,
   firstReady = 0
+// Allocate sRGB storage first, then stage at most one MiB per frame. Old LODs
+// remain visible until the last strip and its mip chain are complete. Both the
+// camera and screenshots see the original resolution, filter and anisotropy.
+function upload(d: any) {
+  const size = Math.sqrt(d.texture.length / 4)
+  if (!d.surfaceMap) {
+    const target = new T.DataTexture(d.texture, size, size)
+    target.colorSpace = T.SRGBColorSpace
+    target.anisotropy = d.lod === 0 ? 8 : 2
+    target.magFilter = T.LinearFilter
+    target.minFilter = T.LinearMipmapLinearFilter
+    target.generateMipmaps = true
+    target.source.dataReady = size <= 512
+    target.needsUpdate = true
+    renderer.initTexture(target)
+    d.surfaceMap = target
+    if (size <= 512) return true
+    d.sourceMap = new T.DataTexture(d.texture, size, size)
+    d.row = 0
+    return false
+  }
+  const rows = 262144 / size,
+    end = Math.min(size, d.row + rows)
+  d.surfaceMap.generateMipmaps = end === size
+  renderer.copyTextureToTexture(
+    d.sourceMap,
+    d.surfaceMap,
+    new T.Box2(new T.Vector2(0, d.row), new T.Vector2(size, end)),
+    new T.Vector2(0, d.row),
+  )
+  d.row = end
+  if (end === size) {
+    // Keep CPU pixels available if Three has to restore a lost WebGL context.
+    d.surfaceMap.source.dataReady = true
+    return true
+  }
+  return false
+}
+// Retain the previous LOD until its replacement has arrived. Submit no more than one new tile per animation frame.
+function drain() {
+  if (!arrivals.length) return
+  arrivals.sort((a, b) => (targets.get(a.key)?.d ?? Infinity) - (targets.get(b.key)?.d ?? Infinity))
+  const d = arrivals[0],
+    due = targets.get(d.key)
+  if (!d.error && due && d.revision === revision) {
+    const begin = performance.now(),
+      complete = upload(d)
+    perf.uploadSteps++
+    perf.peakUpload = Math.max(perf.peakUpload, performance.now() - begin)
+    if (!complete) return
+  }
+  const start = performance.now()
+  arrivals.shift()
+  busy.delete(d.key)
+  if (d.error) {
+    errors.push(d.error)
+    console.error(d.error)
+  } else if (due && d.revision === revision) {
+    install(d)
+    perf.installed++
+    if (due.lod !== d.lod) dirty = true
+  } else {
+    d.surfaceMap?.dispose()
+    if (due) dirty = true
+  }
+  perf.peakInstall = Math.max(perf.peakInstall, performance.now() - start)
+  pump()
+}
+// A browser can suspend animation callbacks while downloads keep arriving.
+// Continue bounded queue work on a timer while suspended, without issuing any
+// render calls or changing the animation clock. Normal drawing uses one strip.
+setInterval(() => {
+  if (contextLost || !arrivals.length || performance.now() - prev < 150) return
+  perf.idleDrain++
+  drain()
+}, 32)
 function frame(now: number) {
   if (contextLost) {
     requestAnimationFrame(frame)
     return
   }
+  const workStart = performance.now()
+  drain()
   const dt = Math.min(0.1, (now - prev) / 1000)
   prev = now
   frames++
@@ -566,7 +648,18 @@ function frame(now: number) {
   cam.position.set(x, alt + floor(x, y), -y)
   cam.rotation.set(pitch * rad, -r, 0, 'YXZ')
   sky.position.copy(cam.position)
+  const refreshStart = performance.now()
+  if (
+    furniture.update(
+      cam.position,
+      loaded,
+      detail && street ? (x, n) => street!.distance(x, n) < 0 : undefined,
+    )
+  ) {
+    perf.peakRefresh = Math.max(perf.peakRefresh, performance.now() - refreshStart)
+  }
   if (dirty || Math.hypot(lastLight.x - x, lastLight.z + y) > 12) {
+    perf.shadowFrames++
     lastLight.copy(cam.position)
     lastLight.y -= alt
     sun.target.position.copy(lastLight)
@@ -574,8 +667,17 @@ function frame(now: number) {
     renderer.shadowMap.needsUpdate = true
     dirty = false
   }
+  const beforeDraw = performance.now()
   renderer.render(scene, cam)
-  if (!firstReady && loaded.has(keyAt(x, y)) && !renderer.getContext().isContextLost())
+  const draw = performance.now() - beforeDraw
+  perf.peakSubmit = Math.max(perf.peakSubmit, draw)
+  if (draw > 14) perf.submitOver14++
+  if (
+    !firstReady &&
+    furniture.ready &&
+    loaded.has(keyAt(x, y)) &&
+    !renderer.getContext().isContextLost()
+  )
     firstReady = performance.now()
   if (now - tick > 500) {
     $('status').textContent =
@@ -604,6 +706,7 @@ function frame(now: number) {
     mc.fill()
     mc.restore()
   }
+  perf.peakFrameWork = Math.max(perf.peakFrameWork, performance.now() - workStart)
   requestAnimationFrame(frame)
 }
 ;(window as any).tw = {
@@ -615,6 +718,9 @@ function frame(now: number) {
   pose: (v: number[]) => {
     ;[x, y, yaw, alt, pitch] = v
   },
+  resetPerf: () => {
+    for (const k of Object.keys(perf) as (keyof typeof perf)[]) perf[k] = 0
+  },
   stats: () => ({
     x,
     y,
@@ -623,7 +729,8 @@ function frame(now: number) {
     pitch,
     firstReady,
     loaded: loaded.size,
-    waiting: pending.length + busy.size,
+    waiting: pending.length + busy.size + Number(!furniture.ready),
+    perf,
     errors,
     bad,
     calls: renderer.info.render.calls,
