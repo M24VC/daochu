@@ -12,7 +12,7 @@ def check():
     zone = rest[-2]
     source = read(DATA / "building.json")["rows"]
     ov = {r["id"] for r in source if all(v["dataset"] != "OpenStreetMap" for v in r["sources"])}
-    objects = [(p, key) for p, key, *_ in buildings if key.split("-ov-")[-1] in ov]
+    objects = [(p, key) for p, key, *_ in buildings if key.split("-OVT-")[-1] in ov]
     tree = sh.STRtree([p for p, _ in objects])
     if not objects:
         raise ValueError("No independent Overture footprint candidates")

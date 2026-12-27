@@ -27,7 +27,7 @@ def test():
         ):
             x = int(u * 5 + i * 500)
             y = int(v * 5 + j * 500)
-            chance = {10: 0.53, 42: 0.4, 30: 0.026}[cover[v, u]]
+            chance = {10: index["planting"]["forest"], 42: 0.4, 30: 0.026}[cover[v, u]]
             if noise(x, y) > chance * index["levels"][2][5]:
                 continue
             a = np.float32(u * 5 + noise(x + 3, y) * 3.6 - 1.8)

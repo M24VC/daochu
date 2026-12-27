@@ -1,6 +1,7 @@
 """Build only regional data. All visible meshes are made at runtime."""
 
 from common import *
+from dressing import assets, plan, make_yards
 from inventory import collect, parts, LineString, Point
 from scipy.ndimage import gaussian_filter, minimum_filter
 from rasterio.features import rasterize
@@ -136,7 +137,10 @@ def cameras(lines, stats, tiles, pilot):
             choices.sort(key=lambda item: -item[0])
         l = choices[0][1]
         if pilot:
-            shots.append(view(l, 0.5, [3, 32, 45][i], [-6, -21, -22][i]))
+            shots.append(view(l, 0.5, [1.65, 18, 29][i], [-2, -16, -16][i]))
+            v = view(choices[1 % len(choices)][1], 0.4, [18, 36, 40][i], [-19, -24, -25][i])
+            v[2] += 32
+            shots.append(v)
             continue
         for k in range(4 if i == 0 else 3):
             shots.append(
@@ -160,6 +164,104 @@ def cameras(lines, stats, tiles, pilot):
     return shots
 
 
+def mouths(water, lines, buildings, zone):
+    from inventory import osm, num, excluded
+    from collections import defaultdict
+    from math import atan2
+
+    wet = sh.STRtree(water)
+    block = sh.STRtree(
+        [p for p, *_ in buildings] + [l.buffer(w / 2 + 0.12) for l, k, w, b, *_ in lines if not b]
+    )
+    result = defaultdict(list)
+    used = set()
+    for key, t, g in osm("water"):
+        if (
+            not t.get("waterway")
+            or excluded(t)
+            or not (t.get("tunnel", "no") != "no" or t.get("covered") == "yes")
+        ):
+            continue
+        for l in parts(g, LineString):
+            for pts in [l.coords, list(l.coords)[::-1]]:
+                x, y = pts[0]
+                p = Point(x, y)
+                if (
+                    not REG.contains(p)
+                    or zone.intersects(p)
+                    or not len(wet.query(p, predicate="intersects"))
+                ):
+                    continue
+                r = min(
+                    3.0,
+                    num(t.get("width"))
+                    or {"river": 16, "stream": 3, "canal": 2}.get(t.get("waterway"), 0.8),
+                )
+                if (x, y) in used:
+                    continue
+                q = LineString(pts).interpolate(1)
+                angle = atan2(q.y - y, q.x - x)
+                dx, dy = math.cos(angle), math.sin(angle)
+                # Fit the full lintel and both wing walls. A road close to the mouth
+                # can require setting the concrete lip back into the mapped channel.
+                # A narrower grate is preferable to a wing wall over the travel lane.
+                slots = [
+                    (size, d)
+                    for size in (r, r * 0.72, max(0.3, r * 0.43))
+                    for d in (0, 0.4, 0.8, 1.2, 1.6, 2.0, 2.5)
+                ]
+                for r, offset in slots:
+                    a, b = x - offset * dx, y - offset * dy
+                    if not REG.contains(Point(a, b)) or not len(
+                        wet.query(Point(a, b), predicate="intersects")
+                    ):
+                        continue
+                    hull = sh.Polygon(
+                        [
+                            (a + u * dx - v * dy, b + u * dy + v * dx)
+                            for u, v in [
+                                (-1.51, -r - 0.31),
+                                (-1.51, r + 0.31),
+                                (1.09, r + 0.31),
+                                (1.09, -r - 0.31),
+                            ]
+                        ]
+                    )
+                    if zone.intersects(hull) or len(block.query(hull, predicate="intersects")):
+                        continue
+                    i, j = int((a - E) // S), int((b - N) // S)
+                    result[i, j].append(
+                        [
+                            round(a - E - i * S, 2),
+                            round(b - N - j * S, 2),
+                            round(angle, 5),
+                            round(r, 2),
+                        ]
+                    )
+                    used.add((x, y))
+                    break
+                else:
+                    # At very narrow roadside drains use a flush intake, never an obstruction.
+                    for offset in (0, 0.5, 1.0, 1.5, 2.0):
+                        a, b = x - offset * dx, y - offset * dy
+                        center = Point(a, b)
+                        disc = center.buffer(0.56)
+                        if (
+                            not REG.contains(center)
+                            or zone.intersects(disc)
+                            or len(block.query(disc, predicate="intersects"))
+                            or not len(wet.query(center, predicate="intersects"))
+                        ):
+                            continue
+                        i, j = int((a - E) // S), int((b - N) // S)
+                        result[i, j].append(
+                            [round(a - E - i * S, 2), round(b - N - j * S, 2), round(angle, 5), 0]
+                        )
+                        used.add((x, y))
+                        break
+    return result
+
+
 def make(pilot=False, refresh=True):
     start = time.perf_counter()
     if refresh:
@@ -174,10 +276,14 @@ def make(pilot=False, refresh=True):
     )
     out = OUT / ("pilot" if pilot else "region")
     out.mkdir(exist_ok=True)
+    assets()
+    props_by_tile, junctions = plan(buildings, lines, water, zone, props, cover, zs, tiles)
+    yards = make_yards(buildings, cover)
+    culverts = mouths(water, lines, buildings, zone)
     groups = {(i, j): [] for i, j in tiles}
     bins = sh.STRtree([l[0] for l in lines])
     active = []
-    for p, ident, ty, h, lv, seed, how, shared in buildings:
+    for p, ident, ty, h, lv, seed, how, shared, features in buildings:
         x, y = p.representative_point().coords[0]
         i = min(W // S - 1, int((x - E) // S))
         j = min(H // S - 1, int((y - N) // S))
@@ -192,6 +298,30 @@ def make(pilot=False, refresh=True):
             ]
 
         rings = [encode(p.exterior)] + [encode(a) for a in p.interiors]
+        options = dict(features)
+        if "ground" in options:
+            options["ground"] = [
+                [
+                    c
+                    for a, b in ring
+                    for c in (round((a - E - i * S) * 100), round((b - N - j * S) * 100))
+                ]
+                for ring in features["ground"]
+            ]
+        if "piers" in options:
+            options["piers"] = [
+                [round(a - E - i * S, 2), round(b - N - j * S, 2)] for a, b in features["piers"]
+            ]
+        if "fronts" in options:
+            ring = list(p.exterior.coords)
+            options["fronts"] = [
+                [a, round(math.dist(ring[a], ring[a + 1]) / RULES["bayTarget"])]
+                for a in options["fronts"]
+            ]
+            assert all(
+                RULES["bayMin"] <= math.dist(ring[a], ring[a + 1]) / num <= RULES["bayMax"]
+                for a, num in options["fronts"]
+            )
         groups[i, j].append(
             [
                 ident,
@@ -203,9 +333,16 @@ def make(pilot=False, refresh=True):
                 shared,
                 rings,
                 int(zs[round((y - N) / 5), round((x - E) / 5)]),
+                options,
             ]
         )
         active.append(ident)
+    elevated = [p.buffer(0.02) for p, *_, features in buildings if "deck" in features]
+    embedded = {
+        k
+        for k, (l, ty, w, b, lanes, key) in enumerate(lines)
+        if b and ty in ("footway", "path", "steps") and any(p.covers(l) for p in elevated)
+    }
     wt = sh.STRtree(water)
     sizes = {}
     seams = 0
@@ -231,6 +368,7 @@ def make(pilot=False, refresh=True):
                         zlib.crc32(key.encode()),
                         round(l.project(Point(part.coords[0])), 2),
                         round(l.length, 2),
+                        *([True] if k in embedded else []),
                     ]
                 )
         wet = []
@@ -269,6 +407,10 @@ def make(pilot=False, refresh=True):
                 wet=wet,
                 b=groups[i, j],
                 points=local,
+                yard=yards[j * 250 : j * 250 + 251, i * 250 : i * 250 + 251].tobytes(),
+                decor=props_by_tile[i, j],
+                joins=junctions[i, j],
+                mouths=culverts[i, j],
             ),
         )
         dig.update(path.read_bytes())
@@ -318,6 +460,12 @@ def make(pilot=False, refresh=True):
     views = cameras(lines, stats, tiles, pilot)
     manifest = {
         **{k: v for k, v in C.items() if k != "streetVersion"},
+        "height_sources": stats["heights"],
+        "height_reference": {
+            "wsf_area": "WSF 3D V02 / 90 m",
+            "ghs_area": "GHS-BUILT-H 2018 / 100 m",
+        },
+        "detail_version": C.get("streetVersion"),
         "views": views,
         "tiles": tiles,
         "pilot": pilot,
@@ -331,9 +479,15 @@ def make(pilot=False, refresh=True):
         ("roads", "OSM", C["snapshot"], "derived"),
         ("water", "OSM", C["snapshot"], "derived"),
         ("appearance", "daochu", C["snapshot"], "estimated"),
+        ("frontage", "OSM / Overture / land use", C["snapshot"], "estimated"),
+        ("clearance", "OSM", C["snapshot"], "estimated"),
         ("trees", "WorldCover", "2021", "estimated"),
         ("fields", "WorldCover", "2021", "estimated"),
         ("street_objects", "OSM", C["snapshot"], "derived"),
+        ("decor", "props + road class, setbacks and cover", C["snapshot"], "estimated"),
+        ("yard", "building and road setbacks", C["snapshot"], "estimated"),
+        ("joins", "shared OSM nodes", C["snapshot"], "estimated"),
+        ("mouths", "OSM waterway tunnel endpoints", C["snapshot"], "estimated"),
     ]:
         manifest["layers"][k] = dict(
             source=src, source_date=date, confidence=conf, pending_survey=conf == "estimated"
