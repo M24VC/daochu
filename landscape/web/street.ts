@@ -4,14 +4,17 @@ import { unpack } from './world'
 import { cut, plain } from './materials'
 
 // Only manifest-selected scenes, in metres relative to the region origin.
+// 網站可能放在子路徑，不能用根目錄網址。
+const base = new URL('street/', document.baseURI).href
+
 export async function prepareStreet() {
   const root = new T.Group(),
-    data = await (await fetch('/street/index.json')).json(),
+    data = await (await fetch(base + 'index.json')).json(),
     skip = new Set<string>(data.hide)
   const [a, b, c, d] = data.bound,
     [x, y, h] = data.origin
   const loader = new GLTFLoader(),
-    ground = await unpack('/street/height.bin'),
+    ground = await unpack(base + 'height.bin'),
     z = new Int16Array(ground.z.slice().buffer)
   function sample(u: number, v: number) {
     const i = T.MathUtils.clamp(u - a, 0, c - a - 0.001),
@@ -48,7 +51,7 @@ export async function prepareStreet() {
     indices = []
   }
   for (const [role, file] of data.files) {
-    const { scene } = await loader.loadAsync('/street/' + file)
+    const { scene } = await loader.loadAsync(base + file)
     scene.position.set(x, h, -y)
     scene.updateMatrixWorld(true)
     for (const obj of scene.children) {
