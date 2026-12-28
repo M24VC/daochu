@@ -21,7 +21,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 
 // A one-point ring is a post, two points a fence, closed rings use even-odd fill
 // (including holes and disjoint parts of a recessed ground floor).
-function gap(s: Outline, x: number, y: number) {
+export function gap(s: Outline, x: number, y: number) {
   let inside = false,
     min = Infinity
   for (const p of s.rings) {

@@ -638,6 +638,11 @@ setInterval(() => {
   perf.idleDrain++
   drain()
 }, 32)
+let traffic: ReturnType<typeof import('./traffic').startTraffic> | undefined
+function trafficError(error: unknown) {
+  errors.push(String(error))
+  console.error(error)
+}
 function frame(now: number) {
   if (contextLost) {
     requestAnimationFrame(frame)
@@ -699,6 +704,7 @@ function frame(now: number) {
     renderer.shadowMap.needsUpdate = true
     dirty = false
   }
+  traffic?.tick(dt, cam, quality, flying)
   const beforeDraw = performance.now()
   renderer.render(scene, cam)
   const draw = performance.now() - beforeDraw
@@ -709,8 +715,12 @@ function frame(now: number) {
     furniture.ready &&
     loaded.has(keyAt(x, y)) &&
     !renderer.getContext().isContextLost()
-  )
+  ) {
     firstReady = performance.now()
+    void import('./traffic').then(({ startTraffic }) => {
+      traffic = startTraffic(scene, base, config.tiles, floor, walk, night, trafficError)
+    }).catch(trafficError)
+  }
   if (now - tick > 500) {
     $('status').textContent =
       `${Math.round((frames * 1000) / (now - tick))} fps　${loaded.size} 片　${Math.round(cam.position.y)} m`
@@ -751,6 +761,7 @@ function frame(now: number) {
     ;[x, y, yaw, alt, pitch] = v
     walk.land()
   },
+  traffic: () => traffic?.stats(),
   resetPerf: () => {
     for (const k of Object.keys(perf) as (keyof typeof perf)[]) perf[k] = 0
   },
