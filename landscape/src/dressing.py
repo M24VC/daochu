@@ -51,33 +51,121 @@ def assets():
         shutil.copyfile(p, folder / p.name)
 
 
-def make_yards(buildings, cover):
+def make_yards(buildings, cover, lines, land, water):
+    """Global 2 m surface samples, clipped only after classification.
+
+    Keep the existing byte grid. Low nibble = ground use, high nibble =
+    smoothed field coverage for interpolating an embankment on both sides of a seam.
+    """
     shape = (H // 2 + 1, W // 2 + 1)
     tf = Affine(2, 0, E - 1, 0, 2, N - 1)
-    footprint = (
-        rasterize(
-            [(p, 2 if ty in ("factory", "public", "school") else 1) for p, _, ty, *_ in buildings],
-            out_shape=shape,
-            transform=tf,
-            all_touched=True,
-            dtype="uint8",
+
+    def paint(items):
+        return (
+            rasterize(items, out_shape=shape, transform=tf, dtype="uint8")
+            if items
+            else np.zeros(shape, np.uint8)
         )
-        if buildings
-        else np.zeros(shape, np.uint8)
+
+    def land_use(*types):
+        return paint([(p, 1) for k, p in land if k in types]).astype(bool)
+
+    def distance(mask):
+        return (
+            distance_transform_edt(mask == 0).astype("f") * 2
+            if mask.any()
+            else np.full(shape, 1e4, "f")
+        )
+
+    # Retain mapped open land even where WorldCover says built-up. A school
+    # parcel may have both a lawn and a paved apron immediately around its buildings.
+    preserve = land_use(
+        "park", "school", "pitch", "playground", "dog_park", "flowerbed", "kindergarten"
     )
-    dist, idx = distance_transform_edt(~footprint.astype(bool), return_indices=True)
-    use = footprint[tuple(idx)]
-    x, y = np.meshgrid(np.arange(shape[1]), np.arange(shape[0]))
-    kind = cover[np.rint(y * 0.4).astype(int), np.rint(x * 0.4).astype(int)]
-    # 0 undisturbed, 1 entry paving, 2 court, 3 grass verge, 4 weedy edge, 5 loading apron.
-    seed = ((x // 14) * 17 + (y // 11) * 31) % 9
-    urban = kind == 50
-    yard = np.where(urban, np.where((seed % 3 == 0), 4, 3), 0)
-    yard[(dist <= 4) & urban] = 2
-    yard[(dist < 2.6) & urban] = 1
-    yard[(use == 2) & (dist <= 5) & urban] = 5
-    yard[(footprint > 0) & urban] = 1
-    return np.uint8(yard)
+    shore = paint([(p.buffer(5), 1) for p in water]).astype(bool)
+    factory = land_use("industrial", "garages", "construction")
+    lots = land_use("residential", "plaza", "pedestrian", "religious", "farmyard")
+    farmland = land_use("farmland", "orchard")
+    width = paint(
+        [
+            (l.buffer(w / 2), 1)
+            for l, k, w, b, *_ in lines
+            if not b
+            and w >= 2.5
+            and k not in ("rail", "path", "track", "footway", "cycleway", "steps")
+        ]
+    )
+    road = distance(width)
+    footprint = paint([(p, 2 if ty in ("factory", "public") else 1) for p, _, ty, *_ in buildings])
+    walls = paint([(Polygon(hole), 1) for p, *_ in buildings for hole in p.interiors])
+    dist = distance(footprint)
+    kind = cover[
+        np.ix_(
+            np.rint(np.arange(shape[0]) * 0.4).astype(int),
+            np.rint(np.arange(shape[1]) * 0.4).astype(int),
+        )
+    ]
+    built = (kind == 50) | lots | factory
+    # Use the surrounding block rather than the colour of a single 10 m cell.
+    density = gaussian_filter(built.astype("f"), 7)
+    crop = farmland | (np.isin(kind, [40, 42]) & ~factory & ~lots & (density < 0.68))
+    crop &= ~(preserve | shore | (kind == 80))
+    urban = (built | (density > 0.46) | ((road < 17) & (dist < 19))) & ~crop
+    urban &= ~np.isin(kind, [10, 80]) & ~preserve & ~shore
+    surface = np.zeros(shape, np.uint8)
+    # 1 walk, 2 concrete, 3 aggregate, 4 weeds, 5 loading, 6 asphalt,
+    # 7 vegetable beds, 8 protected green, 9 courtyard. No new walls inferred.
+    surface[urban] = 3
+    surface[urban & (dist > 16) & (road > 9)] = 4
+    surface[urban & (dist > 15) & (road > 9) & (density < 0.68)] = 7
+    surface[urban & ((road < 9) | (dist <= 9))] = 2
+    surface[urban & (road <= 10) & (dist > 8) & (density > 0.45)] = 6
+    surface[urban & factory] = 5
+    surface[urban & factory & (dist > 14)] = 3
+    surface[urban & (walls > 0)] = 9
+    surface[urban & (dist <= 4)] = 1
+    surface[urban & (road <= 3) & (dist > 4)] = 2
+    surface[(preserve | shore) & ~np.isin(kind, [10, 80])] = 8
+    surface[(footprint > 0) & (kind != 80)] = 1
+    # A row's forecourt is a continuous strip from its actual front to the
+    # nearest parallel road. Allow it to cross a noisy cover classification.
+    roads = [
+        (l, w)
+        for l, k, w, b, *_ in lines
+        if not b and w >= 2.5 and k not in ("rail", "track", "path", "footway")
+    ]
+    net = sh.STRtree([l for l, w in roads])
+    walks = []
+    for poly, _, ty, _, _, _, _, shared, features in buildings:
+        if ty != "town" or not roads:
+            continue
+        pts = poly.exterior.coords
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            length = math.dist(a, b)
+            if length < 3 or i in shared:
+                continue
+            mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            if not net.query(mid, predicate="dwithin", distance=19).size:
+                continue
+            line, w = roads[net.nearest(mid)]
+            if mid.distance(line) > w / 2 + (16 if i in features.get("fronts", []) else 9):
+                continue
+            u, v = [line.interpolate(line.project(Point(pt))) for pt in (a, b)]
+            if (
+                u.distance(v) < length * 0.72
+                or max(Point(a).distance(u), Point(b).distance(v)) > w / 2 + 17
+            ):
+                continue
+            strip = Polygon([a, b, v.coords[0], u.coords[0]])
+            if strip.is_valid and strip.area > 1:
+                walks.append((strip.buffer(0.6), 1))
+    walk = (paint(walks) > 0) & ~preserve & ~shore & ~farmland
+    surface[walk] = 1
+    crop &= ~walk & (dist > 2)
+    field = gaussian_filter(crop.astype("f"), 1.85)
+    # Low-pass only the land classification. Do not filter imagery or road masks.
+    field[walk | (footprint != 0) | (kind == 80)] = 0
+    return surface | (np.rint(field * 15).astype(np.uint8) << 4)
 
 
 def plan(buildings, lines, water, zone, props, cover, z, tiles):

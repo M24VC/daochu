@@ -26,7 +26,7 @@ class Batch {
     const i = this.p.length / 3,
       t = paint(col)
     // Integral offsets keep the atlas cell intact but give each bay its own furnishing seed.
-    const shift = s ? Math.floor(hash(Math.round(a[0] * 10), Math.round(a[1] * 10)) * 211) : 0
+    const shift = s > 0 ? Math.floor(hash(Math.round(a[0] * 10), Math.round(a[1] * 10)) * 211) : 0
     this.vert(a, t, shift, 0, s)
     this.vert(b, t, u + shift, 0, s)
     this.vert(c, t, u + shift, v, s)
@@ -107,6 +107,130 @@ function fits(rings: number[][], x: number, y: number, dx: number, dy: number, w
     }
   return true
 }
+// Only the result of getImageData leaves the worker. Keep one scratch surface
+// per configured resolution and reset pixels, transforms and clipping together.
+// Drawing a tile is synchronous, so no other job can observe a half-painted lot.
+const scratch = new Map<number, OffscreenCanvasRenderingContext2D>()
+function raster(size: number, alpha = false) {
+  const key = alpha ? -size : size
+  let ctx = scratch.get(key)
+  if (!ctx) {
+    const canvas = new OffscreenCanvas(size, size)
+    ctx = canvas.getContext('2d', { alpha, willReadFrequently: true })!
+    scratch.set(key, ctx)
+  } else if (ctx.reset) ctx.reset()
+  else ctx.canvas.width = size
+  return ctx
+}
+
+// The 251 × 251 samples are shared across tile boundaries. Interpolate the
+// field contour in each mixed cell. Draw the bund only along that contour,
+// never along a tile edge or the diagonals used to triangulate a mixed cell.
+function paintLots(ctx: OffscreenCanvasRenderingContext2D, samples: Uint8Array) {
+  const codes = [
+    '',
+    '#cececa',
+    '#a3a49b',
+    '#726880',
+    '#97794a',
+    '#92869e',
+    '#544f60',
+    '#eca730',
+    '#719647',
+    '#cb5440',
+  ]
+  const crop = new Path2D(),
+    bund = new Path2D()
+  // Reconstruct the continuous apron mask from samples shared between tiles.
+  // Its alpha defines material weights, never a blur of the road or a screenshot.
+  const low = raster(251, true),
+    surface = low.canvas
+  let lots = false
+  const partial = (x: number, y: number, a: number, b: number, c: number, d: number) => {
+    const corners = [
+      [x, y, a],
+      [x + 2, y, b],
+      [x + 2, y + 2, c],
+      [x, y + 2, d],
+    ]
+    for (const tri of [
+      [0, 1, 2],
+      [0, 2, 3],
+    ]) {
+      const out: number[][] = [],
+        cut: number[][] = []
+      for (let i = 0; i < 3; i++) {
+        const p = corners[tri[i]],
+          q = corners[tri[(i + 1) % 3]]
+        if (p[2] >= 8) out.push(p)
+        if (p[2] >= 8 !== q[2] >= 8) {
+          const f = (7.5 - p[2]) / (q[2] - p[2]),
+            v = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]
+          cut.push(v)
+          out.push(v)
+        }
+      }
+      if (!out.length) continue
+      crop.moveTo(out[0][0], out[0][1])
+      for (const v of out.slice(1)) crop.lineTo(v[0], v[1])
+      crop.closePath()
+      if (cut.length === 2) {
+        bund.moveTo(cut[0][0], cut[0][1])
+        bund.lineTo(cut[1][0], cut[1][1])
+      }
+    }
+  }
+  let fields = false
+  for (let j = 0; j <= 250; j++) {
+    const row = j * 251
+    for (let i = 0; i <= 250; ) {
+      const k = samples[row + i] & 15,
+        start = i++
+      while (i <= 250 && (samples[row + i] & 15) === k) i++
+      if (!k) continue
+      lots = true
+      low.fillStyle = codes[k]
+      low.fillRect(start, j, i - start, 1)
+    }
+    if (j === 250) continue
+    let start = -1
+    for (let i = 0; i < 250; i++) {
+      const n = row + i,
+        a = samples[n] >> 4,
+        b = samples[n + 1] >> 4,
+        c = samples[n + 252] >> 4,
+        d = samples[n + 251] >> 4
+      if (Math.min(a, b, c, d) >= 8) {
+        if (start < 0) start = i
+        fields = true
+        continue
+      }
+      if (start >= 0) {
+        crop.rect(start * 2, j * 2, (i - start) * 2, 2)
+        start = -1
+      }
+      if (Math.max(a, b, c, d) >= 8) {
+        fields = true
+        partial(i * 2, j * 2, a, b, c, d)
+      }
+    }
+    if (start >= 0) crop.rect(start * 2, j * 2, (250 - start) * 2, 2)
+  }
+  if (lots) {
+    ctx.drawImage(surface, -1, -1, 502, 502)
+  }
+  if (fields) {
+    ctx.fillStyle = '#9eda22'
+    ctx.fill(crop)
+    ctx.lineCap = 'round'
+    ctx.lineWidth = 1.15
+    ctx.strokeStyle = '#725637'
+    ctx.stroke(bund)
+    ctx.lineWidth = 0.49
+    ctx.strokeStyle = '#a98a52'
+    ctx.stroke(bund)
+  }
+}
 function tile(r: any, lod: number, q: number[], forest: number) {
   const x0 = r.i * 500,
     y0 = r.j * 500,
@@ -125,8 +249,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     lamps: number[] = [],
     meta: any[] = []
   const size = lod == 0 ? q[4] : lod == 1 ? Math.min(q[4], 1024) : 256
-  const canvas = new OffscreenCanvas(size, size),
-    ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
+  const ctx = raster(size)
   ctx.scale(size / 500, size / 500)
   for (let j = 0; j <= 100; j++)
     for (let i = 0; i <= 100; i++) {
@@ -134,35 +257,8 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         v = r.cover[k],
         x = i * 5,
         y = j * 5
-      ctx.fillStyle = colors[v === 80 ? 30 : v] || '#929451'
+      ctx.fillStyle = v === 40 || v === 42 ? '#8c894f' : colors[v === 80 ? 30 : v] || '#929451'
       ctx.fillRect(x - 2.5, y - 2.5, 5.37, 5.37)
-      if (v === 50) {
-        const u = hash(x0 + x, y0 + y)
-        ctx.fillStyle = `rgba(85,76,58,${0.05 + u * 0.045})`
-        ctx.fillRect(x - 2.5, y - 2.5, 5.32, 5.32)
-      }
-      if (v === 40 || v === 42) {
-        const a = x0 + x,
-          b = y0 + y,
-          R = Math.floor(b / 40),
-          L = Math.floor((a + 13 * R) / 55),
-          seed = hash(R, L),
-          offset = (a + 13 * R) % 55
-        ctx.fillStyle = ['#94a84e', '#b2b766', '#85a759', '#909d59', '#779451', '#b7ad68'][
-          Math.floor(seed * 6)
-        ]
-        ctx.fillRect(x - 2.5, y - 2.5, 5.37, 5.37)
-        ctx.fillStyle = '#36451d55'
-        if (b % 40 === 0) ctx.fillRect(x - 2.6, y - 2.5, 5.2, 0.95)
-        if (offset < 5) ctx.fillRect(x - 2.5, y - 2.5, 0.9, 5.2)
-        if (lod < 2) {
-          ctx.fillStyle = '#57663944'
-          for (let k = 0; k < 5; k++) {
-            if (seed < 0.55) ctx.fillRect(x - 2.5 + k, y - 2.5, 0.25, 5.2)
-            else ctx.fillRect(x - 2.5, y - 2.5 + k, 5.2, 0.24)
-          }
-        }
-      }
       if (
         (v === 10 || v === 42 || v === 30) &&
         i < 100 &&
@@ -183,18 +279,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         )
       }
     }
-  if (r.yard) {
-    const values = ['', '#72934c', '#73944d', '#678e47', '#76944a', '#75954b']
-    for (let j = 0; j <= 250; j++)
-      for (let i = 0; i <= 250; ) {
-        const kind = r.yard[251 * j + i],
-          start = i++
-        while (i <= 250 && r.yard[251 * j + i] === kind) i++
-        if (!kind) continue
-        ctx.fillStyle = values[kind]
-        ctx.fillRect(start * 2 - 1, j * 2 - 1, (i - start) * 2 + 0.18, 2.25)
-      }
-  }
+  if (r.yard) paintLots(ctx, r.yard)
   ctx.lineJoin = 'round'
   // Follow each property rather than the square cells along a yard boundary.
   for (const rec of r.b) {
@@ -256,9 +341,54 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         high = Math.max(high, h(x, y))
       }
     }
-    const floor = Math.min(base / 20 + 0.7, high),
+    // The producer computes the finished level on the full regional terrain,
+    // including neighbouring tiles. Use the recessed footprint at grade.
+    const floor = base / 20,
       ceiling = options.clear ? Math.max(options.deck || 0, high + options.clear) : 0,
       roof = Math.max(floor + H, ceiling + 2.7)
+    if (!options.piers) {
+      const old = b.cladding
+      b.cladding = 9
+      for (const ring of options.ground || rings) {
+        for (let i = 0; i < ring.length; i += 2) {
+          const j = (i + 2) % ring.length,
+            x = ring[i] / 100,
+            y = ring[i + 1] / 100,
+            X = ring[j] / 100,
+            Y = ring[j + 1] / 100
+          const across = Math.max(0, -x, x - 500, -y, y - 500, -X, X - 500, -Y, Y - 500)
+          const foot = Math.min(low - 2.5 - across, floor - 1.5)
+          b.face(
+            [x, y, foot],
+            [X, Y, foot],
+            [X, Y, floor],
+            [x, y, floor],
+            0x9e9a90,
+            -1,
+            Math.hypot(X - x, Y - y),
+            floor - foot,
+          )
+          if (lod === 0 && Math.min(h(x, y), h(X, Y)) < floor - 0.58) {
+            const dx = X - x,
+              dy = Y - y,
+              len = Math.hypot(dx, dy)
+            if (len > 0.15)
+              b.box(
+                (x + X) / 2,
+                (y + Y) / 2,
+                floor - 0.16,
+                len,
+                0.125,
+                0.16,
+                0xbab6ab,
+                dx / len,
+                dy / len,
+              )
+          }
+        }
+      }
+      b.cladding = old
+    }
     const row = new Map<number, number>(options.fronts || [])
     const outer = rings[0]
     let signed = 0
@@ -303,8 +433,8 @@ function tile(r: any, lod: number, q: number[], forest: number) {
                 ? [colour, 0xc6beb1, 0x9aafa8, 0xe0caac][Math.floor(k * 4)]
                 : colour
             b.face(
-              point(left, low - 1.4),
-              point(right, low - 1.4),
+              point(left, floor),
+              point(right, floor),
               point(right, ceiling),
               point(left, ceiling),
               tint,
@@ -405,7 +535,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
             }
           }
         }
-        const from = ceiling || low - 1.4
+        const from = ceiling || floor
         if (!ceiling && lod < 2 && !plain && len > 3 && school) {
           for (let n = 0; n < f; n++) {
             const v = at(len / 2, floor + (n * H) / f + 0.43)
@@ -1086,6 +1216,65 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         v(-L / 2, depth / 2),
         col,
       )
+    }
+    if (r.yard && lod === 0) {
+      const bays: number[][] = []
+      const free = (x: number, y: number) => {
+        if (x < 1 || y < 1 || x > 499 || y > 499) return false
+        const v = r.yard[Math.round(y / 2) * 251 + Math.round(x / 2)]
+        return v === 3 || v === 5 || v === 6
+      }
+      for (const [ty, w, bridge, , line, id, start, total] of r.ways) {
+        if (bridge || w < 2.6 || w > 10 || ty === 'rail' || ty === 'track' || total < 14) continue
+        let dist = start
+        for (let i = 2; i < line.length; i += 2) {
+          const x = line[i - 2] / 100,
+            y = line[i - 1] / 100,
+            ux = line[i] / 100 - x,
+            uy = line[i + 1] / 100 - y,
+            L = Math.hypot(ux, uy)
+          const dx = ux / L,
+            dy = uy / L,
+            angle = Math.atan2(dy, dx)
+          for (const side of [-1, 1]) {
+            const o = (w / 2 + 5.9) * side
+            for (let d = Math.ceil((dist + 1.5) / 2.55) * 2.55 - dist; d < L - 1.45; d += 2.55) {
+              const a = x + d * dx - o * dy,
+                b = y + d * dy + o * dx
+              if (!free(a, b) || crosses([a, b, 0], id, dx, dy)) continue
+              let clear = true
+              for (const u of [-1.25, 0, 1.25])
+                for (const v of [-2.3, 0, 2.3]) {
+                  const X = a + dx * u - dy * v,
+                    Y = b + dy * u + dx * v
+                  if (
+                    !free(X, Y) ||
+                    Math.abs(h(X, Y) - h(a, b)) > 0.39 ||
+                    crosses([X, Y, 0], id, dx, dy)
+                  )
+                    clear = false
+                }
+              if (
+                !clear ||
+                bays.some(
+                  ([x0, y0, way, segment, bank]) =>
+                    (way !== id || segment !== i || bank !== side) && (a - x0) ** 2 + (b - y0) ** 2 < 31,
+                )
+              )
+                continue
+              bays.push([a, b, id, i, side])
+              // Join short strips on the same height function as the asphalt.
+              for (const k of [-1.215, 1.215])
+                for (let j = 0; j < 6; j++) {
+                  const v = (j - 2.5) * 0.78
+                  mark(a + dx * k - dy * v, b + dy * k + dx * v, angle, 0.105, 0.78, 0xd5d1b7, 0.038)
+                }
+              mark(a - dy * side * 2.3, b + dx * side * 2.3, angle, 2.53, 0.105, 0xdad4b8, 0.039)
+            }
+          }
+          dist += L
+        }
+      }
     }
     for (const [x, y, a, w] of r.joins || []) {
       const dx = Math.cos(a),
