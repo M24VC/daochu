@@ -33,6 +33,32 @@ class Response:
 
 
 class Inputs(unittest.TestCase):
+    def test_lowland_sources(self):
+        import lowland
+
+        names = lowland.catalogue()
+        self.assertEqual(sorted(names.values()), list(range(27)))
+        cfg = read(ROOT / "sample/shared/lowland.json")
+        for m in cfg["models"]:
+            near, far = m["switchDistancesMeters"]
+            self.assertTrue(0 < near < far)
+            self.assertEqual(len(m["impostor"]["uvRects"]), 8)
+            self.assertEqual(
+                [x["texture"] for x in m["lods"]],
+                ["leaves.webp", "leaves.webp", m["impostor"]["texture"]],
+            )
+
+    def test_terrace_protects_channel(self):
+        from terraces import regrade
+
+        z = np.tile(np.arange(20, dtype=np.int32) * 16, (20, 1))
+        land = [(sh.box(15, 10, 65, 80), "house", "town")]
+        with patch.multiple("terraces", E=0, N=0):
+            result = regrade(z, land, [], [sh.box(15, 0, 26, 90)], sh.Polygon())
+        np.testing.assert_array_equal(result[:, 3:6], z[:, 3:6])
+        self.assertLess(result[7, 13], z[7, 13])
+        self.assertLessEqual(np.max(abs(result - z)), 74)
+
     def test_ground_profile_crosses_tile_and_diagonal(self):
         from grade import finished_grade, wall_profile
 

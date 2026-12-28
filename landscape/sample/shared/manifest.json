@@ -6,11 +6,11 @@
     "batch2_suv_crossover",
     "batch2_scooter_commuter",
     "batch2_scooter_mini",
-    "batch2_terminalia_s",
-    "batch2_golden_shower_s",
-    "batch2_blackboard_tree_m",
-    "batch2_terminalia_m",
-    "batch2_flame_tree_m",
+    "lowland_street_a",
+    "lowland_street_b",
+    null,
+    null,
+    null,
     "batch2_van_micro"
   ],
   "finishes": [
@@ -34,5 +34,15 @@
   "source": "props / materials / templates",
   "source_date": "2026-12-04",
   "confidence": "estimated",
-  "pending_survey": true
+  "pending_survey": true,
+  "lowlandVegetation": "lowland.json",
+  "streetSlots": [
+    6,
+    7
+  ],
+  "retiredSlots": [
+    8,
+    9,
+    10
+  ]
 }

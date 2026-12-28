@@ -2,6 +2,8 @@
 
 from common import *
 from dressing import assets, plan, make_yards
+from lowland import scatter
+from terraces import approaches, regrade
 from grade import bench_sites, finished_grade
 from inventory import collect, parts, LineString, Point
 from scipy.ndimage import gaussian_filter, minimum_filter
@@ -280,6 +282,7 @@ def make(pilot=False, refresh=True):
     assets()
     props_by_tile, junctions = plan(buildings, lines, water, zone, props, cover, zs, tiles)
     zs = bench_sites(zs, buildings, lines, water, props_by_tile, (E, N), S)
+    zs = regrade(zs, buildings, lines, water, zone)
     yards = make_yards(buildings, cover, lines, land, water)
     culverts = mouths(water, lines, buildings, zone)
     groups = {(i, j): [] for i, j in tiles}
@@ -344,6 +347,8 @@ def make(pilot=False, refresh=True):
             ]
         )
         active.append(ident)
+    accesses = approaches(buildings, lines, water, zone, props_by_tile, zs, groups)
+    roots = scatter(buildings, lines, water, zone, props_by_tile, cover, zs, yards, accesses)
     elevated = [p.buffer(0.02) for p, *_, features in buildings if "deck" in features]
     embedded = {
         k
@@ -415,6 +420,8 @@ def make(pilot=False, refresh=True):
                 b=groups[i, j],
                 points=local,
                 yard=yards[j * 250 : j * 250 + 251, i * 250 : i * 250 + 251].tobytes(),
+                plants=roots[i, j],
+                approaches=accesses[i, j],
                 decor=props_by_tile[i, j],
                 joins=junctions[i, j],
                 mouths=culverts[i, j],
@@ -488,12 +495,14 @@ def make(pilot=False, refresh=True):
         ("appearance", "daochu", C["snapshot"], "estimated"),
         ("frontage", "OSM / Overture / land use", C["snapshot"], "estimated"),
         ("clearance", "OSM", C["snapshot"], "estimated"),
-        ("trees", "WorldCover", "2021", "estimated"),
+        ("trees", "WorldCover, DTM, roads, water / lowland.json", "2026-12-28", "estimated"),
+        ("plants", "lowland.json / seeded lowland root samples", "2026-12-28", "estimated"),
         ("fields", "WorldCover", "2021", "estimated"),
         ("street_objects", "OSM", C["snapshot"], "derived"),
         ("decor", "props + road class, setbacks and cover", C["snapshot"], "estimated"),
         ("yard", "land use, field edges, buildings and roads", C["snapshot"], "estimated"),
         ("joins", "shared OSM nodes", C["snapshot"], "estimated"),
+        ("approaches", "DTM, facade and road clearance", C["snapshot"], "estimated"),
         ("foundation", "terrain and footprint perimeter", C["snapshot"], "estimated"),
         ("mouths", "OSM waterway tunnel endpoints", C["snapshot"], "estimated"),
     ]:

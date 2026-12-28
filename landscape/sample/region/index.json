@@ -788,8 +788,14 @@
       "pending_survey": true
     },
     "trees": {
-      "source": "WorldCover",
-      "source_date": "2021",
+      "source": "WorldCover, DTM, roads, water / lowland.json",
+      "source_date": "2026-12-28",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "plants": {
+      "source": "lowland.json / seeded lowland root samples",
+      "source_date": "2026-12-28",
       "confidence": "estimated",
       "pending_survey": true
     },
@@ -819,6 +825,12 @@
     },
     "joins": {
       "source": "shared OSM nodes",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "approaches": {
+      "source": "DTM, facade and road clearance",
       "source_date": "2026-12-04",
       "confidence": "estimated",
       "pending_survey": true

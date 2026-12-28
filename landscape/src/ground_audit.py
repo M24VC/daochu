@@ -100,8 +100,11 @@ def compare(before, after):
     counts = {"baseChanged": 0, "ways": 0, "decor": 0}
     for key, t in a[1].items():
         other = b[1][key]
-        assert t.keys() == other.keys()
-        for field in t.keys() - {"yard", "z", "b"}:
+        extra = {"plants", "approaches"}
+        assert t.keys() - extra == other.keys() - extra
+        assert extra <= other.keys() and len(other["plants"]) % 6 == 0
+        assert all(len(v) == 7 and 0 < v[4] <= v[6] and v[5] > 0 for v in other["approaches"])
+        for field in t.keys() - extra - {"yard", "z", "b"}:
             assert t[field] == other[field], (key, field)
         for k in ("ways", "decor"):
             counts[k] += len(t[k])

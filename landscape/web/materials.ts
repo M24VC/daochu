@@ -1,16 +1,54 @@
 import * as T from 'three'
 import { hash } from './world'
 const loader = new T.TextureLoader()
-const [finish, crowns] = await Promise.all(
-  ['finishes', 'canopy'].map((f) =>
-    loader.loadAsync(new URL(`shared/${f}.webp`, document.baseURI).href),
+const shared = new URL('shared/', document.baseURI)
+const [catalog, area] = await Promise.all(
+  ['shared/lowland.json', 'region/index.json'].map(async (p) =>
+    (await fetch(new URL(p, document.baseURI))).json(),
   ),
 )
-for (const t of [finish, crowns]) {
-  t.colorSpace = T.SRGBColorSpace
+export const lowland = catalog
+export const regionSize = new T.Vector2(area.bounds[2] - area.bounds[0], area.bounds[3] - area.bounds[1])
+const canopy = lowland.lowlandVegetation.canopy
+const [finish, crowns, slopeMap, roughness] = await Promise.all(
+  ['finishes.webp', canopy.color, canopy.normal, canopy.roughness].map((path) =>
+    loader.loadAsync(new URL(path, shared).href),
+  ),
+)
+for (const t of [finish, crowns, slopeMap, roughness]) {
+  if (t === finish || t === crowns) t.colorSpace = T.SRGBColorSpace
   t.wrapS = t.wrapT = T.RepeatWrapping
   t.anisotropy = 4
 }
+function bindCanopy(s: T.WebGLProgramParametersWithUniforms) {
+  s.uniforms.canopy = { value: crowns }
+  s.uniforms.relief = { value: slopeMap }
+  s.uniforms.gloss = { value: roughness }
+  s.uniforms.bounds = { value: regionSize }
+  s.uniforms.warp = { value: canopy.uvOffsetSines.map((v: number[]) => new T.Vector4().fromArray(v)) }
+}
+// One world-space canopy projection on both sides of the region boundary. The
+// vertical projections take over on steep faces, without stretching the crowns.
+const woodland = `uniform vec2 bounds;uniform vec4 warp[${canopy.uvOffsetSines.length}];
+uniform sampler2D canopy,relief,gloss;
+vec3 grove(vec2 pos){
+ vec2 uv=vec2(pos.x,-pos.y);
+ for(int i=0;i<${canopy.uvOffsetSines.length};i++)uv+=warp[i].xy*sin(dot(pos,warp[i].zw));
+ uv/=vec2(${canopy.tileMeters.join(',')});
+ vec3 c=texture2D(canopy,uv).rgb;
+ vec3 n=normalize(texture2D(relief,uv).rgb*2.-1.);
+ float r=texture2D(gloss,uv).r;
+ float light=dot(n,vec3(.61,-.42,.77));
+ return c*vec3(.86,.92,1.03)*clamp(.94+2.2*(light-.77)+(.85-r)*1.7,.53,1.34);
+}
+vec3 woodedSlope(vec3 p){
+ vec3 n=abs(normalize(cross(dFdx(p),dFdy(p))));
+ vec3 w=pow(n,vec3(3.));w/=max(dot(w,vec3(1.)),.001);
+ vec3 c=grove(p.xz);
+ if(n.y<.93)c=mix(c,c*w.y+grove(p.xy)*w.z+grove(p.zy)*w.x,1.-smoothstep(.6,.93,n.y));
+ return c;
+}
+`
 const atlasCode = `uniform sampler2D finish;
 vec3 materialCell(float index,vec2 coord){vec2 origin=vec2(mod(index,4.),3.-floor(index/4.));
  vec2 uv=(origin+clamp(fract(coord),.005,.995))*.25;
@@ -18,24 +56,17 @@ vec3 materialCell(float index,vec2 coord){vec2 origin=vec2(mod(index,4.),3.-floo
 `
 export const hills = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
 hills.onBeforeCompile = (s) => {
-  s.uniforms.canopy = { value: crowns }
+  bindCanopy(s)
   s.vertexShader =
     'varying vec3 world;\n' +
     s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nworld=position;')
   s.fragmentShader =
-    'varying vec3 world;uniform sampler2D canopy;\n' +
+    woodland +
+    'varying vec3 world;\n' +
     s.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
- vec3 norm=abs(normalize(cross(dFdx(world),dFdy(world))));
- vec3 weight=pow(norm,vec3(2.));weight/=max(.001,dot(weight,vec3(1.)));
- vec3 c=world/119.;
- vec3 trees=weight.x*texture2D(canopy,c.zy).rgb+weight.y*texture2D(canopy,c.xz).rgb+weight.z*texture2D(canopy,c.xy).rgb;
- vec2 t=vec2(world.x+world.z*.41,world.z-world.x*.41);
- float grove=texture2D(canopy,t/493.).g;
- trees=mix(trees,texture2D(canopy,t/93.).rgb,.16);
- trees=mix(trees,vec3(dot(trees,vec3(.24,.61,.15))),.13);
- if(world.y>0.)diffuseColor.rgb=mix(diffuseColor.rgb,trees*(.75+grove*1.94),.69);`,
+   if(world.y>0.)diffuseColor.rgb=woodedSlope(world);`,
     )
 }
 export const cut = { value: new T.Vector4(0, 0, -1, -1) }
@@ -301,20 +332,21 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
   const mat = new T.MeshLambertMaterial({ map: t })
   mat.onBeforeCompile = (s) => {
     s.uniforms.paving = { value: paving }
-    s.uniforms.canopy = { value: crowns }
+    bindCanopy(s)
     s.uniforms.asphaltMask = { value: asphaltMask }
     s.uniforms.cut = cut
     s.uniforms.grain = { value: noise }
     s.vertexShader =
-      'varying vec2 gp;varying float incline;\n' +
+      'varying vec3 site;varying vec2 gp;varying float incline;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nincline=normal.y;gp=(modelMatrix*vec4(position,1.)).xz;',
+        '#include <begin_vertex>\nincline=normal.y;site=(modelMatrix*vec4(position,1.)).xyz;gp=site.xz;',
       )
     s.fragmentShader =
+      woodland +
       groundCode +
       fieldCode +
-      'varying vec2 gp;varying float incline;uniform vec4 cut;uniform sampler2D grain,canopy,asphaltMask;\n' +
+      'varying vec3 site;varying vec2 gp;varying float incline;uniform vec4 cut;uniform sampler2D grain,asphaltMask;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -356,7 +388,14 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
      vec3 grass=materialCell(3.,p/4.);vec3 soil=materialCell(4.,p/2.5);
      result=mix(soil,grass*vec3(1.23,1.45,1.25),smoothstep(-.49,-.06,stain+speck*.26))*(1.24+haze*.45);
      result=mix(result,tag*(.85+.35*grass.g),smoothstep(.30,.48,tag.g)*.74);
-     if(tag.g<.15)result=mix(result,texture2D(canopy,gp/105.).rgb,smoothstep(12.,108.,dist)*.97);
+     if(tag.g<.15){
+       vec2 rim=min(vec2(gp.x,-gp.y),bounds-vec2(gp.x,-gp.y));
+       float edge=1.-smoothstep(0.,95.,min(rim.x,rim.y));
+       float steep=smoothstep(.66,${Math.sin((canopy.overheadDegrees * Math.PI) / 180).toFixed(5)},(cameraPosition.y-site.y)/max(dist,.01));
+       float start=mix(${Number(canopy.suggestedStartMeters).toFixed(1)},25.,max(edge,steep));
+       float end=mix(${Number(canopy.impostorEndMeters).toFixed(1)}*.83,89.,max(edge,steep));
+       result=mix(result*.72,woodedSlope(site),smoothstep(start,end,dist));
+     }
    }else if(tag.r>.23&&tag.r>tag.g*1.3){
       result=materialCell(4.,p/2.07)*1.72;
       result=mix(result,materialCell(3.,p/2.4)*1.37,smoothstep(.04,.37,haze+stain*.7));

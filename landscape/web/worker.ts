@@ -259,26 +259,16 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         y = j * 5
       ctx.fillStyle = v === 40 || v === 42 ? '#8c894f' : colors[v === 80 ? 30 : v] || '#929451'
       ctx.fillRect(x - 2.5, y - 2.5, 5.37, 5.37)
-      if (
-        (v === 10 || v === 42 || v === 30) &&
-        i < 100 &&
-        j < 100 &&
-        !(r.block[k >> 3] & (128 >> k % 8))
-      ) {
-        const seed = hash(x0 + x, y0 + y),
-          chance = v === 10 ? forest : v === 42 ? 0.4 : 0.026
-        if (seed > chance * q[5] * [1, 0.6, 0.14][lod]) continue
-        const a = x + hash(x + x0 + 3, y + y0) * 3.6 - 1.8,
-          c = y + hash(y + y0 + 5, x + x0) * 3.6 - 1.8
-        trees.push(
-          a,
-          h(a, c) - 0.3,
-          -c,
-          (v === 10 ? 6 : 4) + hash(x + x0, y + y0 + 7) * 6,
-          hash(y + y0, x + x0),
-        )
-      }
     }
+  // Stable across LOD switches. Mesh and card placement is resolved by Furniture.
+  const records = new Uint16Array(r.plants.slice().buffer)
+  for (let i = 0; i < records.length; i += 3) {
+    const u = records[i] / 20,
+      v = records[i + 1] / 20,
+      packed = records[i + 2]
+    if (hash(x0 * 20 + records[i], y0 * 20 + records[i + 1]) >= q[5]) continue
+    trees.push(u, h(u, v), -v, packed & 255, packed >> 8)
+  }
   if (r.yard) paintLots(ctx, r.yard)
   ctx.lineJoin = 'round'
   // Follow each property rather than the square cells along a yard boundary.
@@ -922,6 +912,79 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     ctx.fill('evenodd')
   }
   const barriers = ['fence', 'wall', 'retaining_wall', 'guard_rail', 'city_wall']
+  if (lod < 2)
+    for (const [x, y, a, level, run, rise, length] of r.approaches) {
+      const dx = Math.cos(a),
+        dy = Math.sin(a)
+      const point = (u: number, v: number, z: number): V => [x + dx * u - dy * v, y + dy * u + dx * v, z]
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + dx * length, y + dy * length)
+      ctx.lineWidth = 1.53
+      ctx.strokeStyle = '#cececa'
+      ctx.stroke()
+      const count = rise / run < 0.12 ? 1 : Math.ceil(rise / 0.17)
+      // A projected entrance is only shown where the clear approach actually
+      // reaches an outer wall. Its orientation follows that edge exactly.
+      const frame = (
+        u: number,
+        v: number,
+        top: number,
+        d: number,
+        width: number,
+        H: number,
+        col: number,
+      ) => street.box(x + dx * u - dy * v, y + dy * u + dx * v, level + top, d, width, H, col, dx, dy)
+      frame(0.075, 0, 0, 0.14, 1.51, 2.37, 0x867965)
+      frame(0.16, 0, 0.025, 0.04, 1.29, 2.2, 0x3a4849)
+      frame(0.19, 0, 0.18, 0.03, 0.045, 2.04, 0xb8b6a9)
+      frame(0.19, 0, 1.78, 0.03, 1.3, 0.045, 0xb8b6a9)
+      frame(0.21, 0.105, 0.82, 0.035, 0.055, 0.32, 0xe4d6af)
+      frame(0.35, 0, -0.14, 0.7, 1.53, 0.18, 0xb4ada0)
+      if (rise > 0.8) {
+        for (const side of [-0.69, 0.69]) {
+          const bars = Math.ceil(run / 1.5)
+          for (let j = 0; j <= bars; j++)
+            frame((run * j) / bars, side, (-rise * j) / bars, 0.044, 0.044, 0.89, 0x555e5f)
+          street.face(
+            point(0, side, level + 0.83),
+            point(run, side, level - rise + 0.83),
+            point(run, side, level - rise + 0.9),
+            point(0, side, level + 0.9),
+            0x7e8480,
+          )
+        }
+      }
+      for (let k = 0; k < count; k++) {
+        const l = (run * k) / count,
+          r = (run * (k + 1)) / count,
+          top = level - (rise * k) / count,
+          back = count === 1 ? level - rise + 0.04 : top
+        const left = point(l, -0.7, top),
+          right = point(l, 0.7, top),
+          u = point(r, -0.7, back),
+          v = point(r, 0.7, back)
+        street.face(left, u, v, right, k % 2 ? 0xb6b3aa : 0xc8c6bb)
+        const bottom =
+          Math.min(h(left[0], left[1]), h(right[0], right[1]), h(u[0], u[1]), h(v[0], v[1]), back) - 0.25
+        if (count > 1)
+          street.face(
+            u,
+            v,
+            point(r, 0.7, top - rise / count),
+            point(r, -0.7, top - rise / count),
+            0x84817c,
+          )
+        for (const sign of [-0.7, 0.7])
+          street.face(
+            point(l, sign, bottom),
+            point(r, sign, bottom),
+            point(r, sign, back),
+            point(l, sign, top),
+            0x99968f,
+          )
+      }
+    }
   // Test road furniture against neighbouring carriageways, including across tile borders.
   const corridors = new Map<number, number[][]>()
   if (lod === 0)
