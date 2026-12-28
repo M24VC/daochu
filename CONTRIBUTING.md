@@ -1,5 +1,7 @@
 # 參與開發
 
+[English](CONTRIBUTING.en.md)
+
 ## 回報問題
 
 開 issue，附上座標、截圖與瀏覽器版本。地圖資料本身有錯（路名、外框）請直接到 OpenStreetMap 修正，下次更新資料時會帶進來。

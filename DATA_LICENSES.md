@@ -1,5 +1,7 @@
 # 資料來源
 
+[English](#data-sources)
+
 `landscape/sample/region/` 與自行產生的瓦片屬於衍生資料，依 ODbL 1.0 提供，不適用本庫的 MIT 授權。
 
 | 來源 | 用途 | 授權 |
@@ -18,5 +20,30 @@
 
 | 檔案 | 來源 | 授權 |
 |---|---|---|
-| `*.glb`、`crown.webp`、`canopy.webp` | 本專案製作 | MIT |
 | `finishes.webp` | [Poly Haven](https://polyhaven.com/license)、[ambientCG](https://ambientcg.com/license) 與本專案製作的材質 | CC0 1.0 |
+| 其餘模型與貼圖 | 本專案製作 | MIT |
+
+---
+
+# Data sources
+
+`landscape/sample/region/` and any tiles you generate are derived data. They are provided under ODbL 1.0, not under this repository's MIT license.
+
+| Source | Used for | License |
+|---|---|---|
+| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Roads, water, railways, buildings | ODbL 1.0 |
+| [Overture Maps Foundation](https://overturemaps.org/) | Additional building footprints, land use | ODbL 1.0 |
+| [Qian Shi et al., East Asian buildings](https://doi.org/10.5281/zenodo.8174931) | Upstream source of Overture buildings | CC BY 4.0 |
+| © [ESA WorldCover project 2021](https://esa-worldcover.org/), contains modified Copernicus Sentinel data | Land cover | CC BY 4.0 |
+| Taiwan Ministry of the Interior 20 m digital terrain model (2003–2006) | Terrain | Open Government Data License, version 1.0 |
+| © DLR, [World Settlement Footprint 3D](https://geoservice.dlr.de/web/datasets/wsf_3d) V02 | Building height estimates | CC BY 4.0 |
+| EGM2008 (NGA) | Geoid undulation | Public domain |
+
+## Shared models and textures
+
+Files in `landscape/sample/shared/` are not part of the ODbL data above.
+
+| File | Source | License |
+|---|---|---|
+| `finishes.webp` | [Poly Haven](https://polyhaven.com/license), [ambientCG](https://ambientcg.com/license) and materials made for this project | CC0 1.0 |
+| All other models and textures | Made for this project | MIT |
