@@ -2,7 +2,9 @@
 
 用開放資料自動產生台灣 3D 地景，打開瀏覽器就能到處走走。
 
-**[打開展示頁](https://daochu.m24vc.com)**　[English](README.en.md)
+**[打開展示頁](https://daochu.m24vc.com)**
+
+繁體中文 · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 ![苗栗鳥瞰](docs/images/overview.jpg)
 
@@ -37,13 +39,13 @@ npm run dev
 3. `landscape/src/` 合併 Overture 建物、ESA WorldCover 地表分類與 WSF 3D 區域高度，輸出 500 公尺瓦片。
 4. `landscape/web/` 讀取瓦片，在瀏覽器裡產生建物、道路與植被，並共用同一套模型與貼圖。
 
-瓦片只存外框、類型與種子，不存整棟模型，所以 25 平方公里樣區約 2.3 MB，共用模型與貼圖另約 6.4 MB。
+瓦片只存外框、類型與種子，不存整棟模型，所以 25 平方公里樣區約 2.6 MB，共用模型與貼圖另約 6.4 MB。
 
 **已知缺口**：從零重建全部資料還沒有單一指令，縣市邊界的前置步驟尚未整理進來。只改網頁或樣區顯示不受影響。
 
 ## 參與
 
-請看 [CONTRIBUTING.md](CONTRIBUTING.md)。回報問題時附上網址列的座標最有幫助。
+請看 [CONTRIBUTING.md](CONTRIBUTING.md)。回報問題時附上畫面顯示的座標最有幫助。
 
 ## 授權
 
