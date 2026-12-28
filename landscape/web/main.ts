@@ -1,3 +1,5 @@
+import { Walking } from './walking'
+import { Player } from './player'
 import { Furniture } from './props'
 import type { prepareStreet } from './street'
 import * as T from 'three'
@@ -141,6 +143,8 @@ grid.computeVertexNormals()
 const horizon = new T.Mesh(grid, hills)
 scene.add(horizon)
 const furniture = new Furniture()
+const walk = new Walking(W, H)
+const player = new Player(scene)
 const propLoad = furniture.open(scene).catch((e) => {
   errors.push(String(e))
   console.error(e)
@@ -351,6 +355,7 @@ function install(t: any) {
     trees: t.trees,
     decor: t.decor || [],
   })
+  walk.street(key, t.x0, t.y0, t.lod === 0 ? t.street.p : undefined)
   if (t.d < 650) furniture.dirty = true
   if (detail) street?.apply(loaded.get(key), true)
   // A far tile cannot affect the 170 m shadow map.
@@ -410,7 +415,9 @@ function schedule() {
       furniture.dirty = true
       dispose(t.group)
       loaded.delete(key)
+      walk.removeStreet(key)
     }
+  walk.prepare(targets, errors)
   pending.sort((a, b) => a.d - b.d)
   pump()
 }
@@ -424,7 +431,11 @@ function floor(a: number, b: number) {
 }
 function go(v: number[]) {
   ;[x, y, yaw, alt, pitch] = v
+  x = T.MathUtils.clamp(x, 0.01, W - 0.01)
+  y = T.MathUtils.clamp(y, 0.01, H - 0.01)
   flying = alt > 1.66
+  walk.land()
+  player.hide()
   $('mode').textContent = flying ? '飛行' : '步行'
   schedule()
   dirty = true
@@ -465,6 +476,7 @@ let drag: number[] | null = null,
   joy = [0, 0]
 function mode() {
   flying = !flying
+  walk.land()
   alt = flying ? Math.max(alt, 4) : 1.65
   $('mode').textContent = flying ? '飛行' : '步行'
 }
@@ -636,18 +648,21 @@ function frame(now: number) {
   const dt = Math.min(0.1, (now - prev) / 1000)
   prev = now
   frames++
-  const s = (flying ? 25 : 3) * (keys.has('ShiftLeft') ? 5 : 1) * dt,
+  const s = (flying ? 25 : 3) * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5 : 1) * dt,
     axis = (a: string, b: string) => Number(keys.has('Key' + a)) - Number(keys.has('Key' + b)),
     r = yaw * rad,
     A = axis('W', 'S') + joy[1],
-    B = axis('D', 'A') + joy[0]
-  x = T.MathUtils.clamp(x + s * (A * Math.sin(r) + B * Math.cos(r)), 0.01, W - 0.01)
-  y = T.MathUtils.clamp(y + s * (A * Math.cos(r) - B * Math.sin(r)), 0.01, H - 0.01)
-  if (flying) alt = T.MathUtils.clamp(alt + s * axis('E', 'Q'), 1.65, 1800)
+    B = axis('D', 'A') + joy[0],
+    dx = s * (A * Math.sin(r) + B * Math.cos(r)),
+    dy = s * (A * Math.cos(r) - B * Math.sin(r))
+  if (flying) {
+    x = T.MathUtils.clamp(x + dx, 0.01, W - 0.01)
+    y = T.MathUtils.clamp(y + dy, 0.01, H - 0.01)
+    alt = T.MathUtils.clamp(alt + s * axis('E', 'Q'), 1.65, 1800)
+  }
   if (Math.hypot(x - lastX, y - lastY) > 35 || dirty) schedule()
   cam.position.set(x, alt + floor(x, y), -y)
   cam.rotation.set(pitch * rad, -r, 0, 'YXZ')
-  sky.position.copy(cam.position)
   const refreshStart = performance.now()
   if (
     furniture.update(
@@ -656,8 +671,25 @@ function frame(now: number) {
       detail && street ? (x, n) => street!.distance(x, n) < 0 : undefined,
     )
   ) {
+    walk.props(furniture)
     perf.peakRefresh = Math.max(perf.peakRefresh, performance.now() - refreshStart)
   }
+  if (flying) player.hide()
+  else {
+    // Keep the previous frame during a teleport until the destination is safe.
+    const step = walk.ready(x, y) && furniture.ready && walk.step(x, y, dx, dy)
+    if (!step) {
+      dirty = false
+      if (errors.length) $('status').textContent = '附近地景載入失敗，請重新整理或移到其他位置'
+      requestAnimationFrame(frame)
+      return
+    }
+    x = step.x
+    y = step.y
+    cam.position.set(x, alt + floor(x, y), -y)
+    player.update(step, r, pitch, dt, floor)
+  }
+  sky.position.copy(cam.position)
   if (dirty || Math.hypot(lastLight.x - x, lastLight.z + y) > 12) {
     perf.shadowFrames++
     lastLight.copy(cam.position)
@@ -717,6 +749,7 @@ function frame(now: number) {
   street: () => street?.data,
   pose: (v: number[]) => {
     ;[x, y, yaw, alt, pitch] = v
+    walk.land()
   },
   resetPerf: () => {
     for (const k of Object.keys(perf) as (keyof typeof perf)[]) perf[k] = 0
@@ -729,7 +762,7 @@ function frame(now: number) {
     pitch,
     firstReady,
     loaded: loaded.size,
-    waiting: pending.length + busy.size + Number(!furniture.ready),
+    waiting: pending.length + busy.size + Number(!furniture.ready) + walk.waiting,
     perf,
     errors,
     bad,
