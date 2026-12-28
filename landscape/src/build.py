@@ -2,6 +2,7 @@
 
 from common import *
 from dressing import assets, plan, make_yards
+from grade import bench_sites, finished_grade
 from inventory import collect, parts, LineString, Point
 from scipy.ndimage import gaussian_filter, minimum_filter
 from rasterio.features import rasterize
@@ -278,7 +279,8 @@ def make(pilot=False, refresh=True):
     out.mkdir(exist_ok=True)
     assets()
     props_by_tile, junctions = plan(buildings, lines, water, zone, props, cover, zs, tiles)
-    yards = make_yards(buildings, cover)
+    zs = bench_sites(zs, buildings, lines, water, props_by_tile, (E, N), S)
+    yards = make_yards(buildings, cover, lines, land, water)
     culverts = mouths(water, lines, buildings, zone)
     groups = {(i, j): [] for i, j in tiles}
     bins = sh.STRtree([l[0] for l in lines])
@@ -322,6 +324,11 @@ def make(pilot=False, refresh=True):
                 RULES["bayMin"] <= math.dist(ring[a], ring[a + 1]) / num <= RULES["bayMax"]
                 for a, num in options["fronts"]
             )
+        level = (
+            int(zs[round((y - N) / 5), round((x - E) / 5)])
+            if "deck" in options
+            else finished_grade(zs, options.get("ground", rings), i * S, j * S)
+        )
         groups[i, j].append(
             [
                 ident,
@@ -332,7 +339,7 @@ def make(pilot=False, refresh=True):
                 how,
                 shared,
                 rings,
-                int(zs[round((y - N) / 5), round((x - E) / 5)]),
+                level,
                 options,
             ]
         )
@@ -485,8 +492,9 @@ def make(pilot=False, refresh=True):
         ("fields", "WorldCover", "2021", "estimated"),
         ("street_objects", "OSM", C["snapshot"], "derived"),
         ("decor", "props + road class, setbacks and cover", C["snapshot"], "estimated"),
-        ("yard", "building and road setbacks", C["snapshot"], "estimated"),
+        ("yard", "land use, field edges, buildings and roads", C["snapshot"], "estimated"),
         ("joins", "shared OSM nodes", C["snapshot"], "estimated"),
+        ("foundation", "terrain and footprint perimeter", C["snapshot"], "estimated"),
         ("mouths", "OSM waterway tunnel endpoints", C["snapshot"], "estimated"),
     ]:
         manifest["layers"][k] = dict(

@@ -812,13 +812,19 @@
       "pending_survey": true
     },
     "yard": {
-      "source": "building and road setbacks",
+      "source": "land use, field edges, buildings and roads",
       "source_date": "2026-12-04",
       "confidence": "estimated",
       "pending_survey": true
     },
     "joins": {
       "source": "shared OSM nodes",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "foundation": {
+      "source": "terrain and footprint perimeter",
       "source_date": "2026-12-04",
       "confidence": "estimated",
       "pending_survey": true

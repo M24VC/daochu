@@ -2,7 +2,9 @@ import * as T from 'three'
 import { hash } from './world'
 const loader = new T.TextureLoader()
 const [finish, crowns] = await Promise.all(
-  ['finishes', 'canopy'].map((f) => loader.loadAsync(new URL(`shared/${f}.webp`, document.baseURI).href)),
+  ['finishes', 'canopy'].map((f) =>
+    loader.loadAsync(new URL(`shared/${f}.webp`, document.baseURI).href),
+  ),
 )
 for (const t of [finish, crowns]) {
   t.colorSpace = T.SRGBColorSpace
@@ -197,6 +199,16 @@ facades.onBeforeCompile = (s) => {
      vec2 bars=abs(fract(cell*vec2(17.,8.))-.5);float wire=1.-smoothstep(.018,.055,min(bars.x,bars.y));tex.rgb=mix(tex.rgb,vec3(.3,.32,.32),wire*.7);
    }
    if(vs.x<.5&&abs(vNormal.y)<.1&&masonry.z>=8.)tex.rgb*=mix(vec3(1.),clamp(base,vec3(.37),vec3(1.42)),.32);
+   // Ground-contact concrete formwork only. The wall's UVs here are metres.
+   if(vs.x<-.5){
+     vec2 p=vMapUv/vec2(2.1,1.05);
+     vec2 joint=abs(fract(p)-.5);
+     float detail=1.-smoothstep(.02,.12,length(fwidth(p)));
+     float seam=smoothstep(.488,.498,max(joint.x,joint.y));
+     float drain=1.-smoothstep(.034,.054,length((fract(p)-vec2(.28,.4))*vec2(2.,1.)));
+     float tone=.76+.24*clamp(dot(base,vec3(.23,.62,.15)),.5,1.4);
+     tex.rgb=vec3(tone*(1.-detail*(.42*seam+.72*drain)));
+   }
    if(finishIndex>14.5){
      float weather=dot(tile,vec3(.25,.55,.2));
      tex.rgb=vec3(.78+clamp(weather*1.8,.05,.49));
@@ -219,10 +231,76 @@ noise.magFilter = T.LinearFilter
 noise.minFilter = T.LinearMipMapLinearFilter
 noise.generateMipmaps = true
 noise.needsUpdate = true
+// The 4x4 sheet has no gutter. At grazing angles an anisotropic footprint
+// crosses into the next cell (including its mipmaps) even with inset UVs.
+// Keep the facade atlas untouched. The eight ground materials each get an
+// independent wrapping layer and mip chain, without rescaling the source.
+function groundLayers() {
+  const size = finish.image.width / 4,
+    stride = size * size * 4
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  const data = new Uint8Array(8 * stride)
+  for (let layer = 0; layer < 8; layer++) {
+    ctx.drawImage(
+      finish.image,
+      (layer % 4) * size,
+      Math.floor(layer / 4) * size,
+      size,
+      size,
+      0,
+      0,
+      size,
+      size,
+    )
+    const rgba = ctx.getImageData(0, 0, size, size).data
+    for (let y = 0; y < size; y++) {
+      const offset = y * size * 4
+      data.set(rgba.subarray(offset, offset + size * 4), layer * stride + (size - 1 - y) * size * 4)
+    }
+  }
+  const t = new T.DataArrayTexture(data, size, size, 8)
+  t.colorSpace = T.SRGBColorSpace
+  t.wrapS = t.wrapT = T.RepeatWrapping
+  t.magFilter = T.LinearFilter
+  t.minFilter = T.LinearMipmapLinearFilter
+  t.generateMipmaps = true
+  t.anisotropy = finish.anisotropy
+  t.needsUpdate = true
+  return t
+}
+const paving = groundLayers()
+const groundCode = `uniform highp sampler2DArray paving;
+vec3 materialCell(float index,vec2 coord){
+ return textureGrad(paving,vec3(coord,index),dFdx(coord),dFdy(coord)).rgb;
+}
+`
+// Field boundaries and planted rows use metre coordinates, continuous across
+// tile edges. Stagger neighbouring strips to avoid a north-aligned pixel grid.
+const fieldCode = `
+vec3 fieldColour(vec2 gp, float stain){
+ vec2 p=mat2(.932,.362,-.362,.932)*gp;
+ p.x+=2.6*sin(p.y*.012);p.y+=1.8*sin(p.x*.018);
+ float row=floor(p.y/33.);
+ float width=38.+19.*fract(sin(row*4.29)*73.19);
+ vec2 parcel=vec2((p.x+row*17.3)/width,p.y/33.);
+ vec2 edge=abs(fract(parcel+.5)-.5)*vec2(width,33.);
+ float seed=fract(sin(dot(floor(parcel),vec2(6.71,18.09)))*917.4);
+ float u=seed>.55?p.x:p.y;
+ float ridge=abs(fract(u*1.24)-.5);
+ float detail=1.-smoothstep(.09,.55,fwidth(u));
+ vec3 crop=mix(vec3(.103,.182,.042),vec3(.34,.32,.095),seed);
+ crop*=1.+stain*.22+detail*.19*cos(ridge*6.283);
+ float bank=min(edge.x,edge.y);
+ vec3 earth=mix(vec3(.14,.091,.037),vec3(.31,.26,.092),1.-smoothstep(.12,.26,bank));
+ return mix(crop,earth,(1.-smoothstep(.32,.54,bank))*(1.-smoothstep(.4,2.3,length(fwidth(p)))));
+}
+`
 export function surface(t: T.Texture, asphaltMask: T.Texture) {
   const mat = new T.MeshLambertMaterial({ map: t })
   mat.onBeforeCompile = (s) => {
-    s.uniforms.finish = { value: finish }
+    s.uniforms.paving = { value: paving }
     s.uniforms.canopy = { value: crowns }
     s.uniforms.asphaltMask = { value: asphaltMask }
     s.uniforms.cut = cut
@@ -234,7 +312,8 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
         '#include <begin_vertex>\nincline=normal.y;gp=(modelMatrix*vec4(position,1.)).xz;',
       )
     s.fragmentShader =
-      atlasCode +
+      groundCode +
+      fieldCode +
       'varying vec2 gp;varying float incline;uniform vec4 cut;uniform sampler2D grain,canopy,asphaltMask;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
@@ -245,12 +324,30 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
    vec3 result=tag;float dist=length(vViewPosition);vec2 p=gp+vec2(.18*stain,.12*stain);
    float distanceMask=texture2D(asphaltMask,vMapUv).r;
    float aa=clamp(fwidth(distanceMask)*.53,.012,.28);
-   if(tag.r>.38&&tag.g<.17&&tag.b<.15){result=materialCell(2.,gp/1.15)*1.57;
+   if(tag.g>.56&&tag.b<.06){result=fieldColour(gp,stain);}
+   else if(tag.r>.62&&tag.g>.26&&tag.b<.06){
+     float u=gp.x*.93+gp.y*.27;
+     float beds=smoothstep(.12,.24,abs(fract(u/1.34)-.5));
+     result=mix(materialCell(4.,p/2.5)*1.65,materialCell(3.,p/1.55)*1.62,beds*(.7+speck*.33));
+    }else if(tag.b>tag.g*1.08&&tag.b>tag.r*1.02){
+      vec3 aggregate=materialCell(5.,p/2.5)*1.38*vec3(1.18,1.07,.91);
+      vec3 tar=materialCell(0.,gp/3.4)*2.36+vec3(.012,.011,.009);
+      vec2 slabs=gp/vec2(3.15,4.64);
+      vec2 edge=abs(fract(slabs)-.5);
+      float seam=smoothstep(.493,.499,max(edge.x,edge.y))*(1.-smoothstep(.02,.13,length(fwidth(slabs))));
+      vec3 apron=materialCell(1.,gp/3.8)*1.43*(1.-.4*seam+.24*haze);
+      float marks=texture2D(grain,gp*.00088).r;
+      result=mix(tar,aggregate,smoothstep(.105,.189,tag.b));
+      result=mix(result,apron,smoothstep(.224,.32,tag.b));
+      result*=.91+.24*marks-.22*smoothstep(.68,.84,marks+stain*.23);
+   }else if(tag.r>.38&&tag.g<.17&&tag.b<.15){result=materialCell(2.,gp/1.15)*1.57;
    }else if(tag.r>.26&&abs(tag.r-tag.g)<.135&&tag.b>.22){
-     float flag=tag.r>.56?1.:0.;vec2 dims=mix(vec2(1.32,1.5),vec2(.5,.5),flag);
+     float flag=tag.r>.565?1.:0.;vec2 dims=mix(vec2(1.32,1.5),vec2(.5,.5),flag);
      vec2 edge=abs(fract(gp/dims)-.5);vec2 footprint=fwidth(gp/dims);
      float seam=smoothstep(.477,.498,max(edge.x,edge.y))*(1.-smoothstep(.03,.23,length(footprint)));
-     result=materialCell(flag>.5?6.:1.,gp/2.35)*1.82*(1.-.35*seam);
+     vec3 slab=materialCell(1.,gp/3.3)*1.51;
+     slab=mix(slab,materialCell(1.,mat2(.57,.82,-.82,.57)*gp/5.7)*1.53,.38+.28*haze);
+     result=(flag>.5?materialCell(6.,gp/2.35)*1.82:slab)*(1.-.35*seam);
      result*=.93+.16*texture2D(grain,(floor(gp/dims)+.5)/512.).r;
    }else if(tag.g>tag.r*1.25&&tag.b>tag.r*1.15){
      vec3 water=vec3(.067,.103,.094)+vec3(.09)*pow(texture2D(grain,gp*vec2(.005,.04)).r,7.);
@@ -260,7 +357,10 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
      result=mix(soil,grass*vec3(1.23,1.45,1.25),smoothstep(-.49,-.06,stain+speck*.26))*(1.24+haze*.45);
      result=mix(result,tag*(.85+.35*grass.g),smoothstep(.30,.48,tag.g)*.74);
      if(tag.g<.15)result=mix(result,texture2D(canopy,gp/105.).rgb,smoothstep(12.,108.,dist)*.97);
-   }else if(tag.r>.23&&tag.r>tag.g*1.3){result=materialCell(4.,p/2.07)*1.72;}
+   }else if(tag.r>.23&&tag.r>tag.g*1.3){
+      result=materialCell(4.,p/2.07)*1.72;
+      result=mix(result,materialCell(3.,p/2.4)*1.37,smoothstep(.04,.37,haze+stain*.7));
+   }
    else if(tag.g>tag.b*1.5){result=tag*(.81+materialCell(3.,p/3.).g*1.3+.29*stain+.19*haze);}
    else{result*=.95+.29*stain+.15*speck;}
    if(distanceMask>.06){

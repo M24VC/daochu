@@ -1,9 +1,9 @@
 from common import *
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw
-import time, io, psutil, subprocess, contextlib, tempfile
+import os, time, io, psutil, subprocess, contextlib, tempfile
 
-URL = "http://127.0.0.1:8871/"
+URL = f"http://127.0.0.1:{int(os.environ.get('DAOCHU_PORT', 8871))}/"
 
 
 @contextlib.contextmanager

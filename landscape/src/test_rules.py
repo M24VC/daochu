@@ -33,6 +33,61 @@ class Response:
 
 
 class Inputs(unittest.TestCase):
+    def test_ground_profile_crosses_tile_and_diagonal(self):
+        from grade import finished_grade, wall_profile
+
+        # A ridge lies on the shared diagonal, between the two low corners.
+        z = np.array([[20, 60], [60, 20]])
+        ring = [0, 0, 500, 500, 500, 460]
+        self.assertEqual(finished_grade(z, [ring], 0, 0), 60)
+        self.assertIn(20, list(wall_profile(z, [ring], 0, 0)))
+        # The wall extends west of the owner tile. Sample the actual adjacent grid.
+        z = np.zeros((2, 102), dtype=np.int32)
+        z[:, 99] = 100
+        self.assertEqual(finished_grade(z, [[-700, 0, 200, 0, 200, 100]], 500, 0), 100)
+
+    def test_ground_honours_roads(self):
+        from grade import bench_sites
+
+        z = np.tile(np.arange(21, dtype=np.int32) * 5, (21, 1))
+        buildings = [(sh.box(20, 20, 80, 80), "building", "town")]
+        roads = [(sh.LineString([(0, 45), (100, 45)]), "residential", 5)]
+        result = bench_sites(z, buildings, roads, [], {}, (0, 0), 500)
+        np.testing.assert_array_equal(result[8:11], z[8:11])
+        self.assertLess(np.ptp(result[14, 5:16]), np.ptp(z[14, 5:16]))
+
+    def test_frontage_and_open_land(self):
+        import dressing
+
+        with patch.multiple(dressing, W=100, H=100, E=0, N=0):
+            road = (sh.LineString([(0, 10), (100, 10)]), "residential", 5, False, 0, "road")
+            house = (
+                sh.box(30, 26, 60, 36),
+                "building",
+                "town",
+                9,
+                3,
+                0,
+                "context",
+                [],
+                {"fronts": [3]},
+            )
+            zones = [
+                ("park", sh.box(5, 40, 22, 85)),
+                ("school", sh.box(70, 40, 95, 85)),
+                ("farmland", sh.box(30, 50, 60, 90)),
+            ]
+            cover = np.full((21, 21), 50, dtype="uint8")
+            yard = dressing.make_yards([house], cover, [road], zones, [])
+            self.assertEqual(yard.shape, (51, 51))
+            self.assertEqual(yard.dtype, np.uint8)
+            self.assertTrue(np.all(yard[6:14, 20] == 1))
+            self.assertEqual(yard[32, 6] & 15, 8)
+            self.assertEqual(yard[32, 40] & 15, 8)
+            self.assertEqual(yard[32, 22] >> 4, 15)
+            self.assertTrue(np.any(((yard >> 4) > 0) & ((yard >> 4) < 15)))
+            self.assertNotEqual(yard[3, 40] & 15, 8)
+
     def test_maintenance_then_valid(self):
         with tempfile.TemporaryDirectory(dir=WORK / "tmp") as tmp, patch.object(
             layers, "DATA", Path(tmp)
