@@ -86,8 +86,16 @@ export class Walking extends Collision {
   // the placement algorithm. Measure the base once per model, below the canopy.
   props(furniture: Furniture) {
     const grid = new Grid()
-    for (const [key, { parts, n }] of furniture.sets) {
-      if (!n || key % 3 || key === 60) continue // skip distant LODs and crown billboards
+    for (const [key, { parts, n, stem }] of furniture.sets) {
+      if (!n || key % 3) continue // Only the near instance is relevant to a walker.
+      if (stem !== undefined) {
+        // Contact comes from the stem mesh, never the alpha-masked foliage.
+        if (!stem) continue
+        const m = parts[0].instanceMatrix.array
+        for (let i = 0; i < n * 16; i += 16)
+          grid.add([[m[i + 12], -m[i + 14]]], stem * Math.hypot(m[i], m[i + 2]))
+        continue
+      }
       const id = key / 3
       let size = this.sizes.get(id)
       if (!size) {
@@ -115,7 +123,7 @@ export class Walking extends Collision {
           y = -m[i + 14],
           u = m[i],
           v = -m[i + 2]
-        if (id < 2 || (id >= 6 && id <= 10)) {
+        if (id < 2) {
           grid.add([[x, y]], Math.max(-a, -b, c, d) * Math.hypot(u, v))
         } else {
           // Matrix column 2 points south in map space. Keep asymmetric bumpers.

@@ -35,11 +35,11 @@ MODELS = [
     "batch2_suv_crossover",
     "batch2_scooter_commuter",
     "batch2_scooter_mini",
-    "batch2_terminalia_s",
-    "batch2_golden_shower_s",
-    "batch2_blackboard_tree_m",
-    "batch2_terminalia_m",
-    "batch2_flame_tree_m",
+    "lowland_street_a",
+    "lowland_street_b",
+    None,
+    None,
+    None,
     "batch2_van_micro",
 ]
 

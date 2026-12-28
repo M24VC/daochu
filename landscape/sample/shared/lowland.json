@@ -1,0 +1,4691 @@
+{
+ "updated": "2026-12-28",
+ "units": "m",
+ "up": "+Y",
+ "forward": "+Z",
+ "source": "daochu",
+ "source_date": "2026-12-28",
+ "confidence": "estimated",
+ "license": "MIT",
+ "licenses": {
+  "MIT": {
+   "holder": "M24VC",
+   "scope": "All models and WebP maps"
+  }
+ },
+ "lodPolicy": {
+  "storage": "separate GLB, select one per instance",
+  "pathsRelativeTo": "lowland.json",
+  "distance": "root to camera, multiply switch distances by instance scale"
+ },
+ "requirements": [
+  "glTF 2.0",
+  "EXT_texture_webp",
+  "WebP",
+  "KHR_materials_unlit for far foliage"
+ ],
+ "assetBytes": 7197796,
+ "assets": {
+  "azimuth_0.webp": {
+   "bytes": 686512,
+   "sha256": "9f9f2c97765898aa7c6a1f156d595fff617dd9a767f452b450e45d09bb8b1d46",
+   "license": "MIT"
+  },
+  "azimuth_1.webp": {
+   "bytes": 673088,
+   "sha256": "fe4605d961e049f1dd62a946de69c5965c03268ce3a6618350e745b2971badcf",
+   "license": "MIT"
+  },
+  "azimuth_2.webp": {
+   "bytes": 652884,
+   "sha256": "2b4ede740b693b1ba6c7472473748cb0414eada365e36561f6c964a95f6bf0d5",
+   "license": "MIT"
+  },
+  "azimuth_3.webp": {
+   "bytes": 212470,
+   "sha256": "90087ced6d0f4074a611a54cac6e3c90d754ac83079e9390f18ef561d9216aeb",
+   "license": "MIT"
+  },
+  "canopy_color.webp": {
+   "bytes": 901228,
+   "sha256": "fab4ad5cac1ceccd9a739cffd60a1593d6eca6e1cba1a01ed50a3ed46fd8175b",
+   "license": "MIT"
+  },
+  "canopy_normal.webp": {
+   "bytes": 811382,
+   "sha256": "dfe859d1aa17cce230caaefe52b60a022c2180d963ce42f30ef080d624d9c2ad",
+   "license": "MIT"
+  },
+  "canopy_roughness.webp": {
+   "bytes": 354182,
+   "sha256": "f200f960250fb5a7179068c8e0f1ba842ef29b668fafc4a7052effac67c81ab4",
+   "license": "MIT"
+  },
+  "leaves.webp": {
+   "bytes": 615170,
+   "sha256": "fd903ca0bdecae13bc80bc6277221c7c180cec384feaa3250836119eb8d37390",
+   "license": "MIT"
+  },
+  "lowland_acacia_1_lod0.glb": {
+   "bytes": 74904,
+   "sha256": "e32784f3170abd3c93336f59a09eaabed85a8a362680e1ea111c4633c3286304",
+   "license": "MIT"
+  },
+  "lowland_acacia_1_lod1.glb": {
+   "bytes": 16784,
+   "sha256": "e6f5377816bbabd7a9bdb9e777169530a9ba676a1ef06442e5dd72ae52516e88",
+   "license": "MIT"
+  },
+  "lowland_acacia_1_lod2.glb": {
+   "bytes": 2796,
+   "sha256": "6154830e9d6dffe684e083023389c8a18df416cf51fb4f0e763d39c1ab29820a",
+   "license": "MIT"
+  },
+  "lowland_acacia_2_lod0.glb": {
+   "bytes": 74904,
+   "sha256": "151303ec0c342237fa1302fb2316b8c716f2f4aadff5f8ed36220760f838c550",
+   "license": "MIT"
+  },
+  "lowland_acacia_2_lod1.glb": {
+   "bytes": 16784,
+   "sha256": "17ca5a63b052928ac9b3f0995380adfe4e2ae7b9d2d4d51c3839b328edd86638",
+   "license": "MIT"
+  },
+  "lowland_acacia_2_lod2.glb": {
+   "bytes": 2760,
+   "sha256": "772858714c7431925443ed69db7ba250ca95c353598e3d717f90050d59827734",
+   "license": "MIT"
+  },
+  "lowland_acacia_3_lod0.glb": {
+   "bytes": 74904,
+   "sha256": "dd73631dfd0466d4be23214417430bf506b68953cc1026bf0d03ef9fdb012bff",
+   "license": "MIT"
+  },
+  "lowland_acacia_3_lod1.glb": {
+   "bytes": 16784,
+   "sha256": "3fbbb704cee82d0f275ccbbb5eb40190032a9a7be3b6013d5fe61300cdfdf606",
+   "license": "MIT"
+  },
+  "lowland_acacia_3_lod2.glb": {
+   "bytes": 2800,
+   "sha256": "ae5465c39ef971b90da0182bd01e3b1f86b37ab0561cab90fdff614bed7c195b",
+   "license": "MIT"
+  },
+  "lowland_areca_1_lod0.glb": {
+   "bytes": 47716,
+   "sha256": "bad76502dfac2182500e1999b094da88cacc0aeb80979c6d53d3ccfe86b66615",
+   "license": "MIT"
+  },
+  "lowland_areca_1_lod1.glb": {
+   "bytes": 11964,
+   "sha256": "a65fb159dfbbe0805b1893772e541348bbe6d6e3cf54d972e8a037ecf642c361",
+   "license": "MIT"
+  },
+  "lowland_areca_1_lod2.glb": {
+   "bytes": 2792,
+   "sha256": "78c13c418b77eaab48df964abf37f1c7f34c2615fe0073a83cfbea728e6495da",
+   "license": "MIT"
+  },
+  "lowland_areca_2_lod0.glb": {
+   "bytes": 47700,
+   "sha256": "2feee47f858950798ac1db23f8bac616ea4c0f715c2225d22223c67cebb03d6c",
+   "license": "MIT"
+  },
+  "lowland_areca_2_lod1.glb": {
+   "bytes": 11988,
+   "sha256": "ee16a92f187c64995241b3a49f6ae83b26d65c0f3875aa5b6c69202087f4b861",
+   "license": "MIT"
+  },
+  "lowland_areca_2_lod2.glb": {
+   "bytes": 2808,
+   "sha256": "f105fdf0f516b4a51567787ea7b32fa146d9fcff2261b42447600592ca2d0f2a",
+   "license": "MIT"
+  },
+  "lowland_areca_3_lod0.glb": {
+   "bytes": 47760,
+   "sha256": "28a83ca2438d2248aae4a894d16d936d666f7bbcc912b3c0fc397dc985343707",
+   "license": "MIT"
+  },
+  "lowland_areca_3_lod1.glb": {
+   "bytes": 11984,
+   "sha256": "676b558925414c7b0113d4ed5e8331c9d533124f24c6a9a759a05577404c765c",
+   "license": "MIT"
+  },
+  "lowland_areca_3_lod2.glb": {
+   "bytes": 2812,
+   "sha256": "2e713dbb0e8fa7d3638f32582c52b2f026c5435a31a617e1b8b2acb17542a1aa",
+   "license": "MIT"
+  },
+  "lowland_bamboo_1_lod0.glb": {
+   "bytes": 74208,
+   "sha256": "aac4195787ad80e2feba95d28f053db6e73a01f26424613b6f4f6644ecfc978c",
+   "license": "MIT"
+  },
+  "lowland_bamboo_1_lod1.glb": {
+   "bytes": 14452,
+   "sha256": "c54f43e9bca9c0b810eccb5f47697bd0f9b6cd337d825caa2bb662651af18098",
+   "license": "MIT"
+  },
+  "lowland_bamboo_1_lod2.glb": {
+   "bytes": 2788,
+   "sha256": "940bb81728b675bb422f61b4857ac944e16c9d15bbbfbd54102bf3383d5db642",
+   "license": "MIT"
+  },
+  "lowland_bamboo_2_lod0.glb": {
+   "bytes": 74208,
+   "sha256": "6514ccdf9f38911d951d8243bee2b1c234f781dede7143af265068b48710cdbd",
+   "license": "MIT"
+  },
+  "lowland_bamboo_2_lod1.glb": {
+   "bytes": 14408,
+   "sha256": "7471c69e473a7cefb77ad1eedfaf6c300a59574583f84cd90f862226455f8e19",
+   "license": "MIT"
+  },
+  "lowland_bamboo_2_lod2.glb": {
+   "bytes": 2792,
+   "sha256": "23245868a9194557878d482488a9ea9ccf1cfac60e0acef28666a8c3f9b58add",
+   "license": "MIT"
+  },
+  "lowland_bamboo_3_lod0.glb": {
+   "bytes": 74212,
+   "sha256": "1d1d11d6c0f6b2fb6439c3f776361509b65c4a4eeae0be96d28f4034b81786b1",
+   "license": "MIT"
+  },
+  "lowland_bamboo_3_lod1.glb": {
+   "bytes": 14460,
+   "sha256": "532e324a1399efc4fc526829fc37eede3b9d82d7e0f0be6ea2054f9946dce29c",
+   "license": "MIT"
+  },
+  "lowland_bamboo_3_lod2.glb": {
+   "bytes": 2792,
+   "sha256": "d826f5d5056d94c82ef1897e3b8b47e09cececd44d0bc44a0ea69fa42255a3c6",
+   "license": "MIT"
+  },
+  "lowland_banana_1_lod0.glb": {
+   "bytes": 34948,
+   "sha256": "7ac81182416f157f7fd6358549b55fddf791397b8d0fbd5eeeb880aab7cbe03a",
+   "license": "MIT"
+  },
+  "lowland_banana_1_lod1.glb": {
+   "bytes": 9796,
+   "sha256": "09297e635e70f44a811986ceb6b54c0f684d0ceb0d1c6b25c6e72b6b745184d7",
+   "license": "MIT"
+  },
+  "lowland_banana_1_lod2.glb": {
+   "bytes": 2820,
+   "sha256": "cd7b0d993131a03be67deac70471e480d284499b95008c62a1006818ae345715",
+   "license": "MIT"
+  },
+  "lowland_banana_2_lod0.glb": {
+   "bytes": 47112,
+   "sha256": "7ac329ec86aaaf75d8f183ebc4b72bfc93d00f014cd8ea36b198d06dfb15aab7",
+   "license": "MIT"
+  },
+  "lowland_banana_2_lod1.glb": {
+   "bytes": 10968,
+   "sha256": "c3ded62c781273538068aa0fc5bac3d07166e67b3f5b3bc78f1bb72b4cce90d8",
+   "license": "MIT"
+  },
+  "lowland_banana_2_lod2.glb": {
+   "bytes": 2824,
+   "sha256": "e9e9d0c369e019c91f2eb006ac649c57eee737c0e415809651dbc64773419afa",
+   "license": "MIT"
+  },
+  "lowland_banana_3_lod0.glb": {
+   "bytes": 59268,
+   "sha256": "afcb5ab6dd016344dbffa06707269f71bbe56f7e731bdfe9e172e5e9f31639af",
+   "license": "MIT"
+  },
+  "lowland_banana_3_lod1.glb": {
+   "bytes": 11348,
+   "sha256": "614644605a0c0271e0794a9c7d8abce294f07b1572ce00c2b8570ffd72cf297e",
+   "license": "MIT"
+  },
+  "lowland_banana_3_lod2.glb": {
+   "bytes": 2824,
+   "sha256": "210584f24ffbb4609361a979ae8a978b84e315e952a7d62d5e0da7b8a1d036c1",
+   "license": "MIT"
+  },
+  "lowland_camphor_1_lod0.glb": {
+   "bytes": 74916,
+   "sha256": "f35114178a8e4d6175146709c81f8f7666ba28ad00e060a49cbc204804d4496b",
+   "license": "MIT"
+  },
+  "lowland_camphor_1_lod1.glb": {
+   "bytes": 16788,
+   "sha256": "49ff835e2c29ad2f766cb62013320d35c2250a34e96e6bdb9873289fc9cbfb04",
+   "license": "MIT"
+  },
+  "lowland_camphor_1_lod2.glb": {
+   "bytes": 2804,
+   "sha256": "6d0ce181a03e2389885aeb9f30efe8666eff17b8fa433df1fcd053aff4526794",
+   "license": "MIT"
+  },
+  "lowland_camphor_2_lod0.glb": {
+   "bytes": 74912,
+   "sha256": "b00717c946835ffb919ee5f23678e2b98359418eb850a393c3353a2d1b9c2838",
+   "license": "MIT"
+  },
+  "lowland_camphor_2_lod1.glb": {
+   "bytes": 16788,
+   "sha256": "ebcc635dcfb3e8c3369c190d395e53706a47da127fe008ea3fec5edd7ffae558",
+   "license": "MIT"
+  },
+  "lowland_camphor_2_lod2.glb": {
+   "bytes": 2800,
+   "sha256": "fc729657a016b5b6df4d11cd5434db82e65a380dd156ab7d172e790ad517e865",
+   "license": "MIT"
+  },
+  "lowland_camphor_3_lod0.glb": {
+   "bytes": 74920,
+   "sha256": "76bf9a7b5a16b994ba53b4c91a8cd970d0e161dcfaad5156f75ac14828b5dc85",
+   "license": "MIT"
+  },
+  "lowland_camphor_3_lod1.glb": {
+   "bytes": 16800,
+   "sha256": "a2cbf07e6c76cef41051c46027d43d67bfed5f60299877f9dca9151eb5adc502",
+   "license": "MIT"
+  },
+  "lowland_camphor_3_lod2.glb": {
+   "bytes": 2812,
+   "sha256": "0e61e0463399dbb3f39433697b4aa5b0061c0b1fa3519a5cb057be87100fe6ba",
+   "license": "MIT"
+  },
+  "lowland_mulberry_1_lod0.glb": {
+   "bytes": 74908,
+   "sha256": "eb4e42d73c25c4e232e02ecbb4a9ea2af94669e5cb9494785cc15d2f0fa7154c",
+   "license": "MIT"
+  },
+  "lowland_mulberry_1_lod1.glb": {
+   "bytes": 16792,
+   "sha256": "8ac7181e036a48591460e9fcbaaf71d965624345485e68acb2136f9a53e77e47",
+   "license": "MIT"
+  },
+  "lowland_mulberry_1_lod2.glb": {
+   "bytes": 2808,
+   "sha256": "d2deb8e5568a9582051a3a8044c4f89c2fa48bed2e3d02d572550ffe4616f731",
+   "license": "MIT"
+  },
+  "lowland_mulberry_2_lod0.glb": {
+   "bytes": 74908,
+   "sha256": "63f0175f3dce6b17f4eff65ea5fa568ca95fc066aaac2de1ca5dcf7d21210b10",
+   "license": "MIT"
+  },
+  "lowland_mulberry_2_lod1.glb": {
+   "bytes": 16796,
+   "sha256": "a8d5b1ee5d9ec9b8b92b3730f5039faff80f544c2886733566803d2c4728b3a2",
+   "license": "MIT"
+  },
+  "lowland_mulberry_2_lod2.glb": {
+   "bytes": 2808,
+   "sha256": "8594b2f502e4d60491b3e6eca22242574c90fd294403941e076406ebe74664e7",
+   "license": "MIT"
+  },
+  "lowland_mulberry_3_lod0.glb": {
+   "bytes": 74900,
+   "sha256": "c9b30f820aec39afd949245163d78ad474585b3a9f72f7c48e56e0b9e07a0492",
+   "license": "MIT"
+  },
+  "lowland_mulberry_3_lod1.glb": {
+   "bytes": 16780,
+   "sha256": "2eb95b55832a555f1b354e204cf2accbd156a58a204edb14957f02bc1caae531",
+   "license": "MIT"
+  },
+  "lowland_mulberry_3_lod2.glb": {
+   "bytes": 2784,
+   "sha256": "1f7e537ad6145fc29d409febd8961d5060a4c8072f4fc42fe22631fa5b50cc8c",
+   "license": "MIT"
+  },
+  "lowland_shrub_1_lod0.glb": {
+   "bytes": 74920,
+   "sha256": "96ff2218e1b0b73a092805fc0e230b9bf48b7a7f35867046fdeffbcf356b7870",
+   "license": "MIT"
+  },
+  "lowland_shrub_1_lod1.glb": {
+   "bytes": 17756,
+   "sha256": "ee419e1447f3036280e083200d1b0cf91db09130fce1bb2d2773379f20e7616b",
+   "license": "MIT"
+  },
+  "lowland_shrub_1_lod2.glb": {
+   "bytes": 2788,
+   "sha256": "a91c36a28b6c3809d0b9b24a00a0beaa7d1c4ec151c79dcdd4f656ef35c267c5",
+   "license": "MIT"
+  },
+  "lowland_shrub_2_lod0.glb": {
+   "bytes": 74900,
+   "sha256": "b44fcf4c91ff4701920eb6bb3b12a1a54962d90a35be43289556352008a920d2",
+   "license": "MIT"
+  },
+  "lowland_shrub_2_lod1.glb": {
+   "bytes": 17740,
+   "sha256": "31c854c8da4f1ff6612a5a8d8302b0a96f65dc4b946984890947b30187a1623f",
+   "license": "MIT"
+  },
+  "lowland_shrub_2_lod2.glb": {
+   "bytes": 2816,
+   "sha256": "aa04afbb24bd0b0ec480cf4dba61b1e0d92030b6e43e4679ed23d296b920f37c",
+   "license": "MIT"
+  },
+  "lowland_shrub_3_lod0.glb": {
+   "bytes": 74912,
+   "sha256": "89a97845d4c5b584a78f9b533538d6aee14f560ba4c5b8a76b0b9c0e9940c631",
+   "license": "MIT"
+  },
+  "lowland_shrub_3_lod1.glb": {
+   "bytes": 17752,
+   "sha256": "38e4bf931be38644bea8908dd220754bd6dda27c47f0fca43d4d064fa75fd54c",
+   "license": "MIT"
+  },
+  "lowland_shrub_3_lod2.glb": {
+   "bytes": 2816,
+   "sha256": "5746ca5126f22c2c67996d489457109263c08d3d130dca86b08f0090916dbf18",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_1_lod0.glb": {
+   "bytes": 55916,
+   "sha256": "ccaba1b68faff4274335fbcd0d728ad700c3d9fedb4cc5e675558da294873116",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_1_lod1.glb": {
+   "bytes": 10380,
+   "sha256": "fe583aad677dd35866595272f57429ac483517534ac954eede5aac2a46e10529",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_1_lod2.glb": {
+   "bytes": 2816,
+   "sha256": "f4853eac488d3e1ea520ed339e0b6d6dc86bda81be1d3b042f5551a8f76b688b",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_2_lod0.glb": {
+   "bytes": 55916,
+   "sha256": "0e84dcafc3f531c8c9c90ecb89fb354f59696e249e1b55837e2e0b78c20cce25",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_2_lod1.glb": {
+   "bytes": 10380,
+   "sha256": "3426df9d3543a16f61defc5c3e0d7792e12139d4ae7ab142ed7ecf540e8ce415",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_2_lod2.glb": {
+   "bytes": 2848,
+   "sha256": "2b4dc7ed3f16e8a56381019ebffc3fb8b1ecdb146cd1583e464cb1c620d61e4d",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_3_lod0.glb": {
+   "bytes": 71888,
+   "sha256": "024a56ee42221d90b0ee0182139f511b3e23b7325e4ae51fa706b38a390a5a9c",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_3_lod1.glb": {
+   "bytes": 13600,
+   "sha256": "5ce06e21ae506fbd501b60be83e5a183684c8c2668cbd6f217e808a960e31d7c",
+   "license": "MIT"
+  },
+  "lowland_silvergrass_3_lod2.glb": {
+   "bytes": 2856,
+   "sha256": "155c972ea2ea1a2fbc18401f7cef469fe87f2b293d14400722df64a2f2d5eca9",
+   "license": "MIT"
+  },
+  "lowland_tung_1_lod0.glb": {
+   "bytes": 74932,
+   "sha256": "884850bdb5738f9de0f2670847422de37670a2455b5d30bdcb84b9c9444d88e9",
+   "license": "MIT"
+  },
+  "lowland_tung_1_lod1.glb": {
+   "bytes": 16812,
+   "sha256": "84268f3376603801f309d80a4e9c0fe0b53841bf5d66155d1c0597ffce4093cc",
+   "license": "MIT"
+  },
+  "lowland_tung_1_lod2.glb": {
+   "bytes": 2828,
+   "sha256": "fb60ebdde4fa248e2dd0039276baf9270525bb68a6067f4b79757c7f52f27154",
+   "license": "MIT"
+  },
+  "lowland_tung_2_lod0.glb": {
+   "bytes": 74928,
+   "sha256": "b41a9a2bba99544e29a1e487eb84c5d7baae3b7237ee6c5c517e31a2233981cb",
+   "license": "MIT"
+  },
+  "lowland_tung_2_lod1.glb": {
+   "bytes": 16812,
+   "sha256": "40d726e91517934f3fce3ac408199cfc9548366376027e2df2ac99dee0a11829",
+   "license": "MIT"
+  },
+  "lowland_tung_2_lod2.glb": {
+   "bytes": 2824,
+   "sha256": "9bd207104503d98805e3e00f9f90fdfd6f1ae4afdd54456891880b06bfca8084",
+   "license": "MIT"
+  },
+  "lowland_tung_3_lod0.glb": {
+   "bytes": 74916,
+   "sha256": "0c92cbc638e8c233d21a3208940bf48849411b68ccf2361d085eba82879a4a2b",
+   "license": "MIT"
+  },
+  "lowland_tung_3_lod1.glb": {
+   "bytes": 16804,
+   "sha256": "5a9444214115582bfef49b5f3ab61083f266669a99cd809449a351a499aaad33",
+   "license": "MIT"
+  },
+  "lowland_tung_3_lod2.glb": {
+   "bytes": 2828,
+   "sha256": "afd80babfa0c06887d6e7bd8d6d8b4b02e8bedc1dabb6fd042b239d557def551",
+   "license": "MIT"
+  }
+ },
+ "lowlandVegetation": {
+  "id": "taiwan_lowland",
+  "purpose": "臺灣低海拔山坡次生林、林緣與農林交界",
+  "count": 27,
+  "selection": "models[].biome === 'taiwan_lowland'",
+  "distanceUnit": "m",
+  "units": "m",
+  "up": "+Y",
+  "origin": "root/ground",
+  "nearMid": {
+   "texture": "leaves.webp",
+   "sizePx": [
+    2048,
+    2048
+   ],
+   "alphaMode": "MASK",
+   "cutoff": 0.33,
+   "colorSpace": "sRGB"
+  },
+  "far": {
+   "sizePx": [
+    4096,
+    1024
+   ],
+   "grid": [
+    16,
+    4
+   ],
+   "cellPx": 256,
+   "usedCells": 216,
+   "alphaMode": "MASK",
+   "cutoff": 0.34,
+   "colorSpace": "sRGB",
+   "lighting": "unlit",
+   "plane": "single upright quad, normal +Z, rotate about Y towards camera",
+   "order": "0 through 315 degrees in steps of 45, +Z towards +X",
+   "UV": "impostor.uvRects[sector] = [uMin,vTop,uMax,vBottom], origin top left, flipY=false",
+   "sector": "round((atan2(cameraX-rootX,cameraZ-rootZ)-plantYaw)*4/PI) mod 8",
+   "standalone": "GLB defaults to sector 0. Runtime updates the direction and UVs.",
+   "pages": [
+    "azimuth_0.webp",
+    "azimuth_1.webp",
+    "azimuth_2.webp",
+    "azimuth_3.webp"
+   ],
+   "addressing": "Page and firstCell are zero-based and page-local. All eight sectors are on one page. Group batches by page."
+  },
+  "canopy": {
+   "use": "山坡連續林冠底材。高俯角、遠處和面片退場區使用，不覆蓋道路與水面。",
+   "tileMeters": [
+    128,
+    128
+   ],
+   "source": "Orthographic LOD0 alpha / depth bake",
+   "source_date": "2026-12-28",
+   "confidence": "estimated",
+   "sizePx": {
+    "color": [
+     1152,
+     1152
+    ],
+    "normal": [
+     1024,
+     1024
+    ],
+    "roughness": [
+     1024,
+     1024
+    ]
+   },
+   "color": "canopy_color.webp",
+   "normal": "canopy_normal.webp",
+   "roughness": "canopy_roughness.webp",
+   "baseColorSpace": "sRGB",
+   "normalConvention": "linear tangent +Y (OpenGL)",
+   "roughnessChannel": "linear grayscale",
+   "metallic": 0,
+   "optionalUv": "U=x, V=-z in world metres before repeat. For each [du,dv,fx,fz] add [du,dv]*sin(x*fx+z*fz) to UV for all three maps.",
+   "uvOffsetSines": [
+    [
+     8,
+     3,
+     0.017,
+     0.011
+    ],
+    [
+     -2,
+     9,
+     0.009,
+     -0.016
+    ],
+    [
+     3,
+     -2,
+     0.033,
+     -0.019
+    ],
+    [
+     1,
+     3,
+     0.029,
+     0.035
+    ]
+   ],
+   "wrap": "REPEAT",
+   "suggestedStartMeters": 110,
+   "impostorEndMeters": 300,
+   "overheadDegrees": 55
+  }
+ },
+ "models": [
+  {
+   "id": "lowland_acacia_1",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Acacia confusa",
+   "speciesZh": "相思樹",
+   "variant": 1,
+   "form": "低叉展冠",
+   "targetHeightM": 6.6,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_acacia_1_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 6.91036,
+      "height": 6.6,
+      "length": 6.32086
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74904
+    },
+    {
+     "lod": 1,
+     "path": "lowland_acacia_1_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 7.36333,
+      "height": 6.6,
+      "length": 7.02828
+     },
+     "switchDistanceM": 36,
+     "texture": "leaves.webp",
+     "sizeBytes": 16784
+    },
+    {
+     "lod": 2,
+     "path": "lowland_acacia_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 7.86967,
+      "height": 6.6,
+      "length": 0.0
+     },
+     "switchDistanceM": 112,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2796
+    }
+   ],
+   "radius": 3.717719,
+   "switchDistancesMeters": [
+    36,
+    112
+   ],
+   "use": "乾暖坡、稜線與次生林",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.022263768,
+      0.061875,
+      0.227736232
+     ],
+     [
+      0.063125,
+      0.022263768,
+      0.124375,
+      0.227736232
+     ],
+     [
+      0.125625,
+      0.022263768,
+      0.186875,
+      0.227736232
+     ],
+     [
+      0.188125,
+      0.022263768,
+      0.249375,
+      0.227736232
+     ],
+     [
+      0.250625,
+      0.022263768,
+      0.311875,
+      0.227736232
+     ],
+     [
+      0.313125,
+      0.022263768,
+      0.374375,
+      0.227736232
+     ],
+     [
+      0.375625,
+      0.022263768,
+      0.436875,
+      0.227736232
+     ],
+     [
+      0.438125,
+      0.022263768,
+      0.499375,
+      0.227736232
+     ]
+    ],
+    "widthM": 7.869668,
+    "heightM": 6.6,
+    "firstCell": 0,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_acacia_1_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 6.91036,
+    "height": 6.6,
+    "length": 6.32086
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "低叉展冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Acacia_in_Huoyanshan.jpg",
+    "https://en.wikipedia.org/wiki/Acacia_confusa?oldid=1382056493"
+   ],
+   "heightNote": "可高至約 15 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_acacia_2",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Acacia confusa",
+   "speciesZh": "相思樹",
+   "variant": 2,
+   "form": "側傾偏冠",
+   "targetHeightM": 9.2,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_acacia_2_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 8.08905,
+      "height": 9.2,
+      "length": 6.31173
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74904
+    },
+    {
+     "lod": 1,
+     "path": "lowland_acacia_2_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 7.84826,
+      "height": 9.2,
+      "length": 6.91199
+     },
+     "switchDistanceM": 36,
+     "texture": "leaves.webp",
+     "sizeBytes": 16784
+    },
+    {
+     "lod": 2,
+     "path": "lowland_acacia_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 11.00172,
+      "height": 9.2,
+      "length": 0.0
+     },
+     "switchDistanceM": 112,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2760
+    }
+   ],
+   "radius": 5.197337,
+   "switchDistancesMeters": [
+    36,
+    112
+   ],
+   "use": "乾暖坡、稜線與次生林",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.0225615,
+      0.561875,
+      0.2274385
+     ],
+     [
+      0.563125,
+      0.0225615,
+      0.624375,
+      0.2274385
+     ],
+     [
+      0.625625,
+      0.0225615,
+      0.686875,
+      0.2274385
+     ],
+     [
+      0.688125,
+      0.0225615,
+      0.749375,
+      0.2274385
+     ],
+     [
+      0.750625,
+      0.0225615,
+      0.811875,
+      0.2274385
+     ],
+     [
+      0.813125,
+      0.0225615,
+      0.874375,
+      0.2274385
+     ],
+     [
+      0.875625,
+      0.0225615,
+      0.936875,
+      0.2274385
+     ],
+     [
+      0.938125,
+      0.0225615,
+      0.999375,
+      0.2274385
+     ]
+    ],
+    "widthM": 11.001723,
+    "heightM": 9.2,
+    "firstCell": 8,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_acacia_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 8.08905,
+    "height": 9.2,
+    "length": 6.31173
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "側傾偏冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Acacia_in_Huoyanshan.jpg",
+    "https://en.wikipedia.org/wiki/Acacia_confusa?oldid=1382056493"
+   ],
+   "heightNote": "可高至約 15 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_acacia_3",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Acacia confusa",
+   "speciesZh": "相思樹",
+   "variant": 3,
+   "form": "高幹傘冠",
+   "targetHeightM": 12.4,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_acacia_3_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 11.75765,
+      "height": 12.4,
+      "length": 11.81148
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74904
+    },
+    {
+     "lod": 1,
+     "path": "lowland_acacia_3_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 11.75803,
+      "height": 12.4,
+      "length": 12.05045
+     },
+     "switchDistanceM": 36,
+     "texture": "leaves.webp",
+     "sizeBytes": 16784
+    },
+    {
+     "lod": 2,
+     "path": "lowland_acacia_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 14.39493,
+      "height": 12.4,
+      "length": 0.0
+     },
+     "switchDistanceM": 112,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2800
+    }
+   ],
+   "radius": 6.800324,
+   "switchDistancesMeters": [
+    36,
+    112
+   ],
+   "use": "乾暖坡、稜線與次生林",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.269476704,
+      0.061875,
+      0.480523296
+     ],
+     [
+      0.063125,
+      0.269476704,
+      0.124375,
+      0.480523296
+     ],
+     [
+      0.125625,
+      0.269476704,
+      0.186875,
+      0.480523296
+     ],
+     [
+      0.188125,
+      0.269476704,
+      0.249375,
+      0.480523296
+     ],
+     [
+      0.250625,
+      0.269476704,
+      0.311875,
+      0.480523296
+     ],
+     [
+      0.313125,
+      0.269476704,
+      0.374375,
+      0.480523296
+     ],
+     [
+      0.375625,
+      0.269476704,
+      0.436875,
+      0.480523296
+     ],
+     [
+      0.438125,
+      0.269476704,
+      0.499375,
+      0.480523296
+     ]
+    ],
+    "widthM": 14.394926,
+    "heightM": 12.4,
+    "firstCell": 16,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_acacia_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 11.75765,
+    "height": 12.4,
+    "length": 11.81148
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "高幹傘冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Acacia_in_Huoyanshan.jpg",
+    "https://en.wikipedia.org/wiki/Acacia_confusa?oldid=1382056493"
+   ],
+   "heightNote": "可高至約 15 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_camphor_1",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Cinnamomum camphora",
+   "speciesZh": "樟樹",
+   "variant": 1,
+   "form": "低幹多叉",
+   "targetHeightM": 8.2,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_camphor_1_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 9.04389,
+      "height": 8.2,
+      "length": 9.38903
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74916
+    },
+    {
+     "lod": 1,
+     "path": "lowland_camphor_1_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 9.8915,
+      "height": 8.2,
+      "length": 9.72272
+     },
+     "switchDistanceM": 42,
+     "texture": "leaves.webp",
+     "sizeBytes": 16788
+    },
+    {
+     "lod": 2,
+     "path": "lowland_camphor_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 10.88632,
+      "height": 8.2,
+      "length": 0.0
+     },
+     "switchDistanceM": 135,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2804
+    }
+   ],
+   "radius": 5.142817,
+   "switchDistancesMeters": [
+    42,
+    135
+   ],
+   "use": "山麓常綠林、谷地與聚落邊緣",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.282728188,
+      0.561875,
+      0.467271812
+     ],
+     [
+      0.563125,
+      0.282728188,
+      0.624375,
+      0.467271812
+     ],
+     [
+      0.625625,
+      0.282728188,
+      0.686875,
+      0.467271812
+     ],
+     [
+      0.688125,
+      0.282728188,
+      0.749375,
+      0.467271812
+     ],
+     [
+      0.750625,
+      0.282728188,
+      0.811875,
+      0.467271812
+     ],
+     [
+      0.813125,
+      0.282728188,
+      0.874375,
+      0.467271812
+     ],
+     [
+      0.875625,
+      0.282728188,
+      0.936875,
+      0.467271812
+     ],
+     [
+      0.938125,
+      0.282728188,
+      0.999375,
+      0.467271812
+     ]
+    ],
+    "widthM": 10.886315,
+    "heightM": 8.2,
+    "firstCell": 24,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_camphor_1_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 9.04389,
+    "height": 8.2,
+    "length": 9.38903
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "低幹多叉",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Cinnamomum_camphora20050314.jpg",
+    "https://en.wikipedia.org/wiki/Camphora_officinarum?oldid=1393210939"
+   ],
+   "heightNote": "大樹可達 20–30 m，模型採較小的林分個體。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_camphor_2",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Cinnamomum camphora",
+   "speciesZh": "樟樹",
+   "variant": 2,
+   "form": "圓頂重冠",
+   "targetHeightM": 11.6,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_camphor_2_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 10.97174,
+      "height": 11.6,
+      "length": 10.901
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74912
+    },
+    {
+     "lod": 1,
+     "path": "lowland_camphor_2_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 11.15813,
+      "height": 11.6,
+      "length": 11.30803
+     },
+     "switchDistanceM": 42,
+     "texture": "leaves.webp",
+     "sizeBytes": 16788
+    },
+    {
+     "lod": 2,
+     "path": "lowland_camphor_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 12.27744,
+      "height": 11.6,
+      "length": 0.0
+     },
+     "switchDistanceM": 135,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2800
+    }
+   ],
+   "radius": 5.685213,
+   "switchDistancesMeters": [
+    42,
+    135
+   ],
+   "use": "山麓常綠林、谷地與聚落邊緣",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.50925926,
+      0.061875,
+      0.74074074
+     ],
+     [
+      0.063125,
+      0.50925926,
+      0.124375,
+      0.74074074
+     ],
+     [
+      0.125625,
+      0.50925926,
+      0.186875,
+      0.74074074
+     ],
+     [
+      0.188125,
+      0.50925926,
+      0.249375,
+      0.74074074
+     ],
+     [
+      0.250625,
+      0.50925926,
+      0.311875,
+      0.74074074
+     ],
+     [
+      0.313125,
+      0.50925926,
+      0.374375,
+      0.74074074
+     ],
+     [
+      0.375625,
+      0.50925926,
+      0.436875,
+      0.74074074
+     ],
+     [
+      0.438125,
+      0.50925926,
+      0.499375,
+      0.74074074
+     ]
+    ],
+    "widthM": 12.27744,
+    "heightM": 11.6,
+    "firstCell": 32,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_camphor_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 10.97174,
+    "height": 11.6,
+    "length": 10.901
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "圓頂重冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Cinnamomum_camphora20050314.jpg",
+    "https://en.wikipedia.org/wiki/Camphora_officinarum?oldid=1393210939"
+   ],
+   "heightNote": "大樹可達 20–30 m，模型採較小的林分個體。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_camphor_3",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Cinnamomum camphora",
+   "speciesZh": "樟樹",
+   "variant": 3,
+   "form": "開展雙冠",
+   "targetHeightM": 15.2,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_camphor_3_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 20.75613,
+      "height": 15.2,
+      "length": 17.26987
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74920
+    },
+    {
+     "lod": 1,
+     "path": "lowland_camphor_3_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 22.24775,
+      "height": 15.2,
+      "length": 17.45647
+     },
+     "switchDistanceM": 42,
+     "texture": "leaves.webp",
+     "sizeBytes": 16800
+    },
+    {
+     "lod": 2,
+     "path": "lowland_camphor_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 25.45213,
+      "height": 15.2,
+      "length": 0.0
+     },
+     "switchDistanceM": 135,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2812
+    }
+   ],
+   "radius": 12.023869,
+   "switchDistancesMeters": [
+    42,
+    135
+   ],
+   "use": "山麓常綠林、谷地與聚落邊緣",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.551843048,
+      0.561875,
+      0.698156952
+     ],
+     [
+      0.563125,
+      0.551843048,
+      0.624375,
+      0.698156952
+     ],
+     [
+      0.625625,
+      0.551843048,
+      0.686875,
+      0.698156952
+     ],
+     [
+      0.688125,
+      0.551843048,
+      0.749375,
+      0.698156952
+     ],
+     [
+      0.750625,
+      0.551843048,
+      0.811875,
+      0.698156952
+     ],
+     [
+      0.813125,
+      0.551843048,
+      0.874375,
+      0.698156952
+     ],
+     [
+      0.875625,
+      0.551843048,
+      0.936875,
+      0.698156952
+     ],
+     [
+      0.938125,
+      0.551843048,
+      0.999375,
+      0.698156952
+     ]
+    ],
+    "widthM": 25.452126,
+    "heightM": 15.2,
+    "firstCell": 40,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_camphor_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 20.75613,
+    "height": 15.2,
+    "length": 17.26987
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "開展雙冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Cinnamomum_camphora20050314.jpg",
+    "https://en.wikipedia.org/wiki/Camphora_officinarum?oldid=1393210939"
+   ],
+   "heightNote": "大樹可達 20–30 m，模型採較小的林分個體。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_tung_1",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Vernicia montana",
+   "speciesZh": "木油桐（千年桐）",
+   "variant": 1,
+   "form": "疏枝幼樹",
+   "targetHeightM": 5.4,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-28",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_tung_1_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 4.79202,
+      "height": 5.4,
+      "length": 4.46683
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74932
+    },
+    {
+     "lod": 1,
+     "path": "lowland_tung_1_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 4.87952,
+      "height": 5.4,
+      "length": 4.5149
+     },
+     "switchDistanceM": 32,
+     "texture": "leaves.webp",
+     "sizeBytes": 16812
+    },
+    {
+     "lod": 2,
+     "path": "lowland_tung_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 5.86147,
+      "height": 5.4,
+      "length": 0.0
+     },
+     "switchDistanceM": 105,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2828
+    }
+   ],
+   "radius": 2.769023,
+   "switchDistancesMeters": [
+    32,
+    105
+   ],
+   "use": "丘陵次生林和舊林地，多數使用無花變體",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.762144312,
+      0.061875,
+      0.987855688
+     ],
+     [
+      0.063125,
+      0.762144312,
+      0.124375,
+      0.987855688
+     ],
+     [
+      0.125625,
+      0.762144312,
+      0.186875,
+      0.987855688
+     ],
+     [
+      0.188125,
+      0.762144312,
+      0.249375,
+      0.987855688
+     ],
+     [
+      0.250625,
+      0.762144312,
+      0.311875,
+      0.987855688
+     ],
+     [
+      0.313125,
+      0.762144312,
+      0.374375,
+      0.987855688
+     ],
+     [
+      0.375625,
+      0.762144312,
+      0.436875,
+      0.987855688
+     ],
+     [
+      0.438125,
+      0.762144312,
+      0.499375,
+      0.987855688
+     ]
+    ],
+    "widthM": 5.861468,
+    "heightM": 5.4,
+    "firstCell": 48,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_tung_1_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 4.79202,
+    "height": 5.4,
+    "length": 4.46683
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "疏枝幼樹",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Vernicia_montana_1.jpg",
+    "https://digiarch.sinica.edu.tw/content.jsp?option_id=2442&index_info_id=5005"
+   ],
+   "heightNote": "中研院記載高可達 8–10 m。三款包含較矮幼樹，均為推估。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_tung_2",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Vernicia montana",
+   "speciesZh": "木油桐（千年桐）",
+   "variant": 2,
+   "form": "開展杯冠",
+   "targetHeightM": 7.8,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-28",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_tung_2_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 9.57267,
+      "height": 7.8,
+      "length": 8.41292
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74928
+    },
+    {
+     "lod": 1,
+     "path": "lowland_tung_2_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 9.66805,
+      "height": 7.8,
+      "length": 8.11201
+     },
+     "switchDistanceM": 32,
+     "texture": "leaves.webp",
+     "sizeBytes": 16812
+    },
+    {
+     "lod": 2,
+     "path": "lowland_tung_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 10.75554,
+      "height": 7.8,
+      "length": 0.0
+     },
+     "switchDistanceM": 105,
+     "texture": "azimuth_0.webp",
+     "sizeBytes": 2824
+    }
+   ],
+   "radius": 5.081036,
+   "switchDistancesMeters": [
+    32,
+    105
+   ],
+   "use": "丘陵次生林和舊林地，多數使用無花變體",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.786162036,
+      0.561875,
+      0.963837964
+     ],
+     [
+      0.563125,
+      0.786162036,
+      0.624375,
+      0.963837964
+     ],
+     [
+      0.625625,
+      0.786162036,
+      0.686875,
+      0.963837964
+     ],
+     [
+      0.688125,
+      0.786162036,
+      0.749375,
+      0.963837964
+     ],
+     [
+      0.750625,
+      0.786162036,
+      0.811875,
+      0.963837964
+     ],
+     [
+      0.813125,
+      0.786162036,
+      0.874375,
+      0.963837964
+     ],
+     [
+      0.875625,
+      0.786162036,
+      0.936875,
+      0.963837964
+     ],
+     [
+      0.938125,
+      0.786162036,
+      0.999375,
+      0.963837964
+     ]
+    ],
+    "widthM": 10.755537,
+    "heightM": 7.8,
+    "firstCell": 56,
+    "page": 0,
+    "texture": "azimuth_0.webp"
+   },
+   "path": "lowland_tung_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 9.57267,
+    "height": 7.8,
+    "length": 8.41292
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "開展杯冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Vernicia_montana_1.jpg",
+    "https://digiarch.sinica.edu.tw/content.jsp?option_id=2442&index_info_id=5005"
+   ],
+   "heightNote": "中研院記載高可達 8–10 m。三款包含較矮幼樹，均為推估。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_tung_3",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Vernicia montana",
+   "speciesZh": "木油桐（千年桐）",
+   "variant": 3,
+   "form": "少花偏冠",
+   "targetHeightM": 9.6,
+   "flowering": true,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-28",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_tung_3_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 10.23075,
+      "height": 9.6,
+      "length": 9.85436
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74916
+    },
+    {
+     "lod": 1,
+     "path": "lowland_tung_3_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 10.39656,
+      "height": 9.6,
+      "length": 10.78171
+     },
+     "switchDistanceM": 32,
+     "texture": "leaves.webp",
+     "sizeBytes": 16804
+    },
+    {
+     "lod": 2,
+     "path": "lowland_tung_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 13.12217,
+      "height": 9.6,
+      "length": 0.0
+     },
+     "switchDistanceM": 105,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2828
+    }
+   ],
+   "radius": 6.199062,
+   "switchDistancesMeters": [
+    32,
+    105
+   ],
+   "use": "丘陵次生林和舊林地，多數使用無花變體",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.035380708,
+      0.061875,
+      0.214619292
+     ],
+     [
+      0.063125,
+      0.035380708,
+      0.124375,
+      0.214619292
+     ],
+     [
+      0.125625,
+      0.035380708,
+      0.186875,
+      0.214619292
+     ],
+     [
+      0.188125,
+      0.035380708,
+      0.249375,
+      0.214619292
+     ],
+     [
+      0.250625,
+      0.035380708,
+      0.311875,
+      0.214619292
+     ],
+     [
+      0.313125,
+      0.035380708,
+      0.374375,
+      0.214619292
+     ],
+     [
+      0.375625,
+      0.035380708,
+      0.436875,
+      0.214619292
+     ],
+     [
+      0.438125,
+      0.035380708,
+      0.499375,
+      0.214619292
+     ]
+    ],
+    "widthM": 13.122174,
+    "heightM": 9.6,
+    "firstCell": 0,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_tung_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 10.23075,
+    "height": 9.6,
+    "length": 9.85436
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "少花偏冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Vernicia_montana_1.jpg",
+    "https://digiarch.sinica.edu.tw/content.jsp?option_id=2442&index_info_id=5005"
+   ],
+   "heightNote": "中研院記載高可達 8–10 m。三款包含較矮幼樹，均為推估。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_bamboo_1",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Bambusa oldhamii",
+   "speciesZh": "竹叢",
+   "variant": 1,
+   "form": "外張扇叢",
+   "targetHeightM": 6.4,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_bamboo_1_lod0.glb",
+     "triangles": 1480,
+     "dimensions": {
+      "width": 5.48972,
+      "height": 6.4,
+      "length": 5.15698
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74208
+    },
+    {
+     "lod": 1,
+     "path": "lowland_bamboo_1_lod1.glb",
+     "triangles": 188,
+     "dimensions": {
+      "width": 5.71084,
+      "height": 6.4,
+      "length": 4.97156
+     },
+     "switchDistanceM": 38,
+     "texture": "leaves.webp",
+     "sizeBytes": 14452
+    },
+    {
+     "lod": 2,
+     "path": "lowland_bamboo_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 6.77376,
+      "height": 6.4,
+      "length": 0.0
+     },
+     "switchDistanceM": 110,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2788
+    }
+   ],
+   "radius": 2.89637,
+   "switchDistancesMeters": [
+    38,
+    110
+   ],
+   "use": "山腳、溪溝與林緣，以小群配置",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.00925926,
+      0.561875,
+      0.24074074
+     ],
+     [
+      0.563125,
+      0.00925926,
+      0.624375,
+      0.24074074
+     ],
+     [
+      0.625625,
+      0.00925926,
+      0.686875,
+      0.24074074
+     ],
+     [
+      0.688125,
+      0.00925926,
+      0.749375,
+      0.24074074
+     ],
+     [
+      0.750625,
+      0.00925926,
+      0.811875,
+      0.24074074
+     ],
+     [
+      0.813125,
+      0.00925926,
+      0.874375,
+      0.24074074
+     ],
+     [
+      0.875625,
+      0.00925926,
+      0.936875,
+      0.24074074
+     ],
+     [
+      0.938125,
+      0.00925926,
+      0.999375,
+      0.24074074
+     ]
+    ],
+    "widthM": 6.77376,
+    "heightM": 6.4,
+    "firstCell": 8,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_bamboo_1_lod0.glb",
+   "lod": 0,
+   "triangles": 1480,
+   "dimensions": {
+    "width": 5.48972,
+    "height": 6.4,
+    "length": 5.15698
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "外張扇叢",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Bambusa_oldhami.JPG",
+    "https://en.wikipedia.org/wiki/Bambusa_oldhamii?oldid=1347359548"
+   ],
+   "heightNote": "綠竹在適宜環境下可達約 20 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_bamboo_2",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Bambusa oldhamii",
+   "speciesZh": "竹叢",
+   "variant": 2,
+   "form": "密生直叢",
+   "targetHeightM": 9.6,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_bamboo_2_lod0.glb",
+     "triangles": 1480,
+     "dimensions": {
+      "width": 5.74909,
+      "height": 9.6,
+      "length": 5.47414
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74208
+    },
+    {
+     "lod": 1,
+     "path": "lowland_bamboo_2_lod1.glb",
+     "triangles": 188,
+     "dimensions": {
+      "width": 5.75953,
+      "height": 9.6,
+      "length": 5.68581
+     },
+     "switchDistanceM": 38,
+     "texture": "leaves.webp",
+     "sizeBytes": 14408
+    },
+    {
+     "lod": 2,
+     "path": "lowland_bamboo_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 10.16064,
+      "height": 9.6,
+      "length": 0.0
+     },
+     "switchDistanceM": 110,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2792
+    }
+   ],
+   "radius": 3.455768,
+   "switchDistancesMeters": [
+    38,
+    110
+   ],
+   "use": "山腳、溪溝與林緣，以小群配置",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.25925926,
+      0.061875,
+      0.49074074
+     ],
+     [
+      0.063125,
+      0.25925926,
+      0.124375,
+      0.49074074
+     ],
+     [
+      0.125625,
+      0.25925926,
+      0.186875,
+      0.49074074
+     ],
+     [
+      0.188125,
+      0.25925926,
+      0.249375,
+      0.49074074
+     ],
+     [
+      0.250625,
+      0.25925926,
+      0.311875,
+      0.49074074
+     ],
+     [
+      0.313125,
+      0.25925926,
+      0.374375,
+      0.49074074
+     ],
+     [
+      0.375625,
+      0.25925926,
+      0.436875,
+      0.49074074
+     ],
+     [
+      0.438125,
+      0.25925926,
+      0.499375,
+      0.49074074
+     ]
+    ],
+    "widthM": 10.16064,
+    "heightM": 9.6,
+    "firstCell": 16,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_bamboo_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1480,
+   "dimensions": {
+    "width": 5.74909,
+    "height": 9.6,
+    "length": 5.47414
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "密生直叢",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Bambusa_oldhami.JPG",
+    "https://en.wikipedia.org/wiki/Bambusa_oldhamii?oldid=1347359548"
+   ],
+   "heightNote": "綠竹在適宜環境下可達約 20 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_bamboo_3",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Bambusa oldhamii",
+   "speciesZh": "竹叢",
+   "variant": 3,
+   "form": "順風彎梢",
+   "targetHeightM": 13.8,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_bamboo_3_lod0.glb",
+     "triangles": 1480,
+     "dimensions": {
+      "width": 10.2051,
+      "height": 13.8,
+      "length": 8.82191
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74212
+    },
+    {
+     "lod": 1,
+     "path": "lowland_bamboo_3_lod1.glb",
+     "triangles": 188,
+     "dimensions": {
+      "width": 10.78829,
+      "height": 13.8,
+      "length": 9.45291
+     },
+     "switchDistanceM": 38,
+     "texture": "leaves.webp",
+     "sizeBytes": 14460
+    },
+    {
+     "lod": 2,
+     "path": "lowland_bamboo_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 15.09605,
+      "height": 13.8,
+      "length": 0.0
+     },
+     "switchDistanceM": 110,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2792
+    }
+   ],
+   "radius": 7.131544,
+   "switchDistancesMeters": [
+    38,
+    110
+   ],
+   "use": "山腳、溪溝與林緣，以小群配置",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.26301708,
+      0.561875,
+      0.48698292
+     ],
+     [
+      0.563125,
+      0.26301708,
+      0.624375,
+      0.48698292
+     ],
+     [
+      0.625625,
+      0.26301708,
+      0.686875,
+      0.48698292
+     ],
+     [
+      0.688125,
+      0.26301708,
+      0.749375,
+      0.48698292
+     ],
+     [
+      0.750625,
+      0.26301708,
+      0.811875,
+      0.48698292
+     ],
+     [
+      0.813125,
+      0.26301708,
+      0.874375,
+      0.48698292
+     ],
+     [
+      0.875625,
+      0.26301708,
+      0.936875,
+      0.48698292
+     ],
+     [
+      0.938125,
+      0.26301708,
+      0.999375,
+      0.48698292
+     ]
+    ],
+    "widthM": 15.096052,
+    "heightM": 13.8,
+    "firstCell": 24,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_bamboo_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1480,
+   "dimensions": {
+    "width": 10.2051,
+    "height": 13.8,
+    "length": 8.82191
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "順風彎梢",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Bambusa_oldhami.JPG",
+    "https://en.wikipedia.org/wiki/Bambusa_oldhamii?oldid=1347359548"
+   ],
+   "heightNote": "綠竹在適宜環境下可達約 20 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_areca_1",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Areca catechu",
+   "speciesZh": "檳榔",
+   "variant": 1,
+   "form": "幼株下垂",
+   "targetHeightM": 6.5,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_areca_1_lod0.glb",
+     "triangles": 1224,
+     "dimensions": {
+      "width": 4.10793,
+      "height": 6.5,
+      "length": 3.78262
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 47716
+    },
+    {
+     "lod": 1,
+     "path": "lowland_areca_1_lod1.glb",
+     "triangles": 160,
+     "dimensions": {
+      "width": 4.09933,
+      "height": 6.5,
+      "length": 3.78401
+     },
+     "switchDistanceM": 44,
+     "texture": "leaves.webp",
+     "sizeBytes": 11964
+    },
+    {
+     "lod": 2,
+     "path": "lowland_areca_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 6.8796,
+      "height": 6.5,
+      "length": 0.0
+     },
+     "switchDistanceM": 145,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2792
+    }
+   ],
+   "radius": 2.350785,
+   "switchDistancesMeters": [
+    44,
+    145
+   ],
+   "use": "低海拔栽培坡地及農林交界，避免均勻混入天然林",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.50925926,
+      0.061875,
+      0.74074074
+     ],
+     [
+      0.063125,
+      0.50925926,
+      0.124375,
+      0.74074074
+     ],
+     [
+      0.125625,
+      0.50925926,
+      0.186875,
+      0.74074074
+     ],
+     [
+      0.188125,
+      0.50925926,
+      0.249375,
+      0.74074074
+     ],
+     [
+      0.250625,
+      0.50925926,
+      0.311875,
+      0.74074074
+     ],
+     [
+      0.313125,
+      0.50925926,
+      0.374375,
+      0.74074074
+     ],
+     [
+      0.375625,
+      0.50925926,
+      0.436875,
+      0.74074074
+     ],
+     [
+      0.438125,
+      0.50925926,
+      0.499375,
+      0.74074074
+     ]
+    ],
+    "widthM": 6.8796,
+    "heightM": 6.5,
+    "firstCell": 32,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_areca_1_lod0.glb",
+   "lod": 0,
+   "triangles": 1224,
+   "dimensions": {
+    "width": 4.10793,
+    "height": 6.5,
+    "length": 3.78262
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "幼株下垂",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Taiwan_2009_WuHe_County_Tea_Plantation_Areca_Palm_FRD_6185.jpg",
+    "https://en.wikipedia.org/wiki/Areca_catechu?oldid=1392906932"
+   ],
+   "heightNote": "成株可達約 20 m，幹徑約 10–20 cm。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_areca_2",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Areca catechu",
+   "speciesZh": "檳榔",
+   "variant": 2,
+   "form": "高幹疏葉",
+   "targetHeightM": 10.8,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_areca_2_lod0.glb",
+     "triangles": 1224,
+     "dimensions": {
+      "width": 4.40175,
+      "height": 10.8,
+      "length": 4.08014
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 47700
+    },
+    {
+     "lod": 1,
+     "path": "lowland_areca_2_lod1.glb",
+     "triangles": 160,
+     "dimensions": {
+      "width": 4.4093,
+      "height": 10.8,
+      "length": 4.06498
+     },
+     "switchDistanceM": 44,
+     "texture": "leaves.webp",
+     "sizeBytes": 11988
+    },
+    {
+     "lod": 2,
+     "path": "lowland_areca_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 11.43072,
+      "height": 10.8,
+      "length": 0.0
+     },
+     "switchDistanceM": 145,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2808
+    }
+   ],
+   "radius": 2.444424,
+   "switchDistancesMeters": [
+    44,
+    145
+   ],
+   "use": "低海拔栽培坡地及農林交界，避免均勻混入天然林",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.50925926,
+      0.561875,
+      0.74074074
+     ],
+     [
+      0.563125,
+      0.50925926,
+      0.624375,
+      0.74074074
+     ],
+     [
+      0.625625,
+      0.50925926,
+      0.686875,
+      0.74074074
+     ],
+     [
+      0.688125,
+      0.50925926,
+      0.749375,
+      0.74074074
+     ],
+     [
+      0.750625,
+      0.50925926,
+      0.811875,
+      0.74074074
+     ],
+     [
+      0.813125,
+      0.50925926,
+      0.874375,
+      0.74074074
+     ],
+     [
+      0.875625,
+      0.50925926,
+      0.936875,
+      0.74074074
+     ],
+     [
+      0.938125,
+      0.50925926,
+      0.999375,
+      0.74074074
+     ]
+    ],
+    "widthM": 11.43072,
+    "heightM": 10.8,
+    "firstCell": 40,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_areca_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1224,
+   "dimensions": {
+    "width": 4.40175,
+    "height": 10.8,
+    "length": 4.08014
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "高幹疏葉",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Taiwan_2009_WuHe_County_Tea_Plantation_Areca_Palm_FRD_6185.jpg",
+    "https://en.wikipedia.org/wiki/Areca_catechu?oldid=1392906932"
+   ],
+   "heightNote": "成株可達約 20 m，幹徑約 10–20 cm。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_areca_3",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Areca catechu",
+   "speciesZh": "檳榔",
+   "variant": 3,
+   "form": "微彎直立",
+   "targetHeightM": 15.1,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_areca_3_lod0.glb",
+     "triangles": 1224,
+     "dimensions": {
+      "width": 4.53693,
+      "height": 15.1,
+      "length": 4.43901
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 47760
+    },
+    {
+     "lod": 1,
+     "path": "lowland_areca_3_lod1.glb",
+     "triangles": 160,
+     "dimensions": {
+      "width": 4.52333,
+      "height": 15.1,
+      "length": 4.41541
+     },
+     "switchDistanceM": 44,
+     "texture": "leaves.webp",
+     "sizeBytes": 11984
+    },
+    {
+     "lod": 2,
+     "path": "lowland_areca_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 15.98184,
+      "height": 15.1,
+      "length": 0.0
+     },
+     "switchDistanceM": 145,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2812
+    }
+   ],
+   "radius": 3.186024,
+   "switchDistancesMeters": [
+    44,
+    145
+   ],
+   "use": "低海拔栽培坡地及農林交界，避免均勻混入天然林",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.75925926,
+      0.061875,
+      0.99074074
+     ],
+     [
+      0.063125,
+      0.75925926,
+      0.124375,
+      0.99074074
+     ],
+     [
+      0.125625,
+      0.75925926,
+      0.186875,
+      0.99074074
+     ],
+     [
+      0.188125,
+      0.75925926,
+      0.249375,
+      0.99074074
+     ],
+     [
+      0.250625,
+      0.75925926,
+      0.311875,
+      0.99074074
+     ],
+     [
+      0.313125,
+      0.75925926,
+      0.374375,
+      0.99074074
+     ],
+     [
+      0.375625,
+      0.75925926,
+      0.436875,
+      0.99074074
+     ],
+     [
+      0.438125,
+      0.75925926,
+      0.499375,
+      0.99074074
+     ]
+    ],
+    "widthM": 15.98184,
+    "heightM": 15.1,
+    "firstCell": 48,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_areca_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1224,
+   "dimensions": {
+    "width": 4.53693,
+    "height": 15.1,
+    "length": 4.43901
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "微彎直立",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Taiwan_2009_WuHe_County_Tea_Plantation_Areca_Palm_FRD_6185.jpg",
+    "https://en.wikipedia.org/wiki/Areca_catechu?oldid=1392906932"
+   ],
+   "heightNote": "成株可達約 20 m，幹徑約 10–20 cm。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_banana_1",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Musa basjoo",
+   "speciesZh": "芭蕉",
+   "variant": 1,
+   "form": "幼株斜展",
+   "targetHeightM": 2.6,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_banana_1_lod0.glb",
+     "triangles": 834,
+     "dimensions": {
+      "width": 2.66056,
+      "height": 2.6,
+      "length": 2.53979
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 34948
+    },
+    {
+     "lod": 1,
+     "path": "lowland_banana_1_lod1.glb",
+     "triangles": 112,
+     "dimensions": {
+      "width": 2.65621,
+      "height": 2.6,
+      "length": 2.54437
+     },
+     "switchDistanceM": 24,
+     "texture": "leaves.webp",
+     "sizeBytes": 9796
+    },
+    {
+     "lod": 2,
+     "path": "lowland_banana_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 3.13809,
+      "height": 2.6,
+      "length": 0.0
+     },
+     "switchDistanceM": 76,
+     "texture": "azimuth_1.webp",
+     "sizeBytes": 2820
+    }
+   ],
+   "radius": 1.482467,
+   "switchDistancesMeters": [
+    24,
+    76
+   ],
+   "use": "溼潤林緣、農地或溪旁，按芭蕉而非結果香蕉建模",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.773505016,
+      0.561875,
+      0.976494984
+     ],
+     [
+      0.563125,
+      0.773505016,
+      0.624375,
+      0.976494984
+     ],
+     [
+      0.625625,
+      0.773505016,
+      0.686875,
+      0.976494984
+     ],
+     [
+      0.688125,
+      0.773505016,
+      0.749375,
+      0.976494984
+     ],
+     [
+      0.750625,
+      0.773505016,
+      0.811875,
+      0.976494984
+     ],
+     [
+      0.813125,
+      0.773505016,
+      0.874375,
+      0.976494984
+     ],
+     [
+      0.875625,
+      0.773505016,
+      0.936875,
+      0.976494984
+     ],
+     [
+      0.938125,
+      0.773505016,
+      0.999375,
+      0.976494984
+     ]
+    ],
+    "widthM": 3.138086,
+    "heightM": 2.6,
+    "firstCell": 56,
+    "page": 1,
+    "texture": "azimuth_1.webp"
+   },
+   "path": "lowland_banana_1_lod0.glb",
+   "lod": 0,
+   "triangles": 834,
+   "dimensions": {
+    "width": 2.66056,
+    "height": 2.6,
+    "length": 2.53979
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "幼株斜展",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:%27Musa_basjoo%27_Victorian_garden_Quex_House_Birchington_Kent_England.jpg",
+    "https://en.wikipedia.org/wiki/Musa_basjoo?oldid=1393147564"
+   ],
+   "heightNote": "假莖約 2–2.5 m，葉片最長約 2 m。此處為含葉總高。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_banana_2",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Musa basjoo",
+   "speciesZh": "芭蕉",
+   "variant": 2,
+   "form": "母株帶芽",
+   "targetHeightM": 3.4,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_banana_2_lod0.glb",
+     "triangles": 1164,
+     "dimensions": {
+      "width": 3.38477,
+      "height": 3.4,
+      "length": 3.16701
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 47112
+    },
+    {
+     "lod": 1,
+     "path": "lowland_banana_2_lod1.glb",
+     "triangles": 138,
+     "dimensions": {
+      "width": 3.38011,
+      "height": 3.4,
+      "length": 3.15972
+     },
+     "switchDistanceM": 24,
+     "texture": "leaves.webp",
+     "sizeBytes": 10968
+    },
+    {
+     "lod": 2,
+     "path": "lowland_banana_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 4.12436,
+      "height": 3.4,
+      "length": 0.0
+     },
+     "switchDistanceM": 76,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2824
+    }
+   ],
+   "radius": 1.948394,
+   "switchDistancesMeters": [
+    24,
+    76
+   ],
+   "use": "溼潤林緣、農地或溪旁，按芭蕉而非結果香蕉建模",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.024014644,
+      0.061875,
+      0.225985356
+     ],
+     [
+      0.063125,
+      0.024014644,
+      0.124375,
+      0.225985356
+     ],
+     [
+      0.125625,
+      0.024014644,
+      0.186875,
+      0.225985356
+     ],
+     [
+      0.188125,
+      0.024014644,
+      0.249375,
+      0.225985356
+     ],
+     [
+      0.250625,
+      0.024014644,
+      0.311875,
+      0.225985356
+     ],
+     [
+      0.313125,
+      0.024014644,
+      0.374375,
+      0.225985356
+     ],
+     [
+      0.375625,
+      0.024014644,
+      0.436875,
+      0.225985356
+     ],
+     [
+      0.438125,
+      0.024014644,
+      0.499375,
+      0.225985356
+     ]
+    ],
+    "widthM": 4.12436,
+    "heightM": 3.4,
+    "firstCell": 0,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_banana_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1164,
+   "dimensions": {
+    "width": 3.38477,
+    "height": 3.4,
+    "length": 3.16701
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "母株帶芽",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:%27Musa_basjoo%27_Victorian_garden_Quex_House_Birchington_Kent_England.jpg",
+    "https://en.wikipedia.org/wiki/Musa_basjoo?oldid=1393147564"
+   ],
+   "heightNote": "假莖約 2–2.5 m，葉片最長約 2 m。此處為含葉總高。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_banana_3",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Musa basjoo",
+   "speciesZh": "芭蕉",
+   "variant": 3,
+   "form": "簇生裂葉",
+   "targetHeightM": 4.1,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_banana_3_lod0.glb",
+     "triangles": 1494,
+     "dimensions": {
+      "width": 3.23301,
+      "height": 4.1,
+      "length": 3.6251
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 59268
+    },
+    {
+     "lod": 1,
+     "path": "lowland_banana_3_lod1.glb",
+     "triangles": 148,
+     "dimensions": {
+      "width": 3.20582,
+      "height": 4.1,
+      "length": 3.65522
+     },
+     "switchDistanceM": 24,
+     "texture": "leaves.webp",
+     "sizeBytes": 11348
+    },
+    {
+     "lod": 2,
+     "path": "lowland_banana_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 4.54381,
+      "height": 4.1,
+      "length": 0.0
+     },
+     "switchDistanceM": 76,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2824
+    }
+   ],
+   "radius": 2.146547,
+   "switchDistancesMeters": [
+    24,
+    76
+   ],
+   "use": "溼潤林緣、農地或溪旁，按芭蕉而非結果香蕉建模",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.014465024,
+      0.561875,
+      0.235534976
+     ],
+     [
+      0.563125,
+      0.014465024,
+      0.624375,
+      0.235534976
+     ],
+     [
+      0.625625,
+      0.014465024,
+      0.686875,
+      0.235534976
+     ],
+     [
+      0.688125,
+      0.014465024,
+      0.749375,
+      0.235534976
+     ],
+     [
+      0.750625,
+      0.014465024,
+      0.811875,
+      0.235534976
+     ],
+     [
+      0.813125,
+      0.014465024,
+      0.874375,
+      0.235534976
+     ],
+     [
+      0.875625,
+      0.014465024,
+      0.936875,
+      0.235534976
+     ],
+     [
+      0.938125,
+      0.014465024,
+      0.999375,
+      0.235534976
+     ]
+    ],
+    "widthM": 4.543811,
+    "heightM": 4.1,
+    "firstCell": 8,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_banana_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1494,
+   "dimensions": {
+    "width": 3.23301,
+    "height": 4.1,
+    "length": 3.6251
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "簇生裂葉",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:%27Musa_basjoo%27_Victorian_garden_Quex_House_Birchington_Kent_England.jpg",
+    "https://en.wikipedia.org/wiki/Musa_basjoo?oldid=1393147564"
+   ],
+   "heightNote": "假莖約 2–2.5 m，葉片最長約 2 m。此處為含葉總高。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_mulberry_1",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Broussonetia papyrifera",
+   "speciesZh": "構樹",
+   "variant": 1,
+   "form": "灌叢狀",
+   "targetHeightM": 4.2,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_mulberry_1_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 5.54438,
+      "height": 4.2,
+      "length": 4.12098
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74908
+    },
+    {
+     "lod": 1,
+     "path": "lowland_mulberry_1_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 5.44433,
+      "height": 4.2,
+      "length": 4.32598
+     },
+     "switchDistanceM": 32,
+     "texture": "leaves.webp",
+     "sizeBytes": 16792
+    },
+    {
+     "lod": 2,
+     "path": "lowland_mulberry_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 6.35127,
+      "height": 4.2,
+      "length": 0.0
+     },
+     "switchDistanceM": 96,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2808
+    }
+   ],
+   "radius": 3.000409,
+   "switchDistancesMeters": [
+    32,
+    96
+   ],
+   "use": "擾動地、路塹坡腳與河岸",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.293992524,
+      0.061875,
+      0.456007476
+     ],
+     [
+      0.063125,
+      0.293992524,
+      0.124375,
+      0.456007476
+     ],
+     [
+      0.125625,
+      0.293992524,
+      0.186875,
+      0.456007476
+     ],
+     [
+      0.188125,
+      0.293992524,
+      0.249375,
+      0.456007476
+     ],
+     [
+      0.250625,
+      0.293992524,
+      0.311875,
+      0.456007476
+     ],
+     [
+      0.313125,
+      0.293992524,
+      0.374375,
+      0.456007476
+     ],
+     [
+      0.375625,
+      0.293992524,
+      0.436875,
+      0.456007476
+     ],
+     [
+      0.438125,
+      0.293992524,
+      0.499375,
+      0.456007476
+     ]
+    ],
+    "widthM": 6.351266,
+    "heightM": 4.2,
+    "firstCell": 16,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_mulberry_1_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 5.54438,
+    "height": 4.2,
+    "length": 4.12098
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "灌叢狀",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Starr-091104-0765-Broussonetia_papyrifera-habit_with_Piilanihale_heiau-Kahanu_Gardens_NTBG_Kaeleku_Hana-Maui_(24894252001).jpg",
+    "https://en.wikipedia.org/wiki/Paper_mulberry?oldid=1383885406"
+   ],
+   "heightNote": "幼株可在約兩年達 3–4 m，成熟可達 10–20 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_mulberry_2",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Broussonetia papyrifera",
+   "speciesZh": "構樹",
+   "variant": 2,
+   "form": "分叉偏冠",
+   "targetHeightM": 6.9,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_mulberry_2_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 7.45614,
+      "height": 6.9,
+      "length": 6.40352
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74908
+    },
+    {
+     "lod": 1,
+     "path": "lowland_mulberry_2_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 7.28651,
+      "height": 6.9,
+      "length": 6.39326
+     },
+     "switchDistanceM": 32,
+     "texture": "leaves.webp",
+     "sizeBytes": 16796
+    },
+    {
+     "lod": 2,
+     "path": "lowland_mulberry_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 8.5635,
+      "height": 6.9,
+      "length": 0.0
+     },
+     "switchDistanceM": 96,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2808
+    }
+   ],
+   "radius": 4.045491,
+   "switchDistancesMeters": [
+    32,
+    96
+   ],
+   "use": "擾動地、路塹坡腳與河岸",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.276296144,
+      0.561875,
+      0.473703856
+     ],
+     [
+      0.563125,
+      0.276296144,
+      0.624375,
+      0.473703856
+     ],
+     [
+      0.625625,
+      0.276296144,
+      0.686875,
+      0.473703856
+     ],
+     [
+      0.688125,
+      0.276296144,
+      0.749375,
+      0.473703856
+     ],
+     [
+      0.750625,
+      0.276296144,
+      0.811875,
+      0.473703856
+     ],
+     [
+      0.813125,
+      0.276296144,
+      0.874375,
+      0.473703856
+     ],
+     [
+      0.875625,
+      0.276296144,
+      0.936875,
+      0.473703856
+     ],
+     [
+      0.938125,
+      0.276296144,
+      0.999375,
+      0.473703856
+     ]
+    ],
+    "widthM": 8.563495,
+    "heightM": 6.9,
+    "firstCell": 24,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_mulberry_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 7.45614,
+    "height": 6.9,
+    "length": 6.40352
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "分叉偏冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Starr-091104-0765-Broussonetia_papyrifera-habit_with_Piilanihale_heiau-Kahanu_Gardens_NTBG_Kaeleku_Hana-Maui_(24894252001).jpg",
+    "https://en.wikipedia.org/wiki/Paper_mulberry?oldid=1383885406"
+   ],
+   "heightNote": "幼株可在約兩年達 3–4 m，成熟可達 10–20 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_mulberry_3",
+   "category": "tree",
+   "biome": "taiwan_lowland",
+   "species": "Broussonetia papyrifera",
+   "speciesZh": "構樹",
+   "variant": 3,
+   "form": "高枝疏冠",
+   "targetHeightM": 10.5,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_mulberry_3_lod0.glb",
+     "triangles": 1474,
+     "dimensions": {
+      "width": 8.31789,
+      "height": 10.5,
+      "length": 7.45759
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74900
+    },
+    {
+     "lod": 1,
+     "path": "lowland_mulberry_3_lod1.glb",
+     "triangles": 186,
+     "dimensions": {
+      "width": 9.30813,
+      "height": 10.5,
+      "length": 7.8207
+     },
+     "switchDistanceM": 32,
+     "texture": "leaves.webp",
+     "sizeBytes": 16780
+    },
+    {
+     "lod": 2,
+     "path": "lowland_mulberry_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 11.1132,
+      "height": 10.5,
+      "length": 0.0
+     },
+     "switchDistanceM": 96,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2784
+    }
+   ],
+   "radius": 4.527518,
+   "switchDistancesMeters": [
+    32,
+    96
+   ],
+   "use": "擾動地、路塹坡腳與河岸",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.50925926,
+      0.061875,
+      0.74074074
+     ],
+     [
+      0.063125,
+      0.50925926,
+      0.124375,
+      0.74074074
+     ],
+     [
+      0.125625,
+      0.50925926,
+      0.186875,
+      0.74074074
+     ],
+     [
+      0.188125,
+      0.50925926,
+      0.249375,
+      0.74074074
+     ],
+     [
+      0.250625,
+      0.50925926,
+      0.311875,
+      0.74074074
+     ],
+     [
+      0.313125,
+      0.50925926,
+      0.374375,
+      0.74074074
+     ],
+     [
+      0.375625,
+      0.50925926,
+      0.436875,
+      0.74074074
+     ],
+     [
+      0.438125,
+      0.50925926,
+      0.499375,
+      0.74074074
+     ]
+    ],
+    "widthM": 11.1132,
+    "heightM": 10.5,
+    "firstCell": 32,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_mulberry_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1474,
+   "dimensions": {
+    "width": 8.31789,
+    "height": 10.5,
+    "length": 7.45759
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "高枝疏冠",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Starr-091104-0765-Broussonetia_papyrifera-habit_with_Piilanihale_heiau-Kahanu_Gardens_NTBG_Kaeleku_Hana-Maui_(24894252001).jpg",
+    "https://en.wikipedia.org/wiki/Paper_mulberry?oldid=1383885406"
+   ],
+   "heightNote": "幼株可在約兩年達 3–4 m，成熟可達 10–20 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_shrub_1",
+   "category": "vegetation",
+   "biome": "taiwan_lowland",
+   "species": "Rhaphiolepis indica",
+   "speciesZh": "灌木（石斑木）",
+   "variant": 1,
+   "form": "伏地橫展",
+   "targetHeightM": 0.85,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_shrub_1_lod0.glb",
+     "triangles": 1430,
+     "dimensions": {
+      "width": 1.42051,
+      "height": 0.85,
+      "length": 1.1094
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74920
+    },
+    {
+     "lod": 1,
+     "path": "lowland_shrub_1_lod1.glb",
+     "triangles": 196,
+     "dimensions": {
+      "width": 1.46783,
+      "height": 0.85,
+      "length": 1.15287
+     },
+     "switchDistanceM": 16,
+     "texture": "leaves.webp",
+     "sizeBytes": 17756
+    },
+    {
+     "lod": 2,
+     "path": "lowland_shrub_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 1.59814,
+      "height": 0.85,
+      "length": 0.0
+     },
+     "switchDistanceM": 54,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2788
+    }
+   ],
+   "radius": 0.75498,
+   "switchDistancesMeters": [
+    16,
+    54
+   ],
+   "use": "林下補隙、低矮林緣與坡腳",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.5598462,
+      0.561875,
+      0.6901538
+     ],
+     [
+      0.563125,
+      0.5598462,
+      0.624375,
+      0.6901538
+     ],
+     [
+      0.625625,
+      0.5598462,
+      0.686875,
+      0.6901538
+     ],
+     [
+      0.688125,
+      0.5598462,
+      0.749375,
+      0.6901538
+     ],
+     [
+      0.750625,
+      0.5598462,
+      0.811875,
+      0.6901538
+     ],
+     [
+      0.813125,
+      0.5598462,
+      0.874375,
+      0.6901538
+     ],
+     [
+      0.875625,
+      0.5598462,
+      0.936875,
+      0.6901538
+     ],
+     [
+      0.938125,
+      0.5598462,
+      0.999375,
+      0.6901538
+     ]
+    ],
+    "widthM": 1.598142,
+    "heightM": 0.85,
+    "firstCell": 40,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_shrub_1_lod0.glb",
+   "lod": 0,
+   "triangles": 1430,
+   "dimensions": {
+    "width": 1.42051,
+    "height": 0.85,
+    "length": 1.1094
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "伏地橫展",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Indian_Hawthorn,_India_Hawthorn_(Rhaphiolepis_indica)_at_a_distance.jpg",
+    "https://en.wikipedia.org/wiki/Rhaphiolepis_indica?oldid=1346482104"
+   ],
+   "heightNote": "多為灌木，少見達 4 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_shrub_2",
+   "category": "vegetation",
+   "biome": "taiwan_lowland",
+   "species": "Rhaphiolepis indica",
+   "speciesZh": "灌木（石斑木）",
+   "variant": 2,
+   "form": "圓叢",
+   "targetHeightM": 1.38,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_shrub_2_lod0.glb",
+     "triangles": 1430,
+     "dimensions": {
+      "width": 1.94058,
+      "height": 1.38,
+      "length": 2.17189
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74900
+    },
+    {
+     "lod": 1,
+     "path": "lowland_shrub_2_lod1.glb",
+     "triangles": 196,
+     "dimensions": {
+      "width": 1.95088,
+      "height": 1.38,
+      "length": 1.93094
+     },
+     "switchDistanceM": 16,
+     "texture": "leaves.webp",
+     "sizeBytes": 17740
+    },
+    {
+     "lod": 2,
+     "path": "lowland_shrub_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 2.53669,
+      "height": 1.38,
+      "length": 0.0
+     },
+     "switchDistanceM": 54,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2816
+    }
+   ],
+   "radius": 1.198363,
+   "switchDistancesMeters": [
+    16,
+    54
+   ],
+   "use": "林下補隙、低矮林緣與坡腳",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.808358164,
+      0.061875,
+      0.941641836
+     ],
+     [
+      0.063125,
+      0.808358164,
+      0.124375,
+      0.941641836
+     ],
+     [
+      0.125625,
+      0.808358164,
+      0.186875,
+      0.941641836
+     ],
+     [
+      0.188125,
+      0.808358164,
+      0.249375,
+      0.941641836
+     ],
+     [
+      0.250625,
+      0.808358164,
+      0.311875,
+      0.941641836
+     ],
+     [
+      0.313125,
+      0.808358164,
+      0.374375,
+      0.941641836
+     ],
+     [
+      0.375625,
+      0.808358164,
+      0.436875,
+      0.941641836
+     ],
+     [
+      0.438125,
+      0.808358164,
+      0.499375,
+      0.941641836
+     ]
+    ],
+    "widthM": 2.536695,
+    "heightM": 1.38,
+    "firstCell": 48,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_shrub_2_lod0.glb",
+   "lod": 0,
+   "triangles": 1430,
+   "dimensions": {
+    "width": 1.94058,
+    "height": 1.38,
+    "length": 2.17189
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "圓叢",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Indian_Hawthorn,_India_Hawthorn_(Rhaphiolepis_indica)_at_a_distance.jpg",
+    "https://en.wikipedia.org/wiki/Rhaphiolepis_indica?oldid=1346482104"
+   ],
+   "heightNote": "多為灌木，少見達 4 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_shrub_3",
+   "category": "vegetation",
+   "biome": "taiwan_lowland",
+   "species": "Rhaphiolepis indica",
+   "speciesZh": "灌木（石斑木）",
+   "variant": 3,
+   "form": "高低雙峰",
+   "targetHeightM": 2.05,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_shrub_3_lod0.glb",
+     "triangles": 1430,
+     "dimensions": {
+      "width": 3.95387,
+      "height": 2.05,
+      "length": 2.92819
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 74912
+    },
+    {
+     "lod": 1,
+     "path": "lowland_shrub_3_lod1.glb",
+     "triangles": 196,
+     "dimensions": {
+      "width": 4.00887,
+      "height": 2.05,
+      "length": 2.84117
+     },
+     "switchDistanceM": 16,
+     "texture": "leaves.webp",
+     "sizeBytes": 17752
+    },
+    {
+     "lod": 2,
+     "path": "lowland_shrub_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 4.36357,
+      "height": 2.05,
+      "length": 0.0
+     },
+     "switchDistanceM": 54,
+     "texture": "azimuth_2.webp",
+     "sizeBytes": 2816
+    }
+   ],
+   "radius": 2.061398,
+   "switchDistancesMeters": [
+    16,
+    54
+   ],
+   "use": "林下補隙、低矮林緣與坡腳",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.817449608,
+      0.561875,
+      0.932550392
+     ],
+     [
+      0.563125,
+      0.817449608,
+      0.624375,
+      0.932550392
+     ],
+     [
+      0.625625,
+      0.817449608,
+      0.686875,
+      0.932550392
+     ],
+     [
+      0.688125,
+      0.817449608,
+      0.749375,
+      0.932550392
+     ],
+     [
+      0.750625,
+      0.817449608,
+      0.811875,
+      0.932550392
+     ],
+     [
+      0.813125,
+      0.817449608,
+      0.874375,
+      0.932550392
+     ],
+     [
+      0.875625,
+      0.817449608,
+      0.936875,
+      0.932550392
+     ],
+     [
+      0.938125,
+      0.817449608,
+      0.999375,
+      0.932550392
+     ]
+    ],
+    "widthM": 4.363567,
+    "heightM": 2.05,
+    "firstCell": 56,
+    "page": 2,
+    "texture": "azimuth_2.webp"
+   },
+   "path": "lowland_shrub_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1430,
+   "dimensions": {
+    "width": 3.95387,
+    "height": 2.05,
+    "length": 2.92819
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "高低雙峰",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Indian_Hawthorn,_India_Hawthorn_(Rhaphiolepis_indica)_at_a_distance.jpg",
+    "https://en.wikipedia.org/wiki/Rhaphiolepis_indica?oldid=1346482104"
+   ],
+   "heightNote": "多為灌木，少見達 4 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_silvergrass_1",
+   "category": "vegetation",
+   "biome": "taiwan_lowland",
+   "species": "Miscanthus sinensis",
+   "speciesZh": "芒草",
+   "variant": 1,
+   "form": "低矮青叢",
+   "targetHeightM": 0.95,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_silvergrass_1_lod0.glb",
+     "triangles": 960,
+     "dimensions": {
+      "width": 1.79666,
+      "height": 0.95,
+      "length": 1.76201
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 55916
+    },
+    {
+     "lod": 1,
+     "path": "lowland_silvergrass_1_lod1.glb",
+     "triangles": 120,
+     "dimensions": {
+      "width": 1.66156,
+      "height": 0.95,
+      "length": 1.76012
+     },
+     "switchDistanceM": 14,
+     "texture": "leaves.webp",
+     "sizeBytes": 10380
+    },
+    {
+     "lod": 2,
+     "path": "lowland_silvergrass_1_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 1.99153,
+      "height": 0.95,
+      "length": 0.0
+     },
+     "switchDistanceM": 48,
+     "texture": "azimuth_3.webp",
+     "sizeBytes": 2816
+    }
+   ],
+   "radius": 0.940819,
+   "switchDistancesMeters": [
+    14,
+    48
+   ],
+   "use": "向陽坡、崩塌後裸地與道路邊坡，林下減量",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.0665649,
+      0.061875,
+      0.1834351
+     ],
+     [
+      0.063125,
+      0.0665649,
+      0.124375,
+      0.1834351
+     ],
+     [
+      0.125625,
+      0.0665649,
+      0.186875,
+      0.1834351
+     ],
+     [
+      0.188125,
+      0.0665649,
+      0.249375,
+      0.1834351
+     ],
+     [
+      0.250625,
+      0.0665649,
+      0.311875,
+      0.1834351
+     ],
+     [
+      0.313125,
+      0.0665649,
+      0.374375,
+      0.1834351
+     ],
+     [
+      0.375625,
+      0.0665649,
+      0.436875,
+      0.1834351
+     ],
+     [
+      0.438125,
+      0.0665649,
+      0.499375,
+      0.1834351
+     ]
+    ],
+    "widthM": 1.991526,
+    "heightM": 0.95,
+    "firstCell": 0,
+    "page": 3,
+    "texture": "azimuth_3.webp"
+   },
+   "path": "lowland_silvergrass_1_lod0.glb",
+   "lod": 0,
+   "triangles": 960,
+   "dimensions": {
+    "width": 1.79666,
+    "height": 0.95,
+    "length": 1.76201
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "低矮青叢",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Japanese_pampas_grass_%E3%82%B9%E3%82%B9%E3%82%AD%E3%81%AE%E7%A9%82%E6%B3%A2PB080105.jpg",
+    "https://en.wikipedia.org/wiki/Miscanthus_sinensis?oldid=1393063735"
+   ],
+   "heightNote": "中國芒通常為 0.8–2 m，偶達 4 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_silvergrass_2",
+   "category": "vegetation",
+   "biome": "taiwan_lowland",
+   "species": "Miscanthus sinensis",
+   "speciesZh": "芒草",
+   "variant": 2,
+   "form": "外披熟叢",
+   "targetHeightM": 1.52,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_silvergrass_2_lod0.glb",
+     "triangles": 960,
+     "dimensions": {
+      "width": 2.39197,
+      "height": 1.52,
+      "length": 2.33772
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 55916
+    },
+    {
+     "lod": 1,
+     "path": "lowland_silvergrass_2_lod1.glb",
+     "triangles": 120,
+     "dimensions": {
+      "width": 2.21851,
+      "height": 1.52,
+      "length": 2.37775
+     },
+     "switchDistanceM": 14,
+     "texture": "leaves.webp",
+     "sizeBytes": 10380
+    },
+    {
+     "lod": 2,
+     "path": "lowland_silvergrass_2_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 2.69053,
+      "height": 1.52,
+      "length": 0.0
+     },
+     "switchDistanceM": 48,
+     "texture": "azimuth_3.webp",
+     "sizeBytes": 2848
+    }
+   ],
+   "radius": 1.271038,
+   "switchDistancesMeters": [
+    14,
+    48
+   ],
+   "use": "向陽坡、崩塌後裸地與道路邊坡，林下減量",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.500625,
+      0.055794388,
+      0.561875,
+      0.194205612
+     ],
+     [
+      0.563125,
+      0.055794388,
+      0.624375,
+      0.194205612
+     ],
+     [
+      0.625625,
+      0.055794388,
+      0.686875,
+      0.194205612
+     ],
+     [
+      0.688125,
+      0.055794388,
+      0.749375,
+      0.194205612
+     ],
+     [
+      0.750625,
+      0.055794388,
+      0.811875,
+      0.194205612
+     ],
+     [
+      0.813125,
+      0.055794388,
+      0.874375,
+      0.194205612
+     ],
+     [
+      0.875625,
+      0.055794388,
+      0.936875,
+      0.194205612
+     ],
+     [
+      0.938125,
+      0.055794388,
+      0.999375,
+      0.194205612
+     ]
+    ],
+    "widthM": 2.690533,
+    "heightM": 1.52,
+    "firstCell": 8,
+    "page": 3,
+    "texture": "azimuth_3.webp"
+   },
+   "path": "lowland_silvergrass_2_lod0.glb",
+   "lod": 0,
+   "triangles": 960,
+   "dimensions": {
+    "width": 2.39197,
+    "height": 1.52,
+    "length": 2.33772
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "外披熟叢",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Japanese_pampas_grass_%E3%82%B9%E3%82%B9%E3%82%AD%E3%81%AE%E7%A9%82%E6%B3%A2PB080105.jpg",
+    "https://en.wikipedia.org/wiki/Miscanthus_sinensis?oldid=1393063735"
+   ],
+   "heightNote": "中國芒通常為 0.8–2 m，偶達 4 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  },
+  {
+   "id": "lowland_silvergrass_3",
+   "category": "vegetation",
+   "biome": "taiwan_lowland",
+   "species": "Miscanthus sinensis",
+   "speciesZh": "芒草",
+   "variant": 3,
+   "form": "偏風吹穗",
+   "targetHeightM": 1.95,
+   "flowering": false,
+   "source": "photo_reference_procedural",
+   "source_date": "2026-12-27",
+   "confidence": "estimated",
+   "lods": [
+    {
+     "lod": 0,
+     "path": "lowland_silvergrass_3_lod0.glb",
+     "triangles": 1212,
+     "dimensions": {
+      "width": 1.52716,
+      "height": 1.95,
+      "length": 1.50052
+     },
+     "switchDistanceM": 0,
+     "texture": "leaves.webp",
+     "sizeBytes": 71888
+    },
+    {
+     "lod": 1,
+     "path": "lowland_silvergrass_3_lod1.glb",
+     "triangles": 160,
+     "dimensions": {
+      "width": 1.71725,
+      "height": 1.95,
+      "length": 1.69595
+     },
+     "switchDistanceM": 14,
+     "texture": "leaves.webp",
+     "sizeBytes": 13600
+    },
+    {
+     "lod": 2,
+     "path": "lowland_silvergrass_3_lod2.glb",
+     "triangles": 2,
+     "dimensions": {
+      "width": 2.56269,
+      "height": 1.95,
+      "length": 0.0
+     },
+     "switchDistanceM": 48,
+     "texture": "azimuth_3.webp",
+     "sizeBytes": 2856
+    }
+   ],
+   "radius": 1.210642,
+   "switchDistancesMeters": [
+    14,
+    48
+   ],
+   "use": "向陽坡、崩塌後裸地與道路邊坡，林下減量",
+   "impostor": {
+    "anglesDegrees": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "uvRects": [
+     [
+      0.000625,
+      0.281787288,
+      0.061875,
+      0.468212712
+     ],
+     [
+      0.063125,
+      0.281787288,
+      0.124375,
+      0.468212712
+     ],
+     [
+      0.125625,
+      0.281787288,
+      0.186875,
+      0.468212712
+     ],
+     [
+      0.188125,
+      0.281787288,
+      0.249375,
+      0.468212712
+     ],
+     [
+      0.250625,
+      0.281787288,
+      0.311875,
+      0.468212712
+     ],
+     [
+      0.313125,
+      0.281787288,
+      0.374375,
+      0.468212712
+     ],
+     [
+      0.375625,
+      0.281787288,
+      0.436875,
+      0.468212712
+     ],
+     [
+      0.438125,
+      0.281787288,
+      0.499375,
+      0.468212712
+     ]
+    ],
+    "widthM": 2.562687,
+    "heightM": 1.95,
+    "firstCell": 16,
+    "page": 3,
+    "texture": "azimuth_3.webp"
+   },
+   "path": "lowland_silvergrass_3_lod0.glb",
+   "lod": 0,
+   "triangles": 1212,
+   "dimensions": {
+    "width": 1.52716,
+    "height": 1.95,
+    "length": 1.50052
+   },
+   "hasHeadlight": false,
+   "hasBrakeLight": false,
+   "emissive": {},
+   "style": "偏風吹穗",
+   "pending_survey": true,
+   "referenceUrls": [
+    "https://commons.wikimedia.org/wiki/File:Japanese_pampas_grass_%E3%82%B9%E3%82%B9%E3%82%AD%E3%81%AE%E7%A9%82%E6%B3%A2PB080105.jpg",
+    "https://en.wikipedia.org/wiki/Miscanthus_sinensis?oldid=1393063735"
+   ],
+   "heightNote": "中國芒通常為 0.8–2 m，偶達 4 m。",
+   "lodTypes": [
+    "branch_leaf_cards",
+    "reduced_leaf_cards",
+    "single_camera_facing_8view"
+   ],
+   "license": "MIT"
+  }
+ ]
+}

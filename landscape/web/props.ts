@@ -2,10 +2,11 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { height } from './world'
+import { lowland, night, regionSize } from './materials'
 
 // All scene tiles share one set of meshes per asset/LOD. Keep masked foliage and flat colours separate.
-type SetOfMeshes = { parts: T.InstancedMesh[]; n: number; limit: number }
-const tree = (id: number) => id >= 6 && id <= 10
+type SetOfMeshes = { parts: T.InstancedMesh[]; n: number; limit: number; stem?: number }
+const PLANT = 16
 const loader = new GLTFLoader()
 const white = new T.Color('white'),
   dummy = new T.Object3D(),
@@ -28,18 +29,6 @@ function pack(root: T.Group, limit: number, level: number) {
   root.traverse((o: any) => {
     if (!o.isMesh || o.material.name === 'contact_shadow' || o.material.name === 'plate_bg') return
     const g: T.BufferGeometry = o.geometry.clone().applyMatrix4(o.matrixWorld)
-    if (o.material.alphaTest > 0 && o.material.map) {
-      const m = new T.MeshLambertMaterial({
-        map: o.material.map,
-        alphaTest: level === 2 ? 0.34 : 0.28,
-        side: T.DoubleSide,
-        color: 0xfaf2e8,
-      })
-      m.emissive.setRGB(0.018, 0.037, 0.012)
-      m.emissiveIntensity = 0.73
-      install(g, m)
-      return
-    }
     const light = o.material.color.clone()
     if (o.material.name === 'glass') light.setHex(0x3b535e)
     if (o.material.name === 'paint') light.lerp(new T.Color(0xa7a8a6), 0.37)
@@ -61,6 +50,128 @@ function pack(root: T.Group, limit: number, level: number) {
 // 網站可能放在子路徑，不能用根目錄網址。
 const shared = new URL('shared/', document.baseURI).href
 
+// One shared texture per external URI, even when many GLBs arrive together.
+const maps = new Map<string, Promise<T.Texture>>()
+const manager = new T.LoadingManager()
+manager.addHandler(
+  /\.webp$/i,
+  Object.assign(new T.TextureLoader(), {
+    load(url: string, ok: (map: T.Texture) => void, _progress: unknown, fail: (e: unknown) => void) {
+      if (!maps.has(url)) maps.set(url, new T.TextureLoader().loadAsync(url))
+      maps.get(url)!.then(ok, fail)
+    },
+  }),
+)
+const plants = new GLTFLoader(manager)
+type Species = {
+  id: string
+  targetHeightM: number
+  lods: { path: string }[]
+  switchDistancesMeters: number[]
+  impostor: { uvRects: number[][] }
+}
+const models: Species[] = lowland.models
+const canopy = lowland.lowlandVegetation.canopy
+const idOf = (s: string) => models.findIndex((m) => m.id === 'lowland_' + s)
+const streetTrees = ['camphor_1', 'acacia_1', 'mulberry_2', 'tung_1', 'acacia_2'].map(idOf)
+const shrubs = ['shrub_1', 'shrub_2', 'shrub_3'].map(idOf)
+
+// Cross-fade adjacent geometries with complementary coverage, not alpha blending.
+// The distance is always measured at the same scaled root, including on slopes.
+function vegetation(root: T.Group, model: Species, lod: number): SetOfMeshes {
+  const parts: T.InstancedMesh[] = [],
+    limit = [192, 768, 2400][lod]
+  const grass = /_(shrub|silvergrass)_/.test(model.id),
+    bamboo = model.id.includes('_bamboo_')
+  let stem = 0
+  root.updateMatrixWorld(true)
+  root.traverse((node: any) => {
+    if (!node.isMesh) return
+    const geo = node.geometry.applyMatrix4(node.matrixWorld),
+      source = node.material
+    const leaf = !!source.map,
+      far = lod === 2
+    const opt = {
+      map: source.map,
+      alphaTest: source.alphaTest,
+      vertexColors: !!geo.attributes.color,
+      side: T.DoubleSide,
+    }
+    const mat = far
+      ? new T.MeshBasicMaterial({ ...opt, toneMapped: false })
+      : new T.MeshLambertMaterial(opt)
+    if (!grass && !leaf && !lod) {
+      const a = geo.attributes.position
+      for (let k = 0; k < a.count; k++)
+        if (a.getY(k) < 0.55) stem = Math.max(stem, Math.hypot(a.getX(k), a.getZ(k)))
+      stem = bamboo ? Math.min(1.4, Math.max(0.53, stem)) : Math.min(0.42, Math.max(0.085, stem))
+    }
+    if (leaf && !far && mat instanceof T.MeshLambertMaterial) mat.emissive.setRGB(0.013, 0.027, 0.009)
+    mat.customProgramCacheKey = () => `lowland${lod}-${leaf}`
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.ranges = { value: new T.Vector2().fromArray(model.switchDistancesMeters) }
+      sh.uniforms.bounds = { value: regionSize }
+      sh.uniforms.uvBox = { value: new T.Vector4().fromArray(model.impostor.uvRects[0]) }
+      sh.uniforms.uNight = night
+      const sharedShader = `varying vec3 fade;varying vec3 sectorUV;
+`
+      sh.vertexShader =
+        sharedShader +
+        `uniform vec2 ranges,bounds;uniform vec4 uvBox;
+` +
+        sh.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+      vec3 root=instanceMatrix[3].xyz;
+      vec3 delta=cameraPosition-root;
+      float dist=max(.001,length(delta)), meters=dist/length(instanceMatrix[0].xyz);
+      vec2 swap=smoothstep(ranges*.89,ranges*1.11,vec2(meters));
+      vec2 edge=min(vec2(root.x,-root.z),bounds-vec2(root.x,-root.z));
+      float overhead=smoothstep(.66,${Math.sin((canopy.overheadDegrees * Math.PI) / 180).toFixed(5)},delta.y/dist)*smoothstep(38.,100.,dist);
+      float reach=mix(128.,${Number(canopy.impostorEndMeters).toFixed(1)},smoothstep(0.,95.,min(edge.x,edge.y)));
+      fade=vec3(swap,max(overhead,smoothstep(.65*reach,reach,dist)));
+      ${
+        far
+          ? `float a=atan(delta.x,delta.z)-atan(instanceMatrix[2].x,instanceMatrix[2].z);
+        float sector=mod(a*1.273239544735,8.);
+        transformed.xz=vec2(cos(a),-sin(a))*position.x;
+        sectorUV=vec3(mix(uvBox.xy,uvBox.zw,vec2(step(0.,position.x),1.-step(.01,position.y))),sector);`
+          : ''
+      }`,
+        )
+      sh.fragmentShader =
+        sharedShader +
+        'uniform float uNight;\n' +
+        sh.fragmentShader.replace(
+          '#include <map_fragment>',
+          `
+      float dither=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      if(${lod === 0 ? 'dither<fade.x' : lod === 1 ? 'dither>=fade.x || dither<fade.y' : 'dither>=fade.y'})discard;
+      if(fade.z>fract(dither*13.7+.21))discard;
+      ${
+        far
+          ? `float k=floor(sectorUV.z);
+       vec2 offset=vec2(1./${Number(lowland.lowlandVegetation.far.grid[0]).toFixed(1)},0.);
+       vec4 front=texture2D(map,sectorUV.xy+offset*k);
+       vec4 nextView=texture2D(map,sectorUV.xy+offset*mod(k+1.,8.));
+       diffuseColor*=mix(front,nextView,smoothstep(.24,.76,fract(sectorUV.z)));
+       diffuseColor.rgb*=mix(vec3(.57,.72,.49),vec3(.10,.13,.17),uNight);`
+          : '#include <map_fragment>'
+      }`,
+        )
+    }
+    const mesh = new T.InstancedMesh(geo, mat, limit)
+    mesh.frustumCulled = false
+    mesh.castShadow = !lod
+    mesh.receiveShadow = lod < 2
+    mesh.count = 0
+    mesh.visible = false
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    mesh.setColorAt(0, white)
+    parts.push(mesh)
+  })
+  return { parts, limit, n: 0, stem }
+}
 export class Furniture {
   sets = new Map<number, SetOfMeshes>()
   last = new T.Vector3(1e6, 1e6, 1e6)
@@ -68,42 +179,23 @@ export class Furniture {
   ready = false
   async open(scene: T.Scene) {
     const { models } = await (await fetch(shared + 'manifest.json')).json()
-    // Always face the viewer at middle distance, including overhead, to avoid revealing
-    // intersecting cards at oblique angles. Shading follows the sun on a horizontal crown.
-    const crown = await new T.TextureLoader().loadAsync(shared + 'crown.webp')
-    crown.colorSpace = T.SRGBColorSpace
-    const leaf = new T.MeshLambertMaterial({ map: crown, alphaTest: 0.36, side: T.FrontSide })
-    const quad = new T.PlaneGeometry(1, 1)
-    for (let i = 0; i < 4; i++) quad.attributes.normal.setXYZ(i, 0, 1, 0)
-    leaf.onBeforeCompile = (s) => {
-      s.vertexShader = s.vertexShader.replace(
-        '#include <project_vertex>',
-        `
-        vec4 mvPosition=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
-        vec2 axis=normalize(instanceMatrix[0].xz);
-        mvPosition.xy+=mat2(axis.x,axis.y,-axis.y,axis.x)*position.xy*length(instanceMatrix[0].xyz);
-        gl_Position=projectionMatrix*mvPosition;`,
-      )
-    }
-    const crowns = new T.InstancedMesh(quad, leaf, 28000)
-    crowns.count = 0
-    crowns.frustumCulled = false
-    crowns.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    crowns.setColorAt(0, white)
-    scene.add(crowns)
-    this.sets.set(60, { parts: [crowns], limit: 28000, n: 0 })
     const requests: number[][] = []
-    for (const lod of [2, 1, 0]) for (let id = 0; id < models.length; id++) requests.push([id, lod])
+    for (const lod of [0, 1, 2]) {
+      for (const id of [0, 1, 2, 3, 4, 5, 11]) if (models[id]) requests.push([id, lod])
+      for (let i = 0; i < lowland.models.length; i++) requests.push([PLANT + i, lod])
+    }
     const next = async () => {
       while (requests.length) {
-        const [id, lod] = requests.shift()!
-        const file = await loader.loadAsync(`${shared}${id}-${lod}.glb`)
-        const batch = pack(file.scene, tree(id) ? (lod === 2 ? 15500 : 800) : 340, lod)
+        const [id, lod] = requests.shift()!,
+          m = lowland.models[id - PLANT]
+        const batch = m
+          ? vegetation((await plants.loadAsync(shared + m.lods[lod].path)).scene, m, lod)
+          : pack((await loader.loadAsync(`${shared}${id}-${lod}.glb`)).scene, 340, lod)
         this.sets.set(id * 3 + lod, batch)
-        for (const o of batch.parts) scene.add(o)
+        for (const part of batch.parts) scene.add(part)
       }
     }
-    await Promise.all(Array.from({ length: 4 }, next))
+    await Promise.all(Array.from({ length: 8 }, next))
     this.ready = true
     this.dirty = true
   }
@@ -123,8 +215,7 @@ export class Furniture {
     dummy.position.set(x, y, z)
     dummy.scale.setScalar(size)
     dummy.updateMatrix()
-    if (id === 20) tint.setRGB(0.41 + c * 0.29, 0.38 + c * 0.22, 0.42 + c * 0.32)
-    else if (tree(id)) tint.setRGB(1.22 + c * 0.67, 0.87 + c * 0.49, 0.96 + c * 0.47)
+    if (id >= PLANT) tint.setRGB(0.88 + c * 0.29, 0.89 + c * 0.23, 0.86 + c * 0.25)
     else if ([2, 3, 4, 5, 11].includes(id))
       tint.setHex([0xfffef6, 0xe4f0ff, 0x7794b3, 0x626667, 0xc66459, 0xf3efde][Math.floor(c * 6) % 6])
     else tint.copy(white)
@@ -134,78 +225,57 @@ export class Furniture {
     }
     set.n++
   }
+  plant(cam: T.Vector3, x: number, y: number, z: number, i: number, seed: number, scale: number) {
+    const r = Math.hypot(x - cam.x, y - cam.y, z - cam.z)
+    if (r > canopy.impostorEndMeters + 3 || (cam.y - y > 0.84 * r && r > 105)) return
+    const [near, mid] = models[i].switchDistancesMeters
+    const yaw = seed * 2.399963,
+      shade = (seed % 53) / 53
+    // Keep the overlap buffer just outside the shader blend. Refresh before
+    // the camera can traverse the one-metre guard on the shortest grass LOD.
+    if (r < near * scale * 1.11 + 1) this.place(PLANT + i, 0, x, y, z, yaw, scale, shade)
+    if (r > near * scale * 0.89 - 1 && r < mid * scale * 1.11 + 1)
+      this.place(PLANT + i, 1, x, y, z, yaw, scale, shade)
+    if (r > mid * scale * 0.89 - 1) this.place(PLANT + i, 2, x, y, z, yaw, scale, shade)
+  }
   update(cam: T.Vector3, items: Map<string, any>, hidden?: (x: number, y: number) => boolean) {
     if (!this.ready) return false
-    const high = cam.y > 330
-    if (!this.dirty && this.last.distanceToSquared(cam) < (high ? 900 : 25)) return false
+    if (!this.dirty && this.last.distanceToSquared(cam) < 0.9025) return false
     this.last.copy(cam)
     this.dirty = false
     for (const set of this.sets.values()) set.n = 0
-    const radius = high ? 1140 : 610
     for (const t of items.values()) {
       const x = t.group.position.x,
         n = -t.group.position.z
-      if (Math.abs(x + 250 - cam.x) > radius + 250 || Math.abs(n + 250 + cam.z) > radius + 250) continue
+      if (Math.abs(x + 250 - cam.x) > 555 || Math.abs(n + 250 + cam.z) > 555) continue
       const a = t.trees
       for (let j = 0; j < a.length; j += 5) {
         const X = x + a[j],
-          Z = a[j + 2] - n,
-          dx = X - cam.x,
-          dz = Z - cam.z,
-          d = dx * dx + dz * dz
-        if (d > radius * radius) continue
-        const val = a[j + 4],
-          id = val < 0.45 ? 8 : val < 0.9995 ? 9 : 10
-        const dist3 = d + (a[j + 1] - cam.y) ** 2
-        if (dist3 > 5000 + val * 3600) {
-          if ((d > 90000 && val > 0.42) || (d > 230000 && val > 0.16)) continue
-          const H = a[j + 3],
-            fade = 1 - 0.84 * Math.max(0, (Math.sqrt(d) / radius - 0.67) / 0.33)
-          this.place(
-            20,
-            0,
-            X,
-            a[j + 1] + H * 0.49 * fade,
-            Z,
-            Math.sin(H * 55) * 0.84,
-            H * (1.09 + 0.17 * val) * fade,
-            val,
-          )
-          continue
-        }
-        const level = dist3 < 1420 ? 0 : 1
-        this.place(
-          id,
-          level,
-          X,
-          a[j + 1] + 0.12,
-          Z,
-          val * 6.283,
-          (a[j + 3] + 2.1) / (id === 8 ? 10.3 : id === 9 ? 8 : 8.4),
-          val,
-        )
+          Z = a[j + 2] - n
+        if ((X - cam.x) ** 2 + (Z - cam.z) ** 2 > 92500 || hidden?.(X, -Z)) continue
+        const k = a[j + 4]
+        this.plant(cam, X, a[j + 1] - 0.085, Z, a[j + 3], k, 0.83 + (k % 31) * 0.011)
       }
-      if (high) continue
       for (const [id, u, v, angle, k] of t.decor) {
         const X = x + u,
           N = n + v,
           d = (X - cam.x) ** 2 + (N + cam.z) ** 2
-        if (d > (tree(id) ? 185000 : 49000) || hidden?.(X, N)) continue
+        if (d > 92500 || hidden?.(X, N)) continue
         const base = height(t.z, u, v)
-        if (id >= 12) {
-          this.place(6, d < 1600 ? 0 : 2, X, base + 0.34, -N, k, 0.18, k / 251)
-          continue
-        }
-        this.place(
-          id,
-          d < 1800 ? 0 : d < 7800 ? 1 : 2,
-          X,
-          base + (tree(id) ? -0.12 : 0.014),
-          -N,
-          Math.PI / 2 + angle,
-          tree(id) ? 0.82 + k / 980 : 1,
-          k / 251,
-        )
+        if (id >= 12) this.plant(cam, X, base + 0.36, -N, shrubs[k % 3], k, id === 12 ? 0.47 : 0.67)
+        else if (id === 6 || id === 7)
+          this.plant(cam, X, base - 0.06, -N, streetTrees[k % streetTrees.length], k, 0.65 + k / 1150)
+        else if (d < 49000)
+          this.place(
+            id,
+            d < 1800 ? 0 : d < 7800 ? 1 : 2,
+            X,
+            base + 0.014,
+            -N,
+            Math.PI / 2 + angle,
+            1,
+            k / 251,
+          )
       }
     }
     for (const { parts, n } of this.sets.values())
