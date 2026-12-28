@@ -2,9 +2,15 @@
 
 Daochu generates a walkable 3D landscape of Taiwan from open data and renders it in the browser. The name is a Mandarin pun: 島處走走 sounds like "walk around everywhere", with "everywhere" spelled using the character for island.
 
-**[Open the demo](https://daochu.m24vc.com)** · [中文](README.md)
+**[Open the demo](https://daochu.m24vc.com)**
+
+[繁體中文](README.md) · English · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 ![Overview of the Miaoli sample](docs/images/overview.jpg)
+
+| Street | Fields |
+|---|---|
+| ![Street](docs/images/street.jpg) | ![Fields](docs/images/fields.jpg) |
 
 ## Status
 
@@ -28,9 +34,13 @@ Open http://127.0.0.1:8871/. Drag to look, use WASD to move, F to fly and Shift 
 
 ## How it works
 
-Python scripts merge OpenStreetMap, Overture Maps, ESA WorldCover, WSF 3D and Taiwan's 20 m terrain model into 500 m tiles. Each tile stores footprints, types and seeds instead of meshes. Web workers build the geometry in the browser with three.js, which keeps the 25 km² sample at about 2.3 MB, plus about 6.4 MB of shared models and textures.
+Python scripts merge OpenStreetMap, Overture Maps, ESA WorldCover, WSF 3D and Taiwan's 20 m terrain model into 500 m tiles. Each tile stores footprints, types and seeds instead of meshes. Web workers build the geometry in the browser with three.js, which keeps the 25 km² sample at about 2.6 MB, plus about 6.4 MB of shared models and textures.
 
 A single command that rebuilds everything from raw sources does not exist yet.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) (in Chinese). Issues in English are welcome. When you report a problem, include the coordinates shown on screen.
 
 ## License
 
