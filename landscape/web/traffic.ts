@@ -26,7 +26,7 @@ export function startTraffic(
     request = 0,
     last = { x: Infinity, y: Infinity }
   fleet
-    .load(night)
+    .load(night, fail)
     .then(() => {
       ready = true
     })
@@ -82,6 +82,9 @@ export function startTraffic(
       frustum.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))
       const player = flying ? undefined : { ...eye, u: 0, v: 1 }
       for (let t = dt; t > 0; t -= 0.05) sim.step(Math.min(t, 0.05), eye, q, visible, player)
+      // An entirely unavailable model must not become an invisible obstacle.
+      for (let i = sim.actors.length - 1; i >= 0; i--)
+        if (!fleet.hasModel(sim.actors[i].model)) sim.actors.splice(i, 1)
       const grid = new Grid()
       for (const a of sim.actors) {
         if (dist(a, eye) > 12 || (a.lift ?? 0) > 2) continue
