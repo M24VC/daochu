@@ -430,6 +430,7 @@ function floor(a: number, b: number) {
     ? height(t.z, a % 500, b % 500)
     : fz[Math.round((a + f) / 100) + Math.round((b + f) / 100) * far.w] / 2
 }
+const footHeight=(x:number,y:number)=>walk.surface(x,y,floor,false,true)
 function go(v: number[]) {
   ;[x, y, yaw, alt, pitch] = v
   x = T.MathUtils.clamp(x, 0.01, W - 0.01)
@@ -683,7 +684,7 @@ function frame(now: number) {
   if (flying) player.hide()
   else {
     // Keep the previous frame during a teleport until the destination is safe.
-    const step = walk.ready(x, y) && furniture.ready && walk.step(x, y, dx, dy)
+    const step = walk.ready(x, y) && furniture.ready && walk.step(x, y, dx, dy,floor)
     if (!step) {
       dirty = false
       if (errors.length) $('status').textContent = '附近地景載入失敗，請重新整理或移到其他位置'
@@ -692,8 +693,8 @@ function frame(now: number) {
     }
     x = step.x
     y = step.y
-    cam.position.set(x, alt + floor(x, y), -y)
-    player.update(step, r, pitch, dt, floor)
+    cam.position.set(x, alt + walk.camera(x,y,floor,dt), -y)
+    player.update(step, r, pitch, dt, footHeight)
   }
   sky.position.copy(cam.position)
   if (dirty || Math.hypot(lastLight.x - x, lastLight.z + y) > 12) {
@@ -773,6 +774,7 @@ function frame(now: number) {
     yaw,
     pitch,
     firstReady,
+    footHeight:footHeight(x,y),eyeHeight:cam.position.y,
     loaded: loaded.size,
     waiting: pending.length + busy.size + Number(!furniture.ready) + walk.waiting,
     perf,
