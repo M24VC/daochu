@@ -2,11 +2,11 @@
 
 [English](#data-sources)
 
-`landscape/sample/region/` 與自行產生的瓦片屬於衍生資料，依 ODbL 1.0 提供，不適用本庫的 MIT 授權。
+`landscape/sample/region/`、首頁縣市界線 `landscape/web/counties.json` 與自行產生的瓦片屬於衍生資料，依 ODbL 1.0 提供，不適用本庫的 MIT 授權。
 
 | 來源 | 用途 | 授權 |
 |---|---|---|
-| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | 道路、水域、鐵路、建物 | ODbL 1.0 |
+| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | 道路、水域、鐵路、建物、縣市界線 | ODbL 1.0 |
 | [Overture Maps Foundation](https://overturemaps.org/) | 補足建物外框、土地利用 | ODbL 1.0 |
 | [Qian Shi 等，東亞建物](https://doi.org/10.5281/zenodo.8174931) | Overture 建物的上游來源 | CC BY 4.0 |
 | © [ESA WorldCover project 2021](https://esa-worldcover.org/)，含修改過的 Copernicus Sentinel 資料 | 地表分類 | CC BY 4.0 |
@@ -27,11 +27,11 @@
 
 # Data sources
 
-`landscape/sample/region/` and any tiles you generate are derived data. They are provided under ODbL 1.0, not under this repository's MIT license.
+`landscape/sample/region/`, the county outlines in `landscape/web/counties.json` and any tiles you generate are derived data. They are provided under ODbL 1.0, not under this repository's MIT license.
 
 | Source | Used for | License |
 |---|---|---|
-| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Roads, water, railways, buildings | ODbL 1.0 |
+| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Roads, water, railways, buildings, county boundaries | ODbL 1.0 |
 | [Overture Maps Foundation](https://overturemaps.org/) | Additional building footprints, land use | ODbL 1.0 |
 | [Qian Shi et al., East Asian buildings](https://doi.org/10.5281/zenodo.8174931) | Upstream source of Overture buildings | CC BY 4.0 |
 | © [ESA WorldCover project 2021](https://esa-worldcover.org/), contains modified Copernicus Sentinel data | Land cover | CC BY 4.0 |
