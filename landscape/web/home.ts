@@ -143,6 +143,12 @@ function showPanel() {
   }
 }
 function select(id?: County) {
+  // A reset must stay on the map, even for a link with a legacy view parameter.
+  const url = new URL(location.href)
+  if (url.searchParams.has('region') && url.searchParams.get('region') !== id) {
+    for (const key of ['region', 'view', 'clean', 'lat', 'lon', 'pilot']) url.searchParams.delete(key)
+    history.replaceState(history.state, '', url)
+  }
   revision++
   selected = id
   notice = undefined
@@ -321,6 +327,15 @@ translate(() => {
   if (!results.hidden) suggest()
   showPanel()
 })
+const requested = new URLSearchParams(location.search).get('region')
+if (requested !== null) {
+  const id = ids.find((key) => key === requested)
+  if (id) select(id)
+  else {
+    notice = 'noMatch'
+    showPanel()
+  }
+}
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) {
     select()

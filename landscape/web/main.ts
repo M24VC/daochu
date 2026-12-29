@@ -1,4 +1,4 @@
-import { regions, crs } from './regions'
+import { regionFor, crs } from './regions'
 import { building, t, translate, type Key, type Feature } from './text'
 import { Walking } from './walking'
 import { Player } from './player'
@@ -7,7 +7,7 @@ import type { prepareStreet } from './street'
 import * as T from 'three'
 import proj4 from 'proj4'
 import { unpack, json, height, colors } from './world'
-import { facades, plain, surface, atmosphere, hills, night, trust, regionSize } from './materials'
+import { facades, plain, surface, atmosphere, hills, night, trust, regionSize, lowland } from './materials'
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement
 let info: Key | Feature | null = null
 let status: Key | (() => string) = 'loading'
@@ -20,7 +20,8 @@ function showStatus(value: typeof status) {
   $('status').textContent = typeof value === 'function' ? value() : t(value)
 }
 const query = new URLSearchParams(location.search),
-  region = regions.find(item => item.id === query.get('region')) ?? regions[0]
+  region = regionFor(query)
+if (!region) throw new Error('Unavailable region')
 let base = new URL(region.path, document.baseURI).href
 async function loadIndex() {
   if (query.has('pilot')) {
@@ -171,7 +172,35 @@ scene.add(horizon)
 const furniture = new Furniture()
 const walk = new Walking(W, H)
 const player = new Player(scene)
-const propLoad = furniture.open(scene, propError).catch(propError)
+// On non-multiplexed connections, avoid a burst of concurrent vegetation
+// downloads competing with the initial terrain tiles. FileLoader and GLTFLoader
+// share the same byte cache. Release the staging buffers after parsing.
+async function openFurniture() {
+  const protocol = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  if (T.Cache.enabled || ['h2', 'h3'].includes(protocol?.nextHopProtocol ?? '')) {
+    return furniture.open(scene, propError)
+  }
+  const files: string[] = lowland.models.flatMap((m: { lods: { path: string }[] }) =>
+    m.lods.map(({ path }) => new URL('shared/' + path, document.baseURI).href),
+  )
+  const loader = new T.FileLoader().setResponseType('arraybuffer')
+  const stage = async () => {
+    while (files.length) {
+      const url = files.shift()!
+      // A miss still goes through the normal loader's retry and error handling.
+      await loader.loadAsync(url).catch(() => undefined)
+    }
+  }
+  T.Cache.enabled = true
+  try {
+    await Promise.all([stage(), stage(), stage()])
+    await furniture.open(scene, propError)
+  } finally {
+    T.Cache.enabled = false
+    T.Cache.clear()
+  }
+}
+void openFurniture().catch(propError)
 function propError(e: unknown) {
   showInfo('partial')
   errors.push(String(e))

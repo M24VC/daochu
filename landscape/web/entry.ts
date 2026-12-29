@@ -1,3 +1,4 @@
+import { regionFor } from './regions'
 import { lang, languageControl, t, translate, type Key } from './text'
 
 const byId = (id: string) => document.getElementById(id)!
@@ -28,7 +29,9 @@ translate(() => {
   if (loading || failed) byId('status').textContent = t(failed ? 'fatal' : 'loading')
 })
 const params = new URLSearchParams(location.search)
-const direct = ['view', 'lat', 'lon', 'clean', 'pilot', 'region'].some((key) => params.has(key))
+const direct = params.has('region')
+  ? !!regionFor(params)
+  : ['view', 'lat', 'lon', 'clean', 'pilot'].some((key) => params.has(key))
 const back = byId('return') as HTMLAnchorElement
 translate(() => {
   back.href = `?lang=${lang}`

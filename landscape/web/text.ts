@@ -40,9 +40,9 @@ const words = {
   allTaiwan: ['全台地圖', 'Taiwan map', '台湾全図', '대만 지도'],
   findPlace: [
     '搜尋縣市或經緯度',
-    'Search by city, county or coordinates',
-    '県・市名または緯度・経度で検索',
-    '시·현 이름 또는 위도와 경도로 검색',
+    'City, county or coordinates',
+    '県・市名または緯度・経度',
+    '시·현 이름 또는 좌표',
   ],
   find: ['搜尋', 'Search', '検索', '검색'],
   noMatch: [
