@@ -72,6 +72,74 @@ hills.onBeforeCompile = (s) => {
 export const cut = { value: new T.Vector4(0, 0, -1, -1) }
 export const night = { value: 0 },
   trust = { value: 0 }
+// One local irradiance map for the pavement, walls, street meshes and people.
+// R = warm street lighting, G = headlight beams, B = local receiving height.
+const side=320
+const pixels=new Uint8Array(side*side*4)
+const irradiance=new T.DataTexture(pixels,side,side)
+irradiance.minFilter=irradiance.magFilter=T.LinearFilter
+irradiance.needsUpdate=true
+const extent=new T.Vector4(0,0,0,0)
+let lastUpdate=-1
+export const roadLightCode=`
+uniform sampler2D streetMap;
+uniform vec4 extent;
+uniform float afterDark;
+vec3 illumination(vec3 world){
+ if(afterDark<.5 || extent.z==0.)return vec3(0.);
+ vec2 p=(vec2(world.x,-world.z)-extent.xy)*extent.z;
+ float edge=max(abs(p.x),abs(p.y));
+ if(edge>=.5)return vec3(0.);
+ vec3 light=texture2D(streetMap,p+.5).rgb;
+ float above=abs(world.y-extent.w-(light.b-.5)*64.);
+ return (1.-smoothstep(.38,.495,edge))*(1.-smoothstep(2.2,5.,above))*
+   (vec3(1.,.88,.72)*light.r*1.16+vec3(.97,.97,1.)*light.g*1.36);
+}`
+export function bindRoadLight(s:T.WebGLProgramParametersWithUniforms){
+ s.uniforms.streetMap={value:irradiance};s.uniforms.extent={value:extent};s.uniforms.afterDark=night
+}
+export function paintLights(clock:number,x:number,y:number,quality:number,ground:(x:number,y:number)=>number,
+ lamps:{x:number;y:number}[],cars:{x:number;y:number;u:number;v:number;lift?:number;model:number;car:boolean}[],front:(id:number)=>number){
+ if(!night.value){extent.z=0;return}
+ const span=[100,152,190][quality],scale=side/span
+ if(extent.z===1/span && clock-lastUpdate<1/[12,20,30][quality] && Math.hypot(x-extent.x,y-extent.y)<1)return
+ lastUpdate=clock
+ extent.set(Math.round(x*scale)/scale,Math.round(y*scale)/scale,1/span,ground(x,y))
+ pixels.fill(0)
+ function stamp(cx:number,cy:number,heading?:{u:number;v:number;lift?:number},weak=false){
+   const radius=heading?10:17
+   const px=(cx-extent.x)*scale+side/2,py=(cy-extent.y)*scale+side/2,r=radius*scale
+   if(px<-r||px>=side+r||py<-r||py>=side+r)return
+   const z=Math.max(0,Math.min(255,128+4*(ground(cx,cy)+(heading?.lift??0)-extent.w)))
+   for(let j=Math.max(0,Math.floor(py-r));j<Math.min(side,py+r);j++){
+     for(let i=Math.max(0,Math.floor(px-r));i<Math.min(side,px+r);i++){
+       const dx=(i+.5-px)/scale,dy=(j+.5-py)/scale,k=4*(j*side+i)
+       let w=0
+       if(heading){
+         const d=dx*heading.u+dy*heading.v+8
+         if(d<=0||d>=18)continue
+         const lateral=(dx*heading.v-dy*heading.u)/((weak?.9:1.55)+d*.19)
+         w=Math.min(1,d*.62)*(1-d/18)**2*Math.max(0,1-lateral*lateral)**2*(weak?.83:1.26)
+       }else{
+         const q=(dx*dx+dy*dy)/289
+         if(q>=1)continue
+         w=(1-q)**2/(1+q*3.4)
+       }
+       if(w<.002)continue
+       const channel=heading?k+1:k
+       if(255*w>Math.max(pixels[k],pixels[k+1]))pixels[k+2]=z
+       pixels[channel]=Math.min(255,pixels[channel]+w*(255-pixels[channel]))
+     }
+   }
+ }
+ for(const p of lamps)stamp(p.x,p.y)
+ for(const a of cars)if(a.car){
+   const reach=front(a.model)+8
+   stamp(a.x+a.u*reach,a.y+a.v*reach,a,a.model>=7&&a.model<=9)
+ }
+ irradiance.needsUpdate=true
+}
+
 function atlas() {
   const c = document.createElement('canvas')
   c.width = 256
@@ -189,18 +257,19 @@ export const facades = new T.MeshLambertMaterial({
   side: T.DoubleSide,
 })
 facades.onBeforeCompile = (s) => {
+  bindRoadLight(s)
   s.uniforms.finish = { value: finish }
   s.uniforms.uNight = night
   s.uniforms.uTrust = trust
   s.vertexShader =
-    'attribute float style;attribute float verified;attribute float cladding;varying vec2 vs;varying vec3 masonry;\n' +
+    'varying vec3 lightSite;attribute float style;attribute float verified;attribute float cladding;varying vec2 vs;varying vec3 masonry;\n' +
     s.vertexShader.replace(
       '#include <uv_vertex>',
-      '#include <uv_vertex>\n vs=vec2(style,verified);masonry=vec3(abs(normal.x)>abs(normal.z)?position.z:position.x,cladding>14.5?position.z:position.y,cladding);',
+      '#include <uv_vertex>\n lightSite=(modelMatrix*vec4(position,1.)).xyz;vs=vec2(style,verified);masonry=vec3(abs(normal.x)>abs(normal.z)?position.z:position.x,cladding>14.5?position.z:position.y,cladding);',
     )
   s.fragmentShader =
     atlasCode +
-    'uniform float uNight,uTrust;varying vec2 vs;varying vec3 masonry;\n' +
+    roadLightCode + 'varying vec3 lightSite;uniform float uNight,uTrust;varying vec2 vs;varying vec3 masonry;\n' +
     s.fragmentShader
       .replace(
         '#include <map_fragment>',
@@ -249,11 +318,26 @@ facades.onBeforeCompile = (s) => {
       )
       .replace(
         '#include <emissivemap_fragment>',
-        `if(uNight>0.&&vs.x>0.&&tex.r<0.32&&tex.b>tex.r&&fract(sin(dot(floor(vMapUv),vec2(75.,92.))+vColor.r*33.)*416.03)>.43)totalEmissiveRadiance=vec3(1.3,.75,.23)*uNight;
+        `if(uNight>0.){
+ totalEmissiveRadiance+=diffuseColor.rgb*illumination(lightSite)*.62;
+ if(vs.x>.5&&tex.r<.34&&tex.b>tex.r){
+   float pane=floor(cell.x*3.);
+   float room=fract(variant*13.79+floor(vMapUv.y)*.353+floor(vMapUv.x)*.431);
+   float shade=fract(variant*3.2+pane*.372);
+   vec3 temp=mix(vec3(1.,.54,.24),vec3(.83,.92,1.),fract(room*4.33));
+   float openRoom=smoothstep(.39,.5,room)*(.18+1.14*fract(room*7.18));
+   totalEmissiveRadiance+=temp*openRoom*(.45+.55*shade)*(.6+.4*cell.y);
+ }
+}
  if(uTrust>.5)diffuseColor.rgb=mix(vec3(.96,.31,.065),vec3(.04,.64,.79),vs.y);`,
       )
 }
 export const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+plain.onBeforeCompile=s=>{
+ bindRoadLight(s)
+ s.vertexShader='varying vec3 lightSite;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlightSite=(modelMatrix*vec4(position,1.)).xyz;')
+ s.fragmentShader=roadLightCode+'varying vec3 lightSite;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*illumination(lightSite);')
+}
 const pix = new Uint8Array(512 * 512)
 for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) pix[x + 512 * y] = hash(x, y) * 255
 const noise = new T.DataTexture(pix, 512, 512, T.RedFormat)
@@ -331,6 +415,7 @@ vec3 fieldColour(vec2 gp, float stain){
 export function surface(t: T.Texture, asphaltMask: T.Texture) {
   const mat = new T.MeshLambertMaterial({ map: t })
   mat.onBeforeCompile = (s) => {
+    bindRoadLight(s)
     s.uniforms.paving = { value: paving }
     bindCanopy(s)
     s.uniforms.asphaltMask = { value: asphaltMask }
@@ -344,7 +429,7 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
       )
     s.fragmentShader =
       woodland +
-      groundCode +
+      roadLightCode + groundCode +
       fieldCode +
       'varying vec3 site;varying vec2 gp;varying float incline;uniform vec4 cut;uniform sampler2D grain,asphaltMask;\n' +
       s.fragmentShader.replace(
@@ -411,7 +496,7 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
    }
    diffuseColor.rgb=result*(1.+.12*speck+.19*stain+.16*haze);
    `,
-      )
+      ).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=(diffuseColor.rgb+vec3(.032))*illumination(site);')
   }
   return mat
 }

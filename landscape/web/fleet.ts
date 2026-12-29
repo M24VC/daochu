@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { aspect, dist, type Signal } from './network'
+import { bindRoadLight, roadLightCode } from './materials'
+import { aspect, dist, rider, size, type Signal } from './network'
 import type { Actor } from './simulation'
 import type { Point } from './collide'
 
@@ -58,7 +59,7 @@ const wheels = `vec3 local=position;
  if(pivot.x>0.){float c=cos(state.x),s=sin(state.x);mat2 wheel=mat2(c,s,-s,c);
  local.yz=wheel*(local.yz-pivot.yz)+pivot.yz;objectNormal.yz=wheel*objectNormal.yz;}`
 
-function batch(file: GLTF, night: T.IUniform<number>) {
+function batch(file: GLTF, night: T.IUniform<number>,id:number) {
   const meta: Motion = file.parser.json.asset.extras
   const parts: T.BufferGeometry[] = []
   let skeleton: T.Skeleton | undefined
@@ -71,7 +72,11 @@ function batch(file: GLTF, night: T.IUniform<number>) {
     const n = g.attributes.position.count,
       colors = new Float32Array(3 * n),
       roles = new Float32Array(n)
-    const role = ['', 'paint', 'headlight', 'tail', 'brake'].indexOf(name)
+    let role = ['', 'paint', 'headlight', 'tail', 'brake'].indexOf(name)
+    if(rider(id)){
+      if(['green','cloth','rain','rainblue'].includes(name))role=5
+      if(['white','yellow'].includes(name))role=6
+    }
     for (let i = 0; i < n; i++) o.material.color.toArray(colors, 3 * i)
     g.setAttribute('color', new T.BufferAttribute(colors, 3))
     g.setAttribute('role', new T.BufferAttribute(roles.fill(role), 1))
@@ -101,22 +106,26 @@ function batch(file: GLTF, night: T.IUniform<number>) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true })
   mat.customProgramCacheKey = () => (texture ? 'walk' : 'drive')
   mat.onBeforeCompile = (s) => {
+    bindRoadLight(s)
     s.uniforms.poses = { value: texture }
     s.uniforms.dark = night
     s.vertexShader =
-      `attribute vec4 state;attribute float role;uniform float dark;varying vec3 glow;
+      roadLightCode + `attribute vec4 state;attribute float role;uniform float dark;varying vec3 glow;
     ${texture ? bones : 'attribute vec3 pivot;'}\n` +
       s.vertexShader
         .replace(
           '#include <color_vertex>',
           `vColor=role==1.?instanceColor:color;
+      float fabric=fract(state.z*.618);
+      if(role==5.)vColor=fabric<.3?vec3(.068,.12,.16):fabric<.6?vec3(.50,.146,.072):fabric<.8?vec3(.13,.29,.19):vec3(.76,.52,.11);
+      if(role==6.)vColor=fract(state.z*.37)<.36?vec3(.72,.74,.75):fract(state.z*.37)<.64?vec3(.034,.039,.046):vec3(.44,.085,.04);
       glow=role==2.?vec3(4.,3.6,2.8)*dark:role==3.?vec3(.85,.01,.005)*dark:role==4.?vec3(2.,.02,.01)*state.y:vec3(0.);`,
         )
         .replace(
           '#include <beginnormal_vertex>',
           `#include <beginnormal_vertex>\n${texture ? skin : wheels}`,
         )
-        .replace('#include <begin_vertex>', 'vec3 transformed=local;')
+        .replace('#include <begin_vertex>', 'vec3 transformed=local;glow+=illumination((modelMatrix*instanceMatrix*vec4(local,1.)).xyz)*(vColor+.035)*.95;')
     s.fragmentShader =
       'varying vec3 glow;\n' +
       s.fragmentShader.replace(
@@ -149,15 +158,17 @@ export class Fleet {
   private sets = new Map<number, ReturnType<typeof batch>>()
   private scene: T.Scene
   private lenses: T.InstancedMesh
+  private housings:T.InstancedMesh
   private shadows: T.InstancedMesh
   constructor(scene: T.Scene) {
     this.scene = scene
     this.lenses = install(
       scene,
-      new T.BoxGeometry(0.42, 0.32, 0.32),
+      new T.CircleGeometry(.163, 20),
       new T.MeshBasicMaterial({ toneMapped: false }),
-      600,
+      2400,
     )
+    this.housings=install(scene,new T.BoxGeometry(1.57,.58,.16),new T.MeshBasicMaterial({color:0x242e2d,toneMapped:false}),800)
     const pixels = new Uint8Array(64 * 64 * 4)
     for (let i = 0; i < 4096; i++)
       pixels[i * 4 + 3] =
@@ -180,19 +191,21 @@ export class Fleet {
   }
   async load(night: T.IUniform<number>) {
     for (const level of [1, 2, 0])
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 13; i++) {
+        // Taxi and light truck share LOD1 at close and intermediate range.
+        if(!level && (i===10||i===11))continue
         const url = new URL(`shared/actor_${i}_${level}.glb`, document.baseURI)
         const data = await loader.loadAsync(url.href)
-        const part = batch(data, night)
+        const part = batch(data, night,i)
         this.sets.set(i * 3 + level, part)
         this.scene.add(part.mesh)
         await new Promise(requestAnimationFrame)
       }
   }
-  draw(actors: Actor[], lights: Signal[], clock: number, eye: Point, floor: Floor) {
+  draw(actors: Actor[], lights: Signal[], clock: number, eye: Point, floor: Floor, pavement:Floor) {
     const lamps = this.lenses,
       shade = this.shadows
-    shade.count = lamps.count = 0
+    shade.count = lamps.count = this.housings.count = 0
     for (const { mesh } of this.sets.values()) mesh.count = 0
     for (const a of actors) {
       const d = dist(a, eye),
@@ -203,13 +216,13 @@ export class Fleet {
       const { mesh, meta, state } = set,
         i = mesh.count++,
         { x, y, u, v } = a
-      const h = floor(x, y) + (a.lift ?? 0),
+      const h = (a.car?floor:pavement)(x, y) + (a.lift ?? 0),
         l = a.car ? 1.3 : 0.28,
         w = a.car ? 0.77 : 0.16
       const slope = (floor(x + l * u, y + l * v) - floor(x - l * u, y - l * v)) / (2 * l) + (a.grade ?? 0)
       const bank = (floor(x - w * v, y + w * u) - floor(x + w * v, y - w * u)) / (2 * w)
       dummy.position.set(x, h + 0.012, -y)
-      dummy.rotation.set(-Math.atan(slope), Math.atan2(u, -v), Math.atan(bank), 'YXZ')
+      dummy.rotation.set(a.car?-Math.atan(slope):0, Math.atan2(u, -v), a.car?Math.atan(bank):0, 'YXZ')
       dummy.scale.setScalar(1)
       dummy.updateMatrix()
       mesh.setMatrixAt(i, dummy.matrix)
@@ -217,8 +230,10 @@ export class Fleet {
       const phase = a.car
         ? (a.distance / meta.turn) * 2 * Math.PI
         : ((a.distance / meta.stride) % 1) * frames
-      state.setXYZW(i, phase, +a.braking, frames + 1 + (((clock + a.idle) % 3) * frames) / 3, a.blend)
-      dummy.scale.set(a.car ? 2.6 : 0.64, 1, a.car ? 5.3 : 0.55)
+      state.setXYZW(i, phase, +a.braking, a.car?a.id:frames + 1 + (((clock + a.idle) % 3) * frames) / 3, a.blend)
+      const bounds = size(a.model)
+      dummy.scale.set(a.car ? bounds.width*2.35 : .64, 1, a.car ? bounds.half*2.32 : .55)
+      if(!a.car)dummy.rotation.set(-Math.atan(slope),Math.atan2(u,-v),Math.atan(bank),'YXZ')
       dummy.position.y -= 0.004
       dummy.updateMatrix()
       shade.setMatrixAt(shade.count++, dummy.matrix)
@@ -227,24 +242,28 @@ export class Fleet {
       update(mesh)
       if (mesh.count) state.needsUpdate = true
     }
-    for (const s of lights) {
-      if (dist(s, eye) > 290 || lamps.count + 3 > 600) continue
-      const u = Math.cos(s.angle),
-        v = Math.sin(s.angle),
-        color = aspect(s, 0, clock)
-      dummy.scale.setScalar(1)
-      dummy.rotation.set(0, s.angle, 0)
-      for (let i = 0; i < 3; i++) {
-        const z = (1 - i) * 0.43
-        dummy.position.set(s.x + v * z, floor(s.x + v * s.reach, s.y - u * s.reach) + 5.295, -s.y + u * z)
-        dummy.updateMatrix()
-        lamps.setMatrixAt(lamps.count, dummy.matrix)
-        lamps.setColorAt(
-          lamps.count++,
-          tint.setHex(i === color ? [0xff3925, 0xffbe31, 0x23ff89][i] : 0x242e2d),
-        )
+    // Each face has its own screen-right axis. A shared double-sided row
+    // would reverse the order for traffic approaching from the other end.
+    const boxes=this.housings
+    dummy.scale.setScalar(1)
+    for(const s of lights){
+      if(dist(s,eye)>290||lamps.count+12>2400)continue
+      const h=floor(s.x+Math.sin(s.angle)*s.reach,s.y-Math.cos(s.angle)*s.reach)+5.295
+      for(let face=0;face<4;face++){
+        const heading=s.angle+face*Math.PI/2,u=Math.cos(heading),v=Math.sin(heading)
+        const active=aspect(s,face%2,clock)
+        dummy.rotation.set(0,Math.atan2(-u,v),0)
+        dummy.position.set(s.x-u*.73,h,-s.y+v*.73)
+        dummy.updateMatrix();boxes.setMatrixAt(boxes.count++,dummy.matrix)
+        for(let i=0;i<3;i++){
+          const z=(i-1)*.43
+          dummy.position.set(s.x-u*.82+v*z,h,-s.y+v*.82+u*z)
+          dummy.updateMatrix();lamps.setMatrixAt(lamps.count,dummy.matrix)
+          lamps.setColorAt(lamps.count++,tint.setHex(i===active?[0xff3122,0xffbb21,0x20ff83][i]:[0x552623,0x504120,0x154033][i]))
+        }
       }
     }
+    update(boxes)
     update(lamps)
     update(shade)
   }

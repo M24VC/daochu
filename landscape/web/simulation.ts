@@ -1,6 +1,7 @@
 import type { Point } from './collide'
 import {
   Network,
+  rider, size,
   Path,
   drive,
   aspect,
@@ -31,6 +32,7 @@ export type Actor = Pose & {
   blend: number
 }
 const colors = [0xd8e3ec, 0x344458, 0xe8e4db, 0xa13f38, 0x477086, 0xcc994c, 0x4c7164, 0x665879]
+const bodyColors=[0xf6f5ee,0xe8e7df,0xe5e8ea,0xb7babd,0xa2a6a9,0x797d81,0x45494c,0x212527,0x191b1f,0x753836]
 const limits = [
   [6, 6, 110],
   [15, 16, 165],
@@ -40,20 +42,23 @@ const dot = (a: Pose, b: Pose) => a.u * b.u + a.v * b.v
 const along = (a: Pose, b: Point) => (b.x - a.x) * a.u + (b.y - a.y) * a.v
 const side = (a: Pose, b: Point) => Math.abs((b.x - a.x) * a.v - (b.y - a.y) * a.u)
 // Separating axes of both oriented vehicle envelopes. People use a disc.
-export function conflicts(a: Pose, car: boolean, b: Pose, vehicle: boolean) {
+export function conflicts(a: Pose, car: boolean, b: Pose, vehicle: boolean, model=0, other=0) {
   if (!car && !vehicle) return dist(a, b) < 0.79
   if (!vehicle || !car) {
     const c = car ? a : b,
-      p = car ? b : a
+      p = car ? b : a, {half,width}=size(car?model:other)
     return (
-      Math.hypot(Math.max(0, along(c, p) - 2.25, -along(c, p) - 2.25), Math.max(0, side(c, p) - 1.12)) < 0.5
+      Math.hypot(Math.max(0,Math.abs(along(c,p))-half), Math.max(0,side(c,p)-width)) < 0.5
     )
   }
   const c = Math.abs(dot(a, b)),
     s = Math.abs(a.u * b.v - a.v * b.u)
-  const l = 2.28 * (1 + c) + 1.14 * s,
-    w = 1.14 * (1 + c) + 2.28 * s
-  return Math.abs(along(a, b)) < l && Math.abs(along(b, a)) < l && side(a, b) < w && side(b, a) < w
+  const projected=(p:Pose,q:Pose,i:number,j:number)=>{
+    const l=i===12?5.8:i===10?2.34:2.25,w=i===12?1.63:1.11
+    const L=j===12?5.8:j===10?2.34:2.25,W=j===12?1.63:1.11
+    return Math.abs(along(p,q))<l+L*c+W*s && side(p,q)<w+W*c+L*s
+  }
+  return projected(a,b,model,other)&&projected(b,a,other,model)
 }
 function pose(path: Path, s: number, dir: number, car: boolean) {
   const p = path.pose(s, car ? 1.35 : 0.32)
@@ -78,6 +83,8 @@ export class Simulation {
   private spawnAt = 0
   private roads: Edge[] = []
   private crossings: Path[] = []
+  private approaches: Path[]=[]
+  private busRoads: Edge[]=[]
   private local: Edge[] = []
   private centre = { x: Infinity, y: Infinity }
   private budget = [0, 0, 0]
@@ -95,17 +102,22 @@ export class Simulation {
   private seed(car: boolean, eye: Point, visible: (p: Point) => boolean) {
     const rand = this.rng
     if (!this.roads.length) return
+    const motor=this.actors.filter(a=>a.car)
+    const bike=car&&motor.filter(a=>rider(a.model)).length*2<motor.length+1
+    const bus=car&&!bike&&motor.length>5&&this.busRoads.length&&!motor.some(a=>a.model===12)&&rand()<.45
+    const model=!car?3+Math.floor(rand()*4):bike?7+Math.floor(rand()*3):bus?12:[0,1,2,10,11][Math.floor(rand()*5)]
     for (let i = 0; i < 22; i++) {
       const close = i < 10 && this.local.length && rand() < 0.83
-      const pool = close ? this.local : this.roads
+      const pool = bus?this.busRoads:close ? this.local : this.roads
       const e = pool[Math.floor(rand() * pool.length)]
       if (car && (!e.speed || e.width < 2.6 || e.length < 18)) continue
       if (!car && (e.speed > 13 || (e.deck && e.speed))) continue
       const cross = !car && this.crossings.length && rand() < 0.24
-      const route = cross
+      const entry=!car&&!cross&&this.approaches.length&&rand()<.12
+      const route = entry?this.approaches[Math.floor(rand()*this.approaches.length)]:cross
         ? this.crossings[Math.floor(rand() * this.crossings.length)]
         : car
-          ? drive(e, rand)
+          ? drive(e, rand,model)
           : sidewalk(e)
       const projection = (eye.x - e.a.x) * e.u + (eye.y - e.a.y) * e.v
       const offset = (car ? 11 : 5) + rand() * (car ? 37 : 16)
@@ -114,7 +126,7 @@ export class Simulation {
         Math.max(car ? 6 : 2, projection + (car || rand() < 0.5 ? -offset : offset)),
       )
       const dir = car || (close && !cross ? near < projection : rand() > 0.5) ? 1 : -1
-      const s = cross
+      const s = entry?route.length*.75:cross
         ? dir === 1
           ? 1
           : route.length - 1
@@ -139,9 +151,9 @@ export class Simulation {
       )
         continue
       if (car && dist(eye, p) < 13 && along(p, eye) < 0) continue
-      if (!this.map.clear(p, car) || !this.map.clear(pose(route, s + dir * (car ? 4 : 1.8), dir, car), car))
+      if (!this.map.clear(p,car,false,model)||!this.map.clear(pose(route,s+dir*(car?4:1.8),dir,car),car,false,model))
         continue
-      const model = car ? Math.floor(rand() * 3) : 3 + Math.floor(rand() * 4)
+      const palette=car?bodyColors:colors
       this.actors.push({
         ...p,
         id: ++this.serial,
@@ -150,7 +162,7 @@ export class Simulation {
         route,
         s,
         dir,
-        paint: colors[Math.floor(rand() * colors.length)],
+        paint: model===10?0xffc418:model===12?0xf2efe3:palette[Math.floor(rand()*palette.length)],
         pace: car ? 0.77 + rand() * 0.22 : (model === 6 ? 0.77 : 1.12) + rand() * 0.48,
         speed: 0,
         distance: 0,
@@ -177,6 +189,8 @@ export class Simulation {
         const t = Math.max(0, Math.min(e.length, (eye.x - e.a.x) * e.u + (eye.y - e.a.y) * e.v))
         return dist(shift(e.a, e.u, e.v, t), eye) < 28
       })
+      this.busRoads=this.roads.filter(e=>e.speed>=10&&e.width>=7.2&&e.length>=40)
+      this.approaches=this.map.entrances.filter(p=>dist(eye,p.points[0])<range)
       this.crossings = this.map.stripes.filter((p) => dist(eye, p.points[0]) < range)
     }
     const count = [0, 0]
@@ -191,9 +205,9 @@ export class Simulation {
       for (let i = 0; i < Math.min(5, this.budget[k] - count[k]); i++) this.seed(k === 0, eye, visible)
   }
   private blocked(p: Pose, a: Actor, player?: Pose) {
-    if (player && (p.lift ?? 0) < 2 && conflicts(p, a.car, player, false)) return true
+    if (player && (p.lift ?? 0) < 2 && conflicts(p, a.car, player, false,a.model)) return true
     for (const b of this.actors)
-      if (a !== b && Math.abs(p.x - b.x) < 6 && Math.abs(p.y - b.y) < 6 && conflicts(p, a.car, b, b.car))
+      if (a !== b && Math.abs(p.x-b.x)<13&&Math.abs(p.y-b.y)<13&&conflicts(p,a.car,b,b.car,a.model,b.model))
         return true
     return false
   }
@@ -258,20 +272,21 @@ export class Simulation {
       if (g.at - a.s < 10) limit = Math.min(limit, g.node.light ? 6 : 3.5)
     }
     if (a.gate && path.gates[a.gate - 1].exit > a.s) limit = Math.min(limit, 5)
-    const watch = (b: Point, vehicle: boolean, speed: number) => {
+    const self=size(a.model)
+    const watch = (b: Point, vehicle: boolean, speed: number,model=0) => {
       const ahead = along(a, b)
-      if (ahead <= 0 || ahead > 30 || side(a, b) > (vehicle ? 2.28 : 1.65)) return
-      space = Math.min(space, ahead - (vehicle ? 6 : 3.65) - Math.max(0, a.speed - speed) * 0.32)
+      if (ahead <= 0 || ahead > 30 || side(a,b)>(vehicle?Math.max(2.23,self.width+size(model).width+.04):self.width+.53)) return
+      space = Math.min(space, ahead - (vehicle ? Math.max(4.65,self.half+size(model).half+1.5) : self.half+1.4) - Math.max(0, a.speed - speed) * 0.32)
     }
     if (player && (a.lift ?? 0) < 2) watch(player, false, 0)
-    for (const b of this.actors) if (b !== a) watch(b, b.car, b.speed)
+    for (const b of this.actors) if (b !== a) watch(b,b.car,b.speed,b.model)
     limit = Math.min(limit, Math.sqrt(Math.max(0, space * 6)))
     a.braking = limit < a.speed - 0.1 || limit < 0.2
     const v = Math.min(a.speed + dt * 2.7, Math.max(a.speed - dt * 5.4, limit))
     const travel = Math.min(space, v * dt)
     if (travel > 0.00001) {
       const p = pose(path, a.s + travel, 1, true)
-      if (this.map.clear(p, true) && !this.blocked(p, a, player)) {
+      if (this.map.clear(p,true,false,a.model) && !this.blocked(p, a, player)) {
         a.distance += dist(a, p)
         a.s += travel
         a.speed = travel / dt
