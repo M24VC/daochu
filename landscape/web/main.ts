@@ -1,3 +1,4 @@
+import { building, t, translate, type Key, type Feature } from './text'
 import { Walking } from './walking'
 import { Player } from './player'
 import { Furniture } from './props'
@@ -7,6 +8,16 @@ import proj4 from 'proj4'
 import { unpack, json, height, colors } from './world'
 import { facades, plain, surface, atmosphere, hills, night, trust } from './materials'
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement
+let info: Key | Feature | null = null
+let status: Key | (() => string) = 'loading'
+function showInfo(value: typeof info) {
+  info = value
+  $('info').textContent = !value ? '' : typeof value === 'string' ? t(value) : building(value)
+}
+function showStatus(value: typeof status) {
+  status = value
+  $('status').textContent = typeof value === 'function' ? value() : t(value)
+}
 const query = new URLSearchParams(location.search),
   base = new URL(query.has('pilot') ? 'pilot/' : 'region/', document.baseURI).href
 const config = await json(base + 'index.json'),
@@ -24,7 +35,7 @@ let contextLost = false
 canvas.addEventListener('webglcontextlost', () => {
   contextLost = true
   document.body.classList.remove('clean')
-  $('status').textContent = '顯示卡連線中斷，等待 WebGL 恢復'
+  showStatus('lost')
 })
 canvas.addEventListener('webglcontextrestored', () => {
   contextLost = false
@@ -147,6 +158,7 @@ const walk = new Walking(W, H)
 const player = new Player(scene)
 const propLoad = furniture.open(scene, propError).catch(propError)
 function propError(e: unknown) {
+  showInfo('partial')
   errors.push(String(e))
   console.error(e)
 }
@@ -206,7 +218,7 @@ async function setDetail(on: boolean) {
   btn.disabled = true
   try {
     if (!street) {
-      btn.textContent = '讀取街區…'
+      btn.textContent = t('detailBusy')
       street = await (await import('./street')).prepareStreet()
       scene.add(street.root)
     }
@@ -216,9 +228,12 @@ async function setDetail(on: boolean) {
     for (const tile of loaded.values()) street.apply(tile, on)
     btn.classList.toggle('active', detail)
     dirty = true
+  } catch (error) {
+    showInfo('failed')
+    console.error(error)
   } finally {
     btn.disabled = false
-    btn.textContent = '精細街區'
+    btn.textContent = t('details')
   }
 }
 if (config.street && !config.pilot) {
@@ -438,17 +453,18 @@ function go(v: number[]) {
   flying = alt > 1.66
   walk.land()
   player.hide()
-  $('mode').textContent = flying ? '飛行' : '步行'
+  $('mode').textContent = t(flying ? 'fly' : 'walk')
   schedule()
   dirty = true
 }
 function ll(a: number, b: number) {
-  if (!Number.isFinite(a + b) || Math.abs(a) > 90 || Math.abs(b) > 180) return
+  if (!Number.isFinite(a + b) || Math.abs(a) > 90 || Math.abs(b) > 180) return showInfo('invalid')
   const [e, n] = proj4('EPSG:4326', crs, [b, a])
   if (e < E || n < N || e >= X || n >= Y) {
-    $('info').textContent = '座標超出樣區'
+    showInfo('outside')
     return
   }
+  showInfo(null)
   go([e - E, n - N, yaw, alt, pitch])
 }
 const first = config.views[Number(query.get('view') || 0)] ?? config.views[0]
@@ -460,18 +476,20 @@ map.onclick = (e) => {
   const r = map.getBoundingClientRect()
   go([((e.clientX - r.left) * W) / r.width, ((r.bottom - e.clientY) * H) / r.height, yaw, alt, pitch])
 }
-document.querySelector('form')!.onsubmit = (e) => {
+$('jump').onsubmit = (e) => {
   e.preventDefault()
-  const [a, b] = $('ll')
+  const coords = $('ll')
     .value.trim()
     .split(/[,，\s]+/)
     .map(Number)
-  if (Number.isFinite(a + b)) ll(a, b)
+  if (coords.length === 2) ll(coords[0], coords[1])
+  else showInfo('invalid')
 }
 $('trust').onclick = () => {
   trust.value = 1 - trust.value
   $('trust').classList.toggle('active', !!trust.value)
-  $('info').textContent = trust.value ? '橘色　推估高度\n藍色　有高度或樓層資料' : ''
+  $('trust').setAttribute('aria-pressed', String(!!trust.value))
+  showInfo(trust.value ? 'key' : null)
 }
 const keys = new Set<string>()
 let drag: number[] | null = null,
@@ -480,7 +498,7 @@ function mode() {
   flying = !flying
   walk.land()
   alt = flying ? Math.max(alt, 4) : 1.65
-  $('mode').textContent = flying ? '飛行' : '步行'
+  $('mode').textContent = t(flying ? 'fly' : 'walk')
 }
 $('mode').onclick = mode
 window.onkeydown = (e) => {
@@ -513,41 +531,16 @@ canvas.onpointerup = (e) => {
       false,
     )[0]
     if (hit?.face) {
-      const u = hit.object.userData,
-        feature = u.features[u.ids[hit.face.a]],
-        { building_id: id, height_source: how, building_type: ty, height_m: h } = feature,
-        typeName: Record<string, string> = {
-          town: '一般建物',
-          farm: '農舍',
-          tank: '儲槽',
-          temple: '廟宇',
-          factory: '廠房',
-          school: '校舍',
-          public: '大型建物',
-          station: '車站',
-        },
-        method: Record<string, string> = {
-          type: '類型推估',
-          context: '街廓與鄰棟推估',
-          wsf_area: 'WSF 3D 區域推估',
-          photo_lv: '精細層照片樓層推估',
-          photo_h: '精細層照片高度推估',
-          osm_lv: 'OSM 樓層推導',
-          osm_h: 'OSM 高度',
-          ov_h: 'Overture 高度',
-          ov_lv: 'Overture 樓層推導',
-          ghs_area: 'GHS 區域推估',
-        }
-      $('info').textContent =
-        `${id}\n${feature.source} ${feature.source_date}\n${typeName[ty] || ty}　${h} m　${method[how] || how}${feature.bays ? `\n臨路 ${feature.bays} 開間（推估）` : ''}${feature.clearance ? `\n下層架空／退縮（推估）` : ''}\n外觀推估 · 待補測`
-    } else $('info').textContent = ''
+      const u = hit.object.userData
+      showInfo(u.features[u.ids[hit.face.a]])
+    } else showInfo(null)
   }
   drag = null
 }
 canvas.onwheel = (e) => {
   flying = true
   alt = T.MathUtils.clamp(alt - e.deltaY * 0.12, 1.65, 1800)
-  $('mode').textContent = '飛行'
+  $('mode').textContent = t('fly')
 }
 $('joy').onpointerdown = (e) => {
   $('joy').setPointerCapture(e.pointerId)
@@ -642,6 +635,7 @@ setInterval(() => {
 }, 32)
 let traffic: ReturnType<typeof import('./traffic').startTraffic> | undefined
 function trafficError(error: unknown) {
+  showInfo('partial')
   errors.push(String(error))
   console.error(error)
 }
@@ -687,7 +681,7 @@ function frame(now: number) {
     const step = walk.ready(x, y) && furniture.ready && walk.step(x, y, dx, dy,floor)
     if (!step) {
       dirty = false
-      if (errors.length) $('status').textContent = '附近地景載入失敗，請重新整理或移到其他位置'
+      if (errors.length) showStatus('failed')
       requestAnimationFrame(frame)
       return
     }
@@ -724,8 +718,8 @@ function frame(now: number) {
     }).catch(trafficError)
   }
   if (now - tick > 500) {
-    $('status').textContent =
-      `${Math.round((frames * 1000) / (now - tick))} fps　${loaded.size} 片　${Math.round(cam.position.y)} m`
+    const fps = Math.round((frames * 1000) / (now - tick))
+    showStatus(() => `${fps} fps　${t('tiles').replace('{n}',String(loaded.size))}　${Math.round(cam.position.y)} m`)
     frames = 0
     tick = now
     const lonlat = proj4(crs, 'EPSG:4326', [x + E, y + N])
@@ -786,6 +780,12 @@ function frame(now: number) {
   }),
   has: (a: number, b: number) => loaded.has(keyAt(a, b)),
 }
+translate(() => {
+  $('mode').textContent = t(flying ? 'fly' : 'walk')
+  $('details').textContent = t($('details').disabled ? 'detailBusy' : 'details')
+  showInfo(info)
+  showStatus(status)
+})
 if (query.has('clean')) document.body.classList.add('clean')
 requestAnimationFrame(frame)
 

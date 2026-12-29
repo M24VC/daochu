@@ -4,34 +4,37 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
-    <title>島處走走</title>
+    <title>Daochu</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <main id="scene"></main>
     <header>
-      <b>島處<em>走走</em></b><span id="location"></span><button id="mode">步行</button
-      ><select id="time" aria-label="時段">
-        <option value="morning">早晨</option>
-        <option value="noon" selected>中午</option>
-        <option value="sunset">黃昏</option>
-        <option value="night">夜晚</option></select
-      ><select id="quality" aria-label="畫質">
-        <option>低畫質</option>
-        <option>中畫質</option>
-        <option selected>高畫質</option></select
-      ><button id="details" hidden>精細街區</button><button id="trust">可信度</button>
+      <b id="brand"></b><span id="location"></span>
+      <div id="actions">
+        <button id="mode"></button>
+        <select id="time">
+          <option value="morning"></option>
+          <option value="noon" selected></option>
+          <option value="sunset"></option>
+          <option value="night"></option>
+        </select>
+        <select id="quality">
+          <option></option>
+          <option></option>
+          <option selected></option>
+        </select>
+        <button id="details" hidden></button><button id="trust" aria-pressed="false"></button>
+      </div>
+      <select id="language"></select>
     </header>
     <aside>
-      <canvas id="map" width="248" height="248" title="點選位置移動"></canvas>
-      <form><input aria-label="緯度,經度" id="ll" placeholder="緯度, 經度" /><button>前往</button></form>
-      <div id="info"></div>
+      <canvas id="map" width="248" height="248"></canvas>
+      <form id="jump"><input id="ll" autocomplete="off" /><button id="go"></button></form>
+      <div id="info" aria-live="polite"></div>
     </aside>
-    <footer>
-      <span id="status">載入地景中</span
-      ><span>拖曳轉向　WASD 移動　F 飛行　Q / E 升降　Shift 加速　H 隱藏</span>
-    </footer>
-    <div id="joy"></div>
+    <footer><span id="status"></span><span id="help"></span></footer>
+    <div id="joy" role="img"></div>
     <div id="credit">
       © OpenStreetMap contributors · Overture Maps Foundation · ODbL 1.0　 Qian Shi et al. CC BY 4.0　
       ESA WorldCover 2021　 內政部 DTM　<a
@@ -41,7 +44,7 @@
         style="color: inherit"
         >© DLR WSF 3D V02</a
       >
-      區域推估 ·
+      <span id="estimate"></span> ·
       <a
         style="color: inherit"
         href="https://creativecommons.org/licenses/by/4.0/"
@@ -50,6 +53,6 @@
         >CC BY 4.0</a
       >
     </div>
-    <script type="module" src="/main.ts"></script>
+    <script type="module" src="/entry.ts"></script>
   </body>
 </html>

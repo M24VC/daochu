@@ -1,3 +1,4 @@
+import { retry } from './world'
 import * as T from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -189,18 +190,33 @@ export class Fleet {
       capacity,
     )
   }
-  async load(night: T.IUniform<number>) {
-    for (const level of [1, 2, 0])
+  async load(night: T.IUniform<number>, fail: (e: unknown) => void) {
+    const queue: [number,number][] = []
+    for (const level of [1, 2, 0]) {
       for (let i = 0; i < 13; i++) {
-        // Taxi and light truck share LOD1 at close and intermediate range.
-        if(!level && (i===10||i===11))continue
+        if (!level && (i === 10 || i === 11)) continue
+        queue.push([i, level])
+      }
+    }
+    const loadNext = async () => {
+      while (queue.length) {
+        const [i, level] = queue.shift()!
         const url = new URL(`shared/actor_${i}_${level}.glb`, document.baseURI)
-        const data = await loader.loadAsync(url.href)
-        const part = batch(data, night,i)
-        this.sets.set(i * 3 + level, part)
-        this.scene.add(part.mesh)
+        try {
+          const data = await retry(() => loader.loadAsync(url.href))
+          const part = batch(data, night, i)
+          this.sets.set(i * 3 + level, part)
+          this.scene.add(part.mesh)
+        } catch (error) {
+          fail(error)
+        }
         await new Promise(requestAnimationFrame)
       }
+    }
+    await Promise.all([loadNext(), loadNext(), loadNext()])
+  }
+  hasModel(model: number) {
+    return [1, 2, 0].some(level => this.sets.has(model * 3 + level))
   }
   draw(actors: Actor[], lights: Signal[], clock: number, eye: Point, floor: Floor, pavement:Floor) {
     const lamps = this.lenses,
@@ -211,7 +227,7 @@ export class Fleet {
       const d = dist(a, eye),
         id = 3 * a.model,
         level = d < 21 ? 0 : d < 65 ? 1 : 2
-      const set = this.sets.get(id + level) ?? this.sets.get(id + 1)
+      const set = this.sets.get(id + level) ?? this.sets.get(id + 1) ?? this.sets.get(id + 2) ?? this.sets.get(id)
       if (!set) continue
       const { mesh, meta, state } = set,
         i = mesh.count++,

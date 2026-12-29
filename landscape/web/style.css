@@ -22,14 +22,14 @@ aside,
 footer,
 #credit {
   position: absolute;
-  background: #0e242bee;
-  box-shadow: 0 6px 25px #142a3330;
-  border: 1px solid #fff2;
+  background: #0c2c26f2;
+
   border-radius: 12px;
   backdrop-filter: blur(14px);
 }
 header,
 footer,
+#actions,
 form {
   display: flex;
   align-items: center;
@@ -45,9 +45,16 @@ b {
   letter-spacing: 1px;
   margin: 0 10px;
 }
-em {
-  color: #bfea8a;
-  font-style: normal;
+#brand {
+  color: #c8ef9e;
+  white-space: nowrap;
+}
+#language {
+  color: #d5f5b6;
+  font-weight: 600;
+}
+#actions {
+  flex-wrap: wrap;
 }
 #location {
   padding-right: 10px;
@@ -61,7 +68,7 @@ input {
   background: #ffffff12;
   padding: 5px 10px;
   border-radius: 7px;
-  border: 1px solid #fff1;
+  border: 0;
   outline-color: #bfea8a;
 }
 button,
@@ -70,7 +77,7 @@ select,
   cursor: pointer;
 }
 option {
-  background: #172e33;
+  background: #16372f;
 }
 button:hover,
 button.active {
@@ -80,7 +87,7 @@ button.active {
 aside {
   top: 16px;
   right: 16px;
-  width: 212px;
+  width: 228px;
   padding: 9px;
 }
 #map {
@@ -95,7 +102,11 @@ input {
   min-width: 0;
   flex: 1;
   font-size: 12px;
-  padding: 6px;
+  padding: 6px 8px;
+}
+input::placeholder {
+  color: #c8d8d2;
+  opacity: 1;
 }
 #info {
   overflow-wrap: anywhere;
@@ -104,7 +115,9 @@ input {
 }
 footer {
   left: 16px;
-  bottom: 28px;
+  bottom: 36px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 32px);
   color: #c9d6d7;
   padding: 8px 14px;
   font-size: 12px;
@@ -118,6 +131,7 @@ footer {
   bottom: 0;
   right: 0;
   font-size: 10px;
+  max-width: 100%;
   padding: 1px 7px;
   border-radius: 3px;
   background: #071416aa;
@@ -128,38 +142,95 @@ footer {
 #joy {
   display: none;
 }
-@media (max-width: 960px) {
+#info:not(:empty) {
+  margin: 8px 4px 2px;
+}
+#status {
+  flex-shrink: 1;
+  min-width: 0;
+}
+@media (max-width: 1180px) {
   header {
-    top: 5px;
-    left: 5px;
-    max-width: calc(100% - 10px);
     flex-wrap: wrap;
-    padding: 4px;
-    font-size: 12px;
+    max-width: calc(100% - 280px);
   }
-  #location,
-  footer span + span {
+  #location {
     display: none;
   }
-  aside {
-    top: 105px;
-    right: 6px;
-    width: 146px;
+}
+@media (max-width: 960px) {
+  header {
+    top: 8px;
+    left: 8px;
+    width: calc(100% - 16px);
+    max-width: none;
+    padding: 8px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #brand {
+    margin: 0 4px;
+    font-size: 16px;
+  }
+  #location {
+    display: block;
+    color: #cbdad6;
+    font-size: 11px;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  #actions {
+    order: 3;
+    width: 100%;
+    gap: 5px;
+  }
+  #actions > * {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  #language {
+    margin-left: auto;
   }
   button,
   select {
-    padding: 4px;
+    min-height: 34px;
+    padding: 4px 6px;
+  }
+  #help {
+    display: none;
+  }
+  aside {
+    top: 106px;
+    right: 8px;
+    width: 192px;
+    padding: 7px;
+    max-height: calc(100dvh - 205px);
+    overflow-y: auto;
+  }
+  header:has(#details:not([hidden])) + aside {
+    top: 148px;
+    max-height: calc(100dvh - 247px);
+  }
+  #ll {
+    padding: 5px;
   }
   #credit {
-    font-size: 8px;
+    font-size: 9px;
+    line-height: 1.5;
+    padding: 3px 7px;
   }
   footer {
-    bottom: 36px;
+    bottom: 54px;
+    left: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    max-height: 62px;
+    overflow: auto;
   }
   #joy {
     display: block;
     position: absolute;
-    bottom: 100px;
+    bottom: 128px;
     left: 20px;
     background: #193e4b44;
     border: 3px solid #fffa;
@@ -167,5 +238,19 @@ footer {
     width: 108px;
     height: 108px;
     touch-action: none;
+  }
+}
+@media (max-width: 365px) {
+  #location {
+    display: none;
+  }
+  #actions {
+    font-size: 12px;
+  }
+  aside {
+    width: 174px;
+  }
+  #joy {
+    left: 10px;
   }
 }
