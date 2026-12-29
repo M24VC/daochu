@@ -4,12 +4,12 @@ import { Furniture } from './props'
 import type { prepareStreet } from './street'
 import * as T from 'three'
 import proj4 from 'proj4'
-import { unpack, height, colors } from './world'
+import { unpack, json, height, colors } from './world'
 import { facades, plain, surface, atmosphere, hills, night, trust } from './materials'
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement
 const query = new URLSearchParams(location.search),
   base = new URL(query.has('pilot') ? 'pilot/' : 'region/', document.baseURI).href
-const config = await (await fetch(base + 'index.json')).json(),
+const config = await json(base + 'index.json'),
   [E, N, X, Y] = config.bounds,
   W = X - E,
   H = Y - N
@@ -145,10 +145,11 @@ scene.add(horizon)
 const furniture = new Furniture()
 const walk = new Walking(W, H)
 const player = new Player(scene)
-const propLoad = furniture.open(scene).catch((e) => {
+const propLoad = furniture.open(scene, propError).catch(propError)
+function propError(e: unknown) {
   errors.push(String(e))
   console.error(e)
-})
+}
 const lampMaterial = new T.PointsMaterial({
   size: 5,
   depthWrite: false,

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { retry } from './world'
 import { aspect, dist, type Signal } from './network'
 import type { Actor } from './simulation'
 import type { Point } from './collide'
@@ -182,7 +183,7 @@ export class Fleet {
     for (const level of [1, 2, 0])
       for (let i = 0; i < 7; i++) {
         const url = new URL(`shared/actor_${i}_${level}.glb`, document.baseURI)
-        const data = await loader.loadAsync(url.href)
+        const data = await retry(() => loader.loadAsync(url.href))
         const part = batch(data, night)
         this.sets.set(i * 3 + level, part)
         this.scene.add(part.mesh)

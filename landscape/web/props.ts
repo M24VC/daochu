@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { height } from './world'
+import { height, json, retry } from './world'
 import { lowland, night, regionSize } from './materials'
 
 // All scene tiles share one set of meshes per asset/LOD. Keep masked foliage and flat colours separate.
@@ -177,8 +177,8 @@ export class Furniture {
   last = new T.Vector3(1e6, 1e6, 1e6)
   dirty = true
   ready = false
-  async open(scene: T.Scene) {
-    const { models } = await (await fetch(shared + 'manifest.json')).json()
+  async open(scene: T.Scene, fail: (error: unknown) => void) {
+    const { models } = await json(shared + 'manifest.json')
     const requests: number[][] = []
     for (const lod of [0, 1, 2]) {
       for (const id of [0, 1, 2, 3, 4, 5, 11]) if (models[id]) requests.push([id, lod])
@@ -188,11 +188,16 @@ export class Furniture {
       while (requests.length) {
         const [id, lod] = requests.shift()!,
           m = lowland.models[id - PLANT]
-        const batch = m
-          ? vegetation((await plants.loadAsync(shared + m.lods[lod].path)).scene, m, lod)
-          : pack((await loader.loadAsync(`${shared}${id}-${lod}.glb`)).scene, 340, lod)
-        this.sets.set(id * 3 + lod, batch)
-        for (const part of batch.parts) scene.add(part)
+        try {
+          const batch = m
+            ? vegetation((await retry(() => plants.loadAsync(shared + m.lods[lod].path))).scene, m, lod)
+            : pack((await retry(() => loader.loadAsync(`${shared}${id}-${lod}.glb`))).scene, 340, lod)
+          this.sets.set(id * 3 + lod, batch)
+          for (const part of batch.parts) scene.add(part)
+        } catch (e) {
+          // 少一種模型仍要能走動，不要讓整頁停住。
+          fail(e)
+        }
       }
     }
     await Promise.all(Array.from({ length: 8 }, next))
