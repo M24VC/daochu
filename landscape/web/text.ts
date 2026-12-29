@@ -4,7 +4,76 @@ export const languages = ['zh', 'en', 'ja', 'ko'] as const
 export type Language = (typeof languages)[number]
 export type Line = readonly [zh: string, en: string, ja: string, ko: string]
 export const names: Line = ['繁體中文', 'English', '日本語', '한국어']
+export const countyNames = {
+  keelung: ['基隆市', 'Keelung City', '基隆市', '지룽시'],
+  taipei: ['臺北市', 'Taipei City', '台北市', '타이베이시'],
+  newtaipei: ['新北市', 'New Taipei City', '新北市', '신베이시'],
+  taoyuan: ['桃園市', 'Taoyuan City', '桃園市', '타오위안시'],
+  hsinchu_city: ['新竹市', 'Hsinchu City', '新竹市', '신주시'],
+  hsinchu_county: ['新竹縣', 'Hsinchu County', '新竹県', '신주현'],
+  miaoli: ['苗栗縣', 'Miaoli County', '苗栗県', '먀오리현'],
+  taichung: ['臺中市', 'Taichung City', '台中市', '타이중시'],
+  changhua: ['彰化縣', 'Changhua County', '彰化県', '장화현'],
+  nantou: ['南投縣', 'Nantou County', '南投県', '난터우현'],
+  yunlin: ['雲林縣', 'Yunlin County', '雲林県', '윈린현'],
+  chiayi_city: ['嘉義市', 'Chiayi City', '嘉義市', '자이시'],
+  chiayi_county: ['嘉義縣', 'Chiayi County', '嘉義県', '자이현'],
+  tainan: ['臺南市', 'Tainan City', '台南市', '타이난시'],
+  kaohsiung: ['高雄市', 'Kaohsiung City', '高雄市', '가오슝시'],
+  pingtung: ['屏東縣', 'Pingtung County', '屏東県', '핑둥현'],
+  yilan: ['宜蘭縣', 'Yilan County', '宜蘭県', '이란현'],
+  hualien: ['花蓮縣', 'Hualien County', '花蓮県', '화롄현'],
+  taitung: ['臺東縣', 'Taitung County', '台東県', '타이둥현'],
+  penghu: ['澎湖縣', 'Penghu County', '澎湖県', '펑후현'],
+  kinmen: ['金門縣', 'Kinmen County', '金門県', '진먼현'],
+  lienchiang: ['連江縣', 'Lienchiang County', '連江県', '롄장현'],
+} satisfies Record<string, Line>
+export type County = keyof typeof countyNames
 const words = {
+  standard: [
+    '此版本沒有試驗區，已開啟一般樣區。',
+    'Pilot data is unavailable. Showing the standard sample.',
+    '試験エリアがないため、通常のサンプルを表示しています。',
+    '시범 지역 자료가 없어 기본 샘플 지역을 표시합니다.',
+  ],
+  explore: ['探索台灣', 'Explore Taiwan', '台湾を巡る', '대만 둘러보기'],
+  allTaiwan: ['全台地圖', 'Taiwan map', '台湾全図', '대만 지도'],
+  findPlace: [
+    '搜尋縣市或經緯度',
+    'Search by city, county or coordinates',
+    '県・市名または緯度・経度で検索',
+    '시·현 이름 또는 위도와 경도로 검색',
+  ],
+  find: ['搜尋', 'Search', '検索', '검색'],
+  noMatch: [
+    '找不到這個縣市',
+    'No matching city or county',
+    '該当する県・市がありません',
+    '일치하는 시·현이 없습니다',
+  ],
+  ready: ['有 3D 樣區', '3D sample available', '3D サンプルあり', '3D 샘플 제공'],
+  unavailable: ['尚未產生', 'Not yet generated', 'まだ生成されていません', '아직 생성되지 않음'],
+  notCovered: [
+    '此座標的地景尚未產生',
+    'No 3D landscape has been generated here yet.',
+    'この地点の3D地形はまだ生成されていません。',
+    '이 위치의 3D 지형은 아직 생성되지 않았습니다.',
+  ],
+  enter: ['進入 3D 地景', 'Enter 3D view', '3Dで見る', '3D로 보기'],
+  inset: [
+    '離島行政界 · 比例各異',
+    'Island boundaries · Varying scales',
+    '離島の行政界・縮尺は個別',
+    '도서 지역 행정 경계 · 축척 상이',
+  ],
+  north: ['北', 'North', '北', '북쪽'],
+  resetMap: ['返回全台', 'Show all Taiwan', '全図に戻る', '전체 지도 보기'],
+  mapError: [
+    '無法載入地圖，請重新整理。',
+    'Could not load the map. Please reload.',
+    '地図を読み込めません。再読み込みしてください。',
+    '지도를 불러올 수 없습니다. 새로고침하세요.',
+  ],
   title: [
     '島處走走｜台灣 3D 地景',
     'Daochu · Explore Taiwan in 3D',

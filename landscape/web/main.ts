@@ -1,3 +1,4 @@
+import { regions, crs } from './regions'
 import { building, t, translate, type Key, type Feature } from './text'
 import { Walking } from './walking'
 import { Player } from './player'
@@ -6,7 +7,7 @@ import type { prepareStreet } from './street'
 import * as T from 'three'
 import proj4 from 'proj4'
 import { unpack, json, height, colors } from './world'
-import { facades, plain, surface, atmosphere, hills, night, trust } from './materials'
+import { facades, plain, surface, atmosphere, hills, night, trust, regionSize } from './materials'
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement
 let info: Key | Feature | null = null
 let status: Key | (() => string) = 'loading'
@@ -19,12 +20,26 @@ function showStatus(value: typeof status) {
   $('status').textContent = typeof value === 'function' ? value() : t(value)
 }
 const query = new URLSearchParams(location.search),
-  base = new URL(query.has('pilot') ? 'pilot/' : 'region/', document.baseURI).href
-const config = await json(base + 'index.json'),
+  region = regions.find(item => item.id === query.get('region')) ?? regions[0]
+let base = new URL(region.path, document.baseURI).href
+async function loadIndex() {
+  if (query.has('pilot')) {
+    const pilot = new URL('pilot/', document.baseURI).href
+    const response = await fetch(pilot + 'index.json')
+    if (response.status === 404 || response.headers.get('Content-Type')?.includes('text/html')) {
+      showInfo('standard')
+    } else {
+      base = pilot
+      if (response.ok) return response.json()
+    }
+  }
+  return json(base + 'index.json')
+}
+const config = await loadIndex(),
   [E, N, X, Y] = config.bounds,
   W = X - E,
   H = Y - N
-const crs = '+proj=tmerc +lat_0=0 +lon_0=121 +k=0.9999 +x_0=250000 +y_0=0 +ellps=GRS80 +units=m +no_defs'
+regionSize.set(W, H)
 const renderer = new T.WebGLRenderer({
   antialias: true,
   powerPreference: 'high-performance',
@@ -681,7 +696,7 @@ function frame(now: number) {
     const step = walk.ready(x, y) && furniture.ready && walk.step(x, y, dx, dy,floor)
     if (!step) {
       dirty = false
-      if (errors.length) showStatus('failed')
+      if (errors.length) { document.body.classList.add('ready');showStatus('failed') }
       requestAnimationFrame(frame)
       return
     }
@@ -713,6 +728,7 @@ function frame(now: number) {
     !renderer.getContext().isContextLost()
   ) {
     firstReady = performance.now()
+    document.body.classList.add('ready')
     void import('./traffic').then(({ startTraffic }) => {
       traffic = startTraffic(scene, base, config.tiles, floor, walk, night, trafficError)
     }).catch(trafficError)

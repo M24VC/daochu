@@ -254,3 +254,15 @@ footer {
     left: 10px;
   }
 }
+/* Keep the first paint independent of the 3D renderer and its assets. */
+body.starting, body.overview {background:#092c2b}
+:is(.starting,.overview)>:not(#atlas,#veil) {display:none}
+#veil {position:fixed;inset:0;z-index:20;display:grid;place-items:center;color:#dcf4d9;background:#092c2b;transition:opacity .35s;pointer-events:none}
+#opening {font-size:1.06rem;letter-spacing:.07em}
+.ready #veil {opacity:0;visibility:hidden;transition:opacity .38s,visibility 0s .38s}
+#return {display:inline-flex;align-items:center;text-decoration:none;color:#cbf1a3;padding:5px 9px;white-space:nowrap;font-weight:600}
+#return:hover {color:white}
+#return + #brand {display:none}
+@media(max-width:480px){#return {font-size:12px;padding:4px}#return~#location{font-size:10px}}
+@media(max-width:370px){#return~#location{display:none}}
+@media(prefers-reduced-motion:reduce){#veil,#atlas * {transition:none!important}}

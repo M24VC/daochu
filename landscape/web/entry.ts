@@ -1,4 +1,4 @@
-import { languageControl, t, translate, type Key } from './text'
+import { lang, languageControl, t, translate, type Key } from './text'
 
 const byId = (id: string) => document.getElementById(id)!
 languageControl(byId('language') as HTMLSelectElement)
@@ -27,13 +27,30 @@ translate(() => {
     byId(id).setAttribute('aria-label', t(key))
   if (loading || failed) byId('status').textContent = t(failed ? 'fatal' : 'loading')
 })
-import('./main')
-  .then(() => {
-    loading = false
-  })
-  .catch((error) => {
-    failed = true
-    document.body.classList.remove('clean')
-    byId('status').textContent = t('fatal')
+const params = new URLSearchParams(location.search)
+const direct = ['view', 'lat', 'lon', 'clean', 'pilot', 'region'].some((key) => params.has(key))
+const back = byId('return') as HTMLAnchorElement
+translate(() => {
+  back.href = `?lang=${lang}`
+  back.textContent = `← ${t('allTaiwan')}`
+  byId('opening').textContent = t(direct ? 'loading' : 'allTaiwan')
+})
+if (direct) {
+  document.body.className = 'world'
+  import('./main')
+    .then(() => {
+      loading = false
+    })
+    .catch((error) => {
+      failed = true
+      document.body.className = 'world ready'
+      byId('status').textContent = t('fatal')
+      console.error(error)
+    })
+} else {
+  document.body.className = 'overview'
+  import('./home').catch((error) => {
+    byId('opening').textContent = t('mapError')
     console.error(error)
   })
+}
