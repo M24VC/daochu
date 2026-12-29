@@ -1,0 +1,252 @@
+// Each column is required. Stable IDs keep the selected option and the current
+// feature independent of the language used to display them.
+export const languages = ['zh', 'en', 'ja', 'ko'] as const
+export type Language = (typeof languages)[number]
+export type Line = readonly [zh: string, en: string, ja: string, ko: string]
+export const names: Line = ['繁體中文', 'English', '日本語', '한국어']
+const words = {
+  title: [
+    '島處走走｜台灣 3D 地景',
+    'Daochu · Explore Taiwan in 3D',
+    'Daochu｜台湾を3Dで歩く',
+    'Daochu · 3D로 걷는 대만',
+  ],
+  brand: ['島處走走', 'Daochu', 'Daochu', 'Daochu'],
+  language: ['語言', 'Language', '言語', '언어'],
+  walk: ['步行', 'Walk', '徒歩', '걷기'],
+  fly: ['飛行', 'Fly', '飛行', '비행'],
+  changeMode: [
+    '切換步行與飛行',
+    'Switch between walking and flying',
+    '徒歩と飛行を切り替える',
+    '걷기와 비행 전환',
+  ],
+  time: ['時段', 'Time of day', '時間帯', '시간대'],
+  morning: ['早晨', 'Morning', '朝', '아침'],
+  noon: ['中午', 'Noon', '昼', '한낮'],
+  sunset: ['黃昏', 'Sunset', '夕暮れ', '해 질 녘'],
+  night: ['夜晚', 'Night', '夜', '밤'],
+  quality: ['畫質', 'Graphics quality', '画質', '화질'],
+  low: ['低畫質', 'Low', '低画質', '저화질'],
+  medium: ['中畫質', 'Medium', '標準画質', '표준 화질'],
+  high: ['高畫質', 'High', '高画質', '고화질'],
+  details: ['精細街區', 'Street detail', '街区の詳細', '상세 거리'],
+  detailBusy: ['讀取街區中…', 'Loading streets…', '街区を読み込み中…', '거리 불러오는 중…'],
+  trust: ['可信度', 'Confidence', '信頼度', '신뢰도'],
+  key: [
+    '橘色　推估高度\n藍色　有高度或樓層資料',
+    'Orange · Estimated height\nBlue · Height or floor count on record',
+    'オレンジ　高さを推定\n青　高さまたは階数の記録あり',
+    '주황색　추정 높이\n파란색　높이 또는 층수 자료 있음',
+  ],
+  map: [
+    '點選小地圖移動',
+    'Select a spot on the map to move there',
+    '地図上の移動先を選択',
+    '지도에서 이동할 위치 선택',
+  ],
+  coordinates: ['緯度, 經度', 'Latitude, longitude', '緯度, 経度', '위도, 경도'],
+  go: ['前往', 'Go', '移動', '이동'],
+  invalid: [
+    '請輸入有效的緯度和經度',
+    'Enter a valid latitude and longitude.',
+    '緯度と経度を正しく入力してください。',
+    '올바른 위도와 경도를 입력하세요.',
+  ],
+  outside: [
+    '座標超出樣區',
+    'These coordinates are outside the sample area.',
+    '指定した地点はサンプル範囲外です。',
+    '입력한 위치는 샘플 지역 밖에 있습니다.',
+  ],
+  loading: ['正在載入地景…', 'Loading landscape…', '地形を読み込み中…', '지형 불러오는 중…'],
+  lost: [
+    '顯示卡連線中斷，等待 WebGL 恢復',
+    'Graphics connection lost. Waiting for WebGL to recover…',
+    '描画が中断しました。WebGL の復旧を待っています。',
+    '그래픽 연결이 끊어졌습니다. WebGL 복구를 기다리는 중입니다.',
+  ],
+  failed: [
+    '附近地景載入失敗，請重新整理或移到其他位置。',
+    'Nearby scenery failed to load. Refresh or move to another location.',
+    '周辺の地形を読み込めません。再読み込みするか、別の地点に移動してください。',
+    '주변 지형을 불러오지 못했습니다. 새로고침하거나 다른 위치로 이동하세요.',
+  ],
+  fatal: [
+    '無法開啟 3D 地景，請確認瀏覽器支援 WebGL 並重新整理。',
+    'Could not open the 3D view. Check WebGL support and reload.',
+    '3D 表示を開始できません。WebGL の対応状況を確認し、再読み込みしてください。',
+    '3D 화면을 열 수 없습니다. WebGL 지원 여부를 확인하고 새로고침하세요.',
+  ],
+  partial: [
+    '部分模型未能載入',
+    'Some models could not be loaded.',
+    '一部のモデルを読み込めませんでした。',
+    '일부 모델을 불러오지 못했습니다.',
+  ],
+  tiles: ['瓦片 {n}', '{n} tiles', 'タイル {n} 枚', '타일 {n}개'],
+  joystick: [
+    '拖曳搖桿移動',
+    'Drag the joystick to move',
+    'スティックをドラッグして移動',
+    '조이스틱을 드래그해 이동',
+  ],
+  help: [
+    '拖曳轉向　WASD 移動　F 切換飛行　Q / E 升降　Shift 加速　H 隱藏介面',
+    'Drag to look around　WASD Move　F Walk / fly　Q / E Down / up　Shift Speed up　H Hide controls',
+    'ドラッグで視点変更　WASD 移動　F 飛行切替　Q / E 下降・上昇　Shift 加速　H 表示切替',
+    '드래그 시점 전환　WASD 이동　F 비행 전환　Q / E 하강·상승　Shift 가속　H 화면 메뉴 숨기기',
+  ],
+  estimate: ['區域推估', 'Regional estimates', '地域ごとの推定値', '지역별 추정치'],
+  town: ['一般建物', 'Building', '一般建築物', '일반 건물'],
+  farm: ['農舍', 'Farmhouse', '農家住宅', '농가 주택'],
+  tank: ['儲槽', 'Storage tank', '貯蔵タンク', '저장 탱크'],
+  temple: ['廟宇', 'Temple', '寺廟', '사원'],
+  factory: ['廠房', 'Factory', '工場', '공장'],
+  school: ['校舍', 'School building', '校舎', '학교 건물'],
+  public: ['大型建物', 'Large building', '大型建築物', '대형 건물'],
+  station: ['車站', 'Station', '駅', '역'],
+  type: ['依類型推估', 'Estimated from building type', '建物の種類から推定', '건물 유형으로 추정'],
+  context: [
+    '依街廓與鄰棟推估',
+    'Estimated from nearby buildings',
+    '街区と周辺の建物から推定',
+    '주변 구역과 인접 건물을 바탕으로 추정',
+  ],
+  wsf_area: ['WSF 3D 區域推估', 'WSF 3D area estimate', 'WSF 3D による地域推定', 'WSF 3D 지역 추정치'],
+  photo_lv: [
+    '依精細層照片推估樓層',
+    'Floor count estimated from photos',
+    '写真から階数を推定',
+    '사진에서 층수 추정',
+  ],
+  photo_h: [
+    '依精細層照片推估高度',
+    'Height estimated from photos',
+    '写真から高さを推定',
+    '사진에서 높이 추정',
+  ],
+  osm_lv: ['依 OSM 樓層推導', 'Derived from OSM floor count', 'OSM の階数から算出', 'OSM 층수로 계산'],
+  osm_h: ['OSM 高度', 'OSM height', 'OSM の高さ', 'OSM 높이'],
+  ov_h: ['Overture 高度', 'Overture height', 'Overture の高さ', 'Overture 높이'],
+  ov_lv: [
+    '依 Overture 樓層推導',
+    'Derived from Overture floor count',
+    'Overture の階数から算出',
+    'Overture 층수로 계산',
+  ],
+  ghs_area: ['GHS 區域推估', 'GHS area estimate', 'GHS による地域推定', 'GHS 지역 추정치'],
+  unknown: ['高度來源不詳', 'Height source unknown', '高さの出典不明', '높이 출처 미상'],
+  bays: ['臨路開間推估數', 'Estimated street-facing bays', '道路側の推定区画数', '도로변 추정 구획 수'],
+  clearance: [
+    '下層架空或退縮（推估）',
+    'Estimated open or recessed ground floor',
+    '1階のピロティまたは後退を推定',
+    '1층 필로티 또는 벽면 후퇴 추정',
+  ],
+  appearance: [
+    '外觀推估，待補測',
+    'Approximate exterior, pending survey',
+    '外観は推定・現地未確認',
+    '외관 추정 · 현장 확인 전',
+  ],
+} as const satisfies Record<string, Line>
+export type Key = keyof typeof words
+const storageKey = 'daochu.language'
+function detect(value: string | null): Language | undefined {
+  const code = value?.toLowerCase().split(/[-_]/)[0]
+  return languages.find((id) => id === code)
+}
+function initial(): Language {
+  const url = new URL(location.href)
+  if (url.searchParams.has('lang')) return detect(url.searchParams.get('lang')) ?? 'en'
+  try {
+    const saved = detect(localStorage.getItem(storageKey))
+    if (saved) return saved
+  } catch {
+    /* Storage can be disabled. */
+  }
+  return detect(navigator.language) ?? 'en'
+}
+export let lang = initial()
+export const local = (line: Line) => line[languages.indexOf(lang)]
+export const t = (key: Key) => local(words[key])
+const listeners = new Set<() => void>()
+export function translate(render: () => void) {
+  listeners.add(render)
+  render()
+}
+function update() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang
+  document.title = t('title')
+  for (const render of listeners) render()
+}
+export function choose(code: string) {
+  lang = detect(code) ?? 'en'
+  try {
+    localStorage.setItem(storageKey, lang)
+  } catch {
+    /* URL still works. */
+  }
+  const url = new URL(location.href)
+  url.searchParams.set('lang', lang)
+  history.replaceState(history.state, '', url)
+  update()
+}
+update()
+export function languageControl(select: HTMLSelectElement) {
+  languages.forEach((id, i) => select.add(new Option(names[i], id)))
+  select.onchange = () => {
+    choose(select.value)
+    select.blur()
+  }
+  translate(() => {
+    select.value = lang
+    select.setAttribute('aria-label', t('language'))
+  })
+}
+const types = [
+  'town',
+  'farm',
+  'tank',
+  'temple',
+  'factory',
+  'school',
+  'public',
+  'station',
+] as const satisfies Key[]
+const methods = [
+  'type',
+  'context',
+  'wsf_area',
+  'photo_lv',
+  'photo_h',
+  'osm_lv',
+  'osm_h',
+  'ov_h',
+  'ov_lv',
+  'ghs_area',
+] as const satisfies Key[]
+export type Feature = {
+  building_id: string
+  source: string
+  source_date: string
+  building_type: string
+  height_m: number
+  height_source: string
+  bays: number
+  clearance: number
+}
+export function building(f: Feature) {
+  return [
+    f.building_id,
+    `${f.source} ${f.source_date}`,
+    `${t(types.find((k) => k === f.building_type) ?? 'town')} · ${f.height_m} m`,
+    t(methods.find((k) => k === f.height_source) ?? 'unknown'),
+    f.bays && `${t('bays')} · ${f.bays}`,
+    f.clearance && t('clearance'),
+    t('appearance'),
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
