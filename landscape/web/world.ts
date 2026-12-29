@@ -4,17 +4,24 @@ async function read(path: string) {
   if (!r.ok) throw new Error(path + ' ' + r.status)
   return decode(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 }
-// 連線偶爾會中斷，重試兩次，否則那一片會一直空著。
-export async function unpack(path: string): Promise<any> {
+// 連線偶爾會中斷，重試兩次，否則畫面會缺一塊或停住。
+export async function retry<R>(load: () => Promise<R>): Promise<R> {
   for (const wait of [400, 1500]) {
     try {
-      return await read(path)
+      return await load()
     } catch {
       await new Promise((done) => setTimeout(done, wait))
     }
   }
-  return read(path)
+  return load()
 }
+export const unpack = (path: string): Promise<any> => retry(() => read(path))
+export const json = (path: string | URL): Promise<any> =>
+  retry(async () => {
+    const r = await fetch(path)
+    if (!r.ok) throw new Error(path + ' ' + r.status)
+    return r.json()
+  })
 export function height(z: Float32Array, x: number, n: number) {
   const u = Math.min(99.99999, Math.max(0, x / 5)),
     v = Math.min(99.99999, Math.max(0, n / 5)),

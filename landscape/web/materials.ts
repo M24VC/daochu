@@ -1,18 +1,16 @@
 import * as T from 'three'
-import { hash } from './world'
+import { hash, json, retry } from './world'
 const loader = new T.TextureLoader()
 const shared = new URL('shared/', document.baseURI)
 const [catalog, area] = await Promise.all(
-  ['shared/lowland.json', 'region/index.json'].map(async (p) =>
-    (await fetch(new URL(p, document.baseURI))).json(),
-  ),
+  ['shared/lowland.json', 'region/index.json'].map((p) => json(new URL(p, document.baseURI))),
 )
 export const lowland = catalog
 export const regionSize = new T.Vector2(area.bounds[2] - area.bounds[0], area.bounds[3] - area.bounds[1])
 const canopy = lowland.lowlandVegetation.canopy
 const [finish, crowns, slopeMap, roughness] = await Promise.all(
   ['finishes.webp', canopy.color, canopy.normal, canopy.roughness].map((path) =>
-    loader.loadAsync(new URL(path, shared).href),
+    retry(() => loader.loadAsync(new URL(path, shared).href)),
   ),
 )
 for (const t of [finish, crowns, slopeMap, roughness]) {
