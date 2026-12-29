@@ -10,6 +10,7 @@ type Tile = {
   joins: number[][]
   b: Building[]
   decor: number[][]
+  approaches?: number[][]
   cover: Uint8Array
 }
 type Node = Point & { links: Edge[]; light?: Signal }
@@ -23,6 +24,13 @@ export type Edge = {
   length: number
   width: number
   speed: number
+}
+// actor_7..9 are riders, 10 taxi, 11 light truck, 12 city bus. Half extents in metres.
+export const rider=(id:number)=>id>=7&&id<=9
+export function size(id:number) {
+  if(rider(id))return {half:1,width:.4}
+  if(id===12)return {half:5.71,width:1.56}
+  return {half:id===10?2.31:id===2?1.86:2.25,width:id===2?.95:1.12}
 }
 export type Signal = Point & { angle: number; reach: number; offset: number }
 export type Gate = { at: number; node: Point & { light?: Signal }; axis: number; exit: number }
@@ -124,7 +132,9 @@ export class Network {
   lanes = new Grid()
   roads: Edge[] = []
   lights: Signal[] = []
+  lamps:Point[]=[]
   stripes: Path[] = []
+  entrances: Path[] = []
   private cells = new Map<string, Tile>()
   private nearby: Parameters<Grid['nearby']>[4] = new Set()
   constructor(tiles: Tile[]) {
@@ -139,6 +149,7 @@ export class Network {
       this.cells.set(`${tile.i}-${tile.j}`, tile)
       this.solids.buildings(X, Y, tile.b)
       for (const [id, x, y, a] of tile.decor) {
+        if(id===0)this.lamps.push({x:X+x+Math.cos(a)*2.22,y:Y+y+Math.sin(a)*2.22})
         if ([2, 3, 4, 5, 11].includes(id)) {
           const small = id === 4 || id === 5
           this.solids.box(
@@ -212,6 +223,11 @@ export class Network {
         })
         this.solids.add([[X + x + Math.sin(angle) * reach, Y + y - Math.cos(angle) * reach]], 0.13)
       }
+      for (const [x,y,angle,,, ,length] of tile.approaches??[]) {
+        const route=new Path(),p={x:X+x,y:Y+y},u=Math.cos(angle),v=Math.sin(angle)
+        route.add(shift(p,u,v,.6));route.add(shift(p,u,v,length))
+        this.entrances.push(route)
+      }
       for (const [x, y, a, w] of tile.joins) {
         const route = new Path(),
           u = Math.cos(a),
@@ -254,7 +270,13 @@ export class Network {
         }
       }
     }
-    for (const s of this.lights) {
+    // Multiple heads on a divided junction must use the same reference clock.
+    // A head aligned with the cross street sees the opposite phase.
+    const centres: Signal[]=[]
+    for (const s of this.lights.sort((a,b)=>a.x-b.x||a.y-b.y)) {
+      const ref=centres.find(c=>dist(c,s)<18)
+      if(ref)s.offset=(ref.offset+19*axis(ref,Math.cos(s.angle),Math.sin(s.angle)))%38
+      else centres.push(s)
       let best = 8,
         match: Node | undefined
       for (const n of nodes.values())
@@ -273,7 +295,7 @@ export class Network {
     return Math.min(1, 0.06 + t.b.length / 205 + (t.cover[k] === 50 ? 0.28 : 0))
   }
   // A swept line of overlapping discs covers the complete oriented car box.
-  clear(p: Pose, car: boolean, marked = false) {
+  clear(p: Pose, car: boolean, marked = false, model=0) {
     const { x, y, u, v } = p
     if (!this.cells.has(`${Math.floor(x / 500)}-${Math.floor(y / 500)}`)) return false
     const set = this.nearby
@@ -283,29 +305,37 @@ export class Network {
       for (const shape of set) if (gap(shape, x, y) < -0.36) return false
       set.clear()
     }
-    const r = car ? 3 : 1
+    const r = !car ? 1 : model===12? 7.5 : 3.6
     this.solids.nearby(x - r, y - r, x + r, y + r, set)
     for (const shape of set) {
       if (!car) {
         if (gap(shape, x, y) < 0.055) return false
         continue
       }
-      for (let k = -3; k <= 3; k++) if (gap(shape, x + k * 0.74 * u, y + k * 0.74 * v) < 0.89) return false
+      // Keep the existing minimum traffic reservation even for small vehicles.
+      const n=model===12?8:3, reach=model===12?5.71:model===10?2.31:2.22
+      for (let k = -n; k <= n; k++) {
+        const t=k*reach/n
+        if(gap(shape,x+t*u,y+t*v)<(model===12?1.34:.9))return false
+      }
     }
     return true
   }
 }
 
-export function drive(first: Edge, random: () => number) {
+export function drive(first: Edge, random: () => number, model=0) {
   const route = new Path()
-  const lane = (e: Edge) => Math.max(0.05, Math.min(e.width * 0.25, e.width / 2 - 1.18))
+  const bus=model===12, bike=rider(model)
+  const lane = (e: Edge) => bike ? Math.max(.28,e.width/2-.72) : Math.max(.05,Math.min(e.width*(bus?.25:.22),e.width/2-1.18))
   let edge = first
   route.add(along(first, 0, lane(first)))
   for (let i = 0; i < 90 && route.length < 700; i++) {
     route.speeds.push([route.length, edge.speed])
     const e = edge,
       n = e.b,
-      options = n.links.filter((o) => o.b !== e.a && o.u * e.u + o.v * e.v > -0.68)
+      options = n.links.filter((o) => o.b !== e.a && (bus
+        ? o.width>=7.2 && o.speed>=10 && o.u*e.u+o.v*e.v>.84
+        : o.u*e.u+o.v*e.v>-.68))
     if (!options.length) {
       route.span(e, e.length, lane(e))
       break
@@ -316,12 +346,14 @@ export function drive(first: Edge, random: () => number) {
         if (o.u * e.u + o.v * e.v + o.speed * 0.03 > next.u * e.u + next.v * e.v + next.speed * 0.03)
           next = o
       }
-    const inset = Math.min(6, e.length * 0.42, next.length * 0.42)
+    const inset = Math.min(bus?12:6, e.length * 0.42, next.length * 0.42)
     const a = along(e, e.length - inset, lane(e)),
       b = along(next, inset, lane(next))
     route.span(e, e.length - inset, lane(e))
     const control = !!n.light || n.links.length > 2
-    const at = route.length + inset - (control ? Math.max(7.4, ...n.links.map((l) => l.width / 2 + 4)) : 0)
+    // Reserve a scooter waiting pocket ahead of the car stop on main approaches.
+    const queue=bus?4:bike?-1.15:n.light&&e.width>=6?3.6:0
+    const at = route.length + inset - (control ? Math.max(7.4, ...n.links.map((l) => l.width / 2 + 4))+queue : 0)
     for (let k = 1; k <= 8; k++) {
       const t = k / 8,
         f = 1 - t,

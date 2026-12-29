@@ -1,8 +1,9 @@
 import * as T from 'three'
 import { Grid, type Point } from './collide'
 import type { Walking } from './walking'
+import {paintLights} from './materials'
 import { Fleet } from './fleet'
-import { Network, loadTiles, dist } from './network'
+import { Network, loadTiles, dist,size } from './network'
 import { Simulation } from './simulation'
 
 export function startTraffic(
@@ -51,7 +52,7 @@ export function startTraffic(
   }
   function visible(p: Point & { lift?: number }) {
     ball.center.set(p.x, floor(p.x, p.y) + (p.lift ?? 0) + 1, -p.y)
-    ball.radius = 3
+    ball.radius = 6.2
     return frustum.intersectsSphere(ball)
   }
   return {
@@ -84,11 +85,12 @@ export function startTraffic(
       const grid = new Grid()
       for (const a of sim.actors) {
         if (dist(a, eye) > 12 || (a.lift ?? 0) > 2) continue
-        if (a.car) grid.box(a.x, a.y, 2.25, 1.12, a.u, a.v)
+        if(a.car)grid.box(a.x,a.y,size(a.model).half,size(a.model).width,a.u,a.v)
         else grid.add([[a.x, a.y]], 0.38)
       }
       walk.layers.set('traffic', grid)
-      fleet.draw(sim.actors, sim.map.lights, sim.clock, eye, floor)
+      paintLights(sim.clock,eye.x,eye.y,q,floor,sim.map.lamps,sim.actors,id=>size(id).half)
+      fleet.draw(sim.actors, sim.map.lights, sim.clock, eye, floor,(x,y)=>walk.surface(x,y,floor))
     },
   }
 }
