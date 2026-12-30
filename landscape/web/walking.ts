@@ -1,9 +1,10 @@
+import { flight, offset } from './steps'
 import type { Furniture } from './props'
 import { Collision, Grid, type Building } from './collide'
 import { unpack } from './world'
 
 type Floor = (x:number,y:number)=>number
-type Approach = {x:number;y:number;u:number;v:number;level:number;run:number;rise:number;count:number}
+type Approach = {x:number;y:number;u:number;v:number;level:number;run:number;rise:number}
 type Target = { d: number; url: string }
 type Footprint = { a: number; b: number; c: number; d: number }
 
@@ -41,8 +42,7 @@ export class Walking extends Collision {
             const grid = new Grid()
             grid.buildings(i * 500, j * 500, b)
             this.approaches.set(key,approaches.map(([x,y,a,level,run,rise])=>({
-              x:x+i*500,y:y+j*500,u:Math.cos(a),v:Math.sin(a),level,run,rise,
-              count:rise/run<.12?1:Math.ceil(rise/.17)
+              x:x+i*500,y:y+j*500,u:Math.cos(a),v:Math.sin(a),level,run,rise
             })))
             this.layers.set(key, grid)
             entry.ready = true
@@ -153,32 +153,26 @@ export class Walking extends Collision {
 
   // The approach starts at the door and points downhill. Match the rendered
   // landing, individual tread tops and ramp lip, including across tile seams.
-  surface(x:number,y:number,ground:Floor,smooth=false,sole=false){
-    let z=ground(x,y)
-    for(let i=Math.floor((x-10)/500);i<=Math.floor((x+10)/500);i++)
-      for(let j=Math.floor((y-10)/500);j<=Math.floor((y+10)/500);j++){
-        const entries=this.approaches.get(`${i}-${j}`)
-        if(!entries)continue
-        for(const a of entries){
-          const dx=x-a.x,dy=y-a.y
-          if(Math.abs(dx)>a.run+1||Math.abs(dy)>a.run+1)continue
-          const d=dx*a.u+dy*a.v,side=Math.abs(dx*a.v-dy*a.u)
-          if(d<0||d>a.run||side>.765)continue
-          if(d<=.7)z=Math.max(z,a.level+.04)
-          if(side>.7)continue
-          // At steep doors the 70 cm landing covers two risers. Transfer weight
-          // to the upper foot over the last stride, keeping sole samples exact.
-          if(!sole&&a.count>1&&d>.7)z=Math.max(z,a.level+.04-(d-.7)*1.18)
-          const u=d/a.run
-          if(a.count===1)z=Math.max(z,a.level-u*(a.rise-.04))
-          else{
-            const k=Math.min(a.count-1,Math.floor(u*a.count))
-            const t=smooth?Math.max(0,u*a.count-.5):k
-            z=Math.max(z,a.level-t*a.rise/a.count)
-          }
-        }
+  surface(x: number, y: number, ground: Floor, smooth = false, sole = false) {
+    let z = ground(x, y)
+    // Ownership follows the building, which can extend well beyond its tile.
+    // Search all prepared neighbours, including flights across a tile boundary.
+    for (const entries of this.approaches.values()) {
+      for (const a of entries) {
+        const dx = x - a.x, dy = y - a.y
+        if (Math.abs(dx) > a.run + 1 || Math.abs(dy) > a.run + 1) continue
+        const d = dx * a.u + dy * a.v, side = Math.abs(dx * a.v - dy * a.u)
+        if (d < -1e-7 || d > a.run || side > 0.765) continue
+        if (side > 0.7 && d > flight(a.run, a.rise).landing) continue
+        z = Math.max(z, a.level - offset(a.run, a.rise, d, smooth && !sole))
       }
+    }
     return z
+  }
+
+  streetKit(key: string, grid: Grid) {
+    this.layers.set('kit:' + key, grid)
+    this.dirty = true
   }
 
   camera(x:number,y:number,ground:Floor,dt:number){

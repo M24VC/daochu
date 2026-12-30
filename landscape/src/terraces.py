@@ -13,9 +13,7 @@ def regrade(z, buildings, lines, water, zone):
     # Relax adjacent benches together. Retain rail and channel elevations and
     # spread grade changes at road shoulders without moving centrelines.
     tf = Affine(5, 0, E - 2.5, 0, 5, N - 2.5)
-    masks = [
-        (l.buffer(width / 2 + 2), 1) for l, k, width, *_ in lines if width >= 1 and k != "rail"
-    ]
+    masks = [(l.buffer(width / 2 + 2), 1) for l, k, width, *_ in lines if width >= 1 and k != "rail"]
     masks.extend((l.buffer(4), 2) for l, k, *_ in lines if k == "rail")
     # Include the support nodes of triangles at the waterline, including
     # channel endpoints between samples. Raster cells are 5 m wide.
@@ -58,6 +56,21 @@ def regrade(z, buildings, lines, water, zone):
         move = sums / np.maximum(weights, 1)
         surface += 0.52 * move + 0.48 * gaussian_filter(move, 1.2)
         surface = np.clip(surface, z - cap, z + cap)
+    # A bank pins the low side. Solve dry-side cuts jointly and carry the
+    # constraint to neighbouring pads, so a cut cannot strand an adjacent shed.
+    for _ in range(6):
+        limit = surface.copy()
+        for ix, inside, weight in sites:
+            v = surface[ix]
+            rim = v[inside]
+            if np.ptp(rim) < 72:
+                continue
+            cut = np.clip(v - rim.min() - 58, 0, 48) * weight
+            limit[ix] = np.minimum(limit[ix], v - cut)
+        delta = surface - limit
+        delta = 0.68 * delta + 0.32 * gaussian_filter(delta, 1.0)
+        delta[fixed == 2] = 0
+        surface = np.maximum(z - cap, surface - delta)
     return np.rint(surface).astype(z.dtype)
 
 
@@ -69,9 +82,7 @@ def approaches(buildings, lines, water, zone, decor, z, groups):
     ]
     net = sh.STRtree([l for l, w in roads])
     footprints = [p for p, *_ in buildings]
-    blocked = (
-        footprints + water + [zone] + [l.buffer(w / 2 + 0.12) for l, k, w, b, *_ in lines if not b]
-    )
+    blocked = footprints + water + [zone] + [l.buffer(w / 2 + 0.12) for l, k, w, b, *_ in lines if not b]
     for (i, j), items in decor.items():
         blocked.extend(
             Point(E + i * S + x, N + j * S + y).buffer(3 if kind in (2, 3, 11) else 1.3)
@@ -87,10 +98,7 @@ def approaches(buildings, lines, water, zone, decor, z, groups):
         i, j, floor = where[key]
         pts = p.exterior.coords
         choices = []
-        if (
-            floor - z[round((p.centroid.y - N) / 5), round((p.centroid.x - E) / 5)] / 20 < 0.13
-            and p.area < 110
-        ):
+        if floor - z[round((p.centroid.y - N) / 5), round((p.centroid.x - E) / 5)] / 20 < 0.13 and p.area < 110:
             continue
         for edge, (a, b) in enumerate(zip(pts, pts[1:])):
             length = math.dist(a, b)
@@ -102,9 +110,7 @@ def approaches(buildings, lines, water, zone, decor, z, groups):
             road, width = roads[net.nearest(mid)]
             count = max(1, round(length / (5 if edge in opt.get("fronts", []) else 3.5)))
             for slot in sorted(range(count), key=lambda v: abs(v + 0.5 - count / 2))[:5]:
-                x, y = (
-                    LineString([a, b]).interpolate((slot + 0.5) / count, normalized=True).coords[0]
-                )
+                x, y = LineString([a, b]).interpolate((slot + 0.5) / count, normalized=True).coords[0]
                 q = road.interpolate(road.project(Point(x, y)))
                 length2 = math.hypot(q.x - x, q.y - y)
                 run = length2 - width / 2 - 0.55
