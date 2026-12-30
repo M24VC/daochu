@@ -108,7 +108,8 @@ function warm(id: County) {
   if (!area || warmed.has(area.path)) return
   warmed.add(area.path)
   void index(area.path)
-    .then(() => fetch(area.path + 'horizon.bin'))
+    .then(() => fetch(area.path + 'horizon.bin', {priority: 'low'}))
+    .then((response) => response.arrayBuffer())
     .catch(() => warmed.delete(area.path))
 }
 function enter(id: County, lat?: number, lon?: number) {
