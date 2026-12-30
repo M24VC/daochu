@@ -11,6 +11,7 @@
 | [Qian Shi 等，東亞建物](https://doi.org/10.5281/zenodo.8174931) | Overture 建物的上游來源 | CC BY 4.0 |
 | © [ESA WorldCover project 2021](https://esa-worldcover.org/)，含修改過的 Copernicus Sentinel 資料 | 地表分類 | CC BY 4.0 |
 | 內政部 20 公尺網格數值地形模型（2003 至 2006 年） | 地形 | 政府資料開放授權條款第 1 版 |
+| 苗栗縣政府[門牌座標資料](https://data.gov.tw/dataset/178083)，經 OpenAddresses、Overture 發布 | 只用網格統計判斷哪裡可能有房子，不含原始門牌 | [政府資料開放授權條款第 1 版](https://data.gov.tw/license) |
 | © DLR，[World Settlement Footprint 3D](https://geoservice.dlr.de/web/datasets/wsf_3d) V02 | 推估建物高度 | CC BY 4.0 |
 | EGM2008（NGA） | 大地起伏 | 公有領域 |
 
@@ -36,6 +37,7 @@
 | [Qian Shi et al., East Asian buildings](https://doi.org/10.5281/zenodo.8174931) | Upstream source of Overture buildings | CC BY 4.0 |
 | © [ESA WorldCover project 2021](https://esa-worldcover.org/), contains modified Copernicus Sentinel data | Land cover | CC BY 4.0 |
 | Taiwan Ministry of the Interior 20 m digital terrain model (2003–2006) | Terrain | Open Government Data License, version 1.0 |
+| Miaoli County Government [address points](https://data.gov.tw/dataset/178083), via OpenAddresses and Overture | Gridded counts used to estimate where buildings may stand. No original addresses are included | [Open Government Data License, version 1.0](https://data.gov.tw/license) |
 | © DLR, [World Settlement Footprint 3D](https://geoservice.dlr.de/web/datasets/wsf_3d) V02 | Building height estimates | CC BY 4.0 |
 | EGM2008 (NGA) | Geoid undulation | Public domain |
 
