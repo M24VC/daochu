@@ -1,6 +1,7 @@
 """Build only regional data. All visible meshes are made at runtime."""
 
 from common import *
+from streetside import place
 from dressing import assets, plan, make_yards
 from lowland import scatter
 from terraces import approaches, regrade
@@ -74,13 +75,30 @@ def ground(buildings, lines, land, water, zone):
         mask = sh.contains_xy(p, grid[0][v, u], grid[1][v, u])
         flat[v, u][mask] = h[j, i]
     h = gaussian_filter(np.where(road, hf, flat), 0.58)
+    # Give wide factory floors a narrow shoulder at the edge of their pad.
+    # This samples the same level on both sides of walls between DTM nodes.
+    banks = sh.STRtree(water)
+    rim = burn([
+        (p.buffer(2.2), 1) for p, _, ty, *_ in buildings
+        if ty == "factory" and p.area >= 500 and banks.query(p, predicate="dwithin", distance=12).size
+    ])
     wet = burn([(p, 1) for p in water]).astype(bool)
     cover[wet] = 80
     # Reduce steep banks inside wide water polygons, keeping upstream/downstream gradients.
     channel = gaussian_filter(minimum_filter(h, 7), 2.4) - 0.75
     bed = np.maximum(h - 3.5, channel)
     blend = gaussian_filter(wet.astype(float), 0.72)
+    # Plan existing roadside furniture on the approach grade before local pad cuts.
+    approach_z = np.rint((h * (1 - blend) + blend * bed) * 20).astype("<i4")
+    # Do not drag a dry foundation down when smoothing an adjacent river bed.
+    # The 5 m triangle crossing a bank may support a dry wall even if its
+    # opposite vertex is wet. Taper the synthetic channel incision there.
+    from scipy.ndimage import distance_transform_edt
+    distance, nearest = distance_transform_edt(pad == 0, return_indices=True)
+    blend *= np.clip((distance - 1.5) / 1.5, 0, 1)
     h = h * (1 - blend) + blend * bed
+    edge = (rim > 0) & (pad == 0) & ~wet & ~road & (distance <= 1.5)
+    h[edge] += np.clip(flat[tuple(nearest[:, edge])] - h[edge], -1.6, 1.6)
     tree_block = burn(
         [(p.buffer(2), 1) for p, *_ in buildings]
         + [(l.buffer(w / 2 + 2), 1) for l, k, w, *_ in lines]
@@ -90,7 +108,7 @@ def ground(buildings, lines, land, water, zone):
     )
     cover[(pad > 0) & ~wet] = 50
     heights = np.rint(h * 20).astype("<i4")
-    return heights, cover, tree_block
+    return heights, cover, tree_block, approach_z
 
 
 def view(line, t=0.5, alt=1.65, pitch=0):
@@ -271,7 +289,7 @@ def make(pilot=False, refresh=True):
         collect()
     with open(PREPARED, "rb") as f:
         buildings, lines, land, water, props, zone, stats = pickle.load(f)
-    zs, cover, block = ground(buildings, lines, land, water, zone)
+    zs, cover, block, approach_z = ground(buildings, lines, land, water, zone)
     tiles = (
         [t[:2] for t in stats["pilots"]]
         if pilot
@@ -280,7 +298,7 @@ def make(pilot=False, refresh=True):
     out = OUT / ("pilot" if pilot else "region")
     out.mkdir(exist_ok=True)
     assets()
-    props_by_tile, junctions = plan(buildings, lines, water, zone, props, cover, zs, tiles)
+    props_by_tile, junctions = plan(buildings, lines, water, zone, props, cover, approach_z, tiles)
     zs = bench_sites(zs, buildings, lines, water, props_by_tile, (E, N), S)
     zs = regrade(zs, buildings, lines, water, zone)
     yards = make_yards(buildings, cover, lines, land, water)
@@ -349,6 +367,7 @@ def make(pilot=False, refresh=True):
         active.append(ident)
     accesses = approaches(buildings, lines, water, zone, props_by_tile, zs, groups)
     roots = scatter(buildings, lines, water, zone, props_by_tile, cover, zs, yards, accesses)
+    placed = place(groups, lines, water, zone, props_by_tile, junctions, accesses, roots, props, zs, yards)
     elevated = [p.buffer(0.02) for p, *_, features in buildings if "deck" in features]
     embedded = {
         k
@@ -425,6 +444,7 @@ def make(pilot=False, refresh=True):
                 decor=props_by_tile[i, j],
                 joins=junctions[i, j],
                 mouths=culverts[i, j],
+                streetKit=placed[i, j],
             ),
         )
         dig.update(path.read_bytes())
@@ -491,6 +511,7 @@ def make(pilot=False, refresh=True):
         ("terrain", "MOI DTM", "2003–2006", "derived"),
         ("surface", "WorldCover, OSM, Overture", "2021 / " + C["snapshot"], "derived"),
         ("roads", "OSM", C["snapshot"], "derived"),
+        ("banks", "OSM river without width / building setbacks", C["snapshot"], "estimated"),
         ("water", "OSM", C["snapshot"], "derived"),
         ("appearance", "daochu", C["snapshot"], "estimated"),
         ("frontage", "OSM / Overture / land use", C["snapshot"], "estimated"),
@@ -504,6 +525,7 @@ def make(pilot=False, refresh=True):
         ("joins", "shared OSM nodes", C["snapshot"], "estimated"),
         ("approaches", "DTM, facade and road clearance", C["snapshot"], "estimated"),
         ("foundation", "terrain and footprint perimeter", C["snapshot"], "estimated"),
+        ("streetKit", "M24VC streetside / setbacks", "2026-12-29", "estimated"),
         ("mouths", "OSM waterway tunnel endpoints", C["snapshot"], "estimated"),
     ]:
         manifest["layers"][k] = dict(

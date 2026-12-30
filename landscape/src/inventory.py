@@ -85,6 +85,7 @@ def collect():
     lines = []
     build = []
     water = []
+    estimated_rivers = []
     counts = Counter()
     osm_h = {}
     for i, t, pts in extra():
@@ -140,6 +141,10 @@ def collect():
                 for poly in parts(g):
                     water.append(poly)
                 for l in parts(g, LineString):
+                    if not width and t.get("waterway") == "river":
+                        estimated_rivers.append((len(water), l))
+                        water.append(l.buffer(16, quad_segs=3))
+                        continue
                     water.append(
                         l.buffer(
                             width
@@ -217,6 +222,20 @@ def collect():
         pair_median=round(float(np.median(match)), 2) if match else None,
     )
     records = [build[j] for j in keep]
+    # Only constrain inferred river banks. Keep surveyed polygons and the wet
+    # centreline intact. Reserve dry ground where the centreline permits it.
+    for slot, line in reversed(estimated_rivers):
+        band = water[slot]
+        cuts = []
+        for j in tree.query(band, predicate="dwithin", distance=6):
+            if j not in seen:
+                continue
+            p = build[j][0]
+            gap = line.distance(p)
+            if gap > 1:
+                cuts.append(p.buffer(min(6, gap - 0.9), quad_segs=3))
+        if cuts:
+            water[slot : slot + 1] = parts(band.difference(sh.union_all(cuts)))
     before = set()
     old_rail = set()
     old_service = Counter()

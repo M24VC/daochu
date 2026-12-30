@@ -1,3 +1,4 @@
+import { flight, offset } from './steps'
 import { roadMask } from './roadMask'
 import earcut from 'earcut'
 import { unpack, hash, height, colors } from './world'
@@ -290,6 +291,18 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       ty === 'factory' ? '#9b9d9c' : ty === 'farm' ? '#9b805e' : seed % 6 === 0 ? '#cb5440' : '#cececa'
     ctx.stroke()
   }
+  const signs = new Map<string, Map<number, boolean>>(),
+    roofTank = new Set<number>()
+  for (const [, , , level, , , , owner, edge, slot] of r.streetKit || []) {
+    if (owner < 0) continue
+    if (edge < 0) {
+      if (edge === -2) roofTank.add(owner)
+      continue
+    }
+    const key = owner + '-' + edge
+    if (!signs.has(key)) signs.set(key, new Map())
+    signs.get(key)!.set(slot, level - r.b[owner][8] / 20 > 4)
+  }
   for (const [id, ty, H, f, seed, how, shared, rings, base, options = {}] of r.b) {
     b.owner = meta.length
     b.cladding = ty === 'factory' ? 13 + (seed % 2) : ty === 'school' ? 8 : 8 + (seed % 5)
@@ -363,17 +376,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               dy = Y - y,
               len = Math.hypot(dx, dy)
             if (len > 0.15)
-              b.box(
-                (x + X) / 2,
-                (y + Y) / 2,
-                floor - 0.16,
-                len,
-                0.125,
-                0.16,
-                0xbab6ab,
-                dx / len,
-                dy / len,
-              )
+              b.box((x + X) / 2, (y + Y) / 2, floor - 0.16, len, 0.125, 0.16, 0xbab6ab, dx / len, dy / len)
           }
         }
       }
@@ -419,9 +422,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
                         ? 14
                         : 3
             const tint =
-              ty === 'town' && count > 1
-                ? [colour, 0xc6beb1, 0x9aafa8, 0xe0caac][Math.floor(k * 4)]
-                : colour
+              ty === 'town' && count > 1 ? [colour, 0xc6beb1, 0x9aafa8, 0xe0caac][Math.floor(k * 4)] : colour
             b.face(
               point(left, floor),
               point(right, floor),
@@ -463,16 +464,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         // Break long fronts into structural bays. Keep an identical exterior outline at all LODs.
         const wallBand = (bottom: number, top: number, style: number, levels: number) => {
           if (plain || units < 3 || school || temple || lod === 2) {
-            b.face(
-              at(0, bottom),
-              at(len, bottom),
-              at(len, top),
-              at(0, top),
-              colour,
-              style,
-              units,
-              levels,
-            )
+            b.face(at(0, bottom), at(len, bottom), at(len, top), at(0, top), colour, style, units, levels)
             return
           }
           const run = 2 + ((seed >>> 3) % 3),
@@ -550,17 +542,21 @@ function tile(r: any, lod: number, q: number[], forest: number) {
           b.box(...at(len * 0.48, floor + H * 0.59), len * 0.66, 2, 0.18, 0x688999, dx, dy)
           for (let a = 2; a < len; a += 5) b.box(...at(a, floor), 0.16, 0.34, H, 0x87928f, dx, dy)
         }
-        const bays = ring === outer ? row.get(i / 2) : undefined
+        const shops = ring === outer ? signs.get(b.owner + '-' + i / 2) : undefined
+        const bays =
+          ring === outer
+            ? (row.get(i / 2) ?? (shops ? Math.max(1, Math.round(len / 5)) : undefined))
+            : undefined
         if (bays && !plain) {
           const step = len / bays,
             dir = signed > 0 ? 1 : -1,
             first = ceiling || floor
           const storeys = Math.max(1, f - (ceiling ? 1 : 0)),
             baseLevel = (roof - first) / storeys
-          const palette = [
-            0xfff4e0, 0xdbd9ce, 0xffffff, 0xb8dcce, 0xa1bcbd, 0xbecad2, 0xf1f3f1, 0xd3b296,
-          ]
+          const palette = [0xfff4e0, 0xdbd9ce, 0xffffff, 0xb8dcce, 0xa1bcbd, 0xbecad2, 0xf1f3f1, 0xd3b296]
           for (let n = 0; n < bays; n++) {
+            const sign = shops?.has(n),
+              blade = shops?.get(n)
             const u = n * step,
               v = u + step,
               mid = (u + v) / 2,
@@ -576,21 +572,52 @@ function tile(r: any, lod: number, q: number[], forest: number) {
             const top = roof + (0.18 + 0.48 * hash(n + 2, seed + i)),
               balcony = vary > 0.46
             const floorEnd = storeys === 1 ? roof : first + baseLevel
+            const lintel = sign && !blade ? Math.min(floor + 2.54, floorEnd - 0.58) : floorEnd
+            const sill = sign && !blade ? Math.max(floor + 3.56, floorEnd) : floorEnd
+            if (lintel < sill) b.face(at(u, lintel), at(v, lintel), at(v, sill), at(u, sill), wallTone)
+            if (sign) {
+              // Shallow wall anchors bridge the 4 mm setback to the fixing plate.
+              const hanger = blade ? u + 0.34 : mid
+              for (const side of [-1, 1])
+                b.box(
+                  ...atOffset(
+                    hanger + (blade ? 0 : side * 0.46),
+                    blade ? floor + 4.4 + side * 0.4 : floor + Math.min(3.1, baseLevel - 0.16),
+                    0.005,
+                  ),
+                  0.09,
+                  0.01,
+                  0.07,
+                  0x5c6466,
+                  dx,
+                  dy,
+                )
+            }
+            if (blade)
+              b.face(at(u, from), at(u + 0.56, from), at(u + 0.56, roof), at(u, roof), wallTone)
             b.face(
-              at(u, from),
+              at(u + (blade ? 0.56 : 0), from),
               at(v, from),
-              at(v, floorEnd),
-              at(u, floorEnd),
+              at(v, lintel),
+              at(u + (blade ? 0.56 : 0), lintel),
               wallTone,
-              ceiling ? [4, 8, 9, 11][Math.floor(vary * 4)] : vary < 0.53 ? 3 : vary < 0.73 ? 12 : 13,
+              sign
+                ? 3
+                : ceiling
+                  ? [4, 8, 9, 11][Math.floor(vary * 4)]
+                  : vary < 0.53
+                    ? 3
+                    : vary < 0.73
+                      ? 12
+                      : 13,
               1,
             )
             if (storeys > 1)
               b.face(
-                at(u, floorEnd),
-                at(v, floorEnd),
+                at(u + (blade ? 0.56 : 0), sill),
+                at(v, sill),
                 at(v, roof),
-                at(u, roof),
+                at(u + (blade ? 0.56 : 0), roof),
                 wallTone,
                 [1, 2, 7, 8, 9, 10, 11][Math.floor(hash(seed + 42 + i, n + 12) * 7)],
                 vary < 0.4 ? 1 : 2,
@@ -598,7 +625,14 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               )
             b.box(...at(mid, roof), step, 0.21, top - roof, wallTone, dx, dy)
             // A small setback storey creates a stepped roofline with no new parcel, footprint or ID.
-            if (vary > 0.73 && f >= 2 && f <= 5 && how !== 'photo_lv' && how !== 'osm_lv') {
+            if (
+              !roofTank.has(b.owner) &&
+              vary > 0.73 &&
+              f >= 2 &&
+              f <= 5 &&
+              how !== 'photo_lv' &&
+              how !== 'osm_lv'
+            ) {
               const depth = Math.min(3.6, step * 0.74),
                 cx = atOffset(mid, roof, -depth / 2 - 0.26)
               if (fits(rings, cx[0], cx[1], dx, dy, step * 0.46, depth / 2)) {
@@ -608,7 +642,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
                 b.face(a, d, [d[0], d[1], roof + 2.81], [a[0], a[1], roof + 2.81], wallTone, 1)
               }
             }
-            if (lod === 0 && f >= 2 && vary > 0.32 && vary < 0.61) {
+            if (!roofTank.has(b.owner) && lod === 0 && f >= 2 && vary > 0.32 && vary < 0.61) {
               const [tx, tn] = atOffset(mid, roof, -1.4)
               if (fits(rings, tx, tn, dx, dy, 0.65, 0.65)) {
                 const edge = (k: number, v: number): V => [
@@ -630,6 +664,12 @@ function tile(r: any, lod: number, q: number[], forest: number) {
             }
             if (lod === 0) {
               b.box(...atOffset(u + 0.08, from, 0), 0.16, 0.26, roof - from, 0xaaa292, dx, dy)
+              if (sign) {
+                // A narrow drip cap above the lintel. Keep the blade support strip clear.
+                if (!blade)
+                  b.box(...atOffset(mid, floor + 3.55, 0.2), step - 0.28, 0.42, 0.06, awning, dx, dy)
+                continue
+              }
               b.box(...atOffset(mid, floorEnd - 0.22, 0.26), step - 0.08, 0.72, 0.16, awning, dx, dy)
               if (!ceiling && vary > 0.38) {
                 b.box(...atOffset(mid, floorEnd - 0.98, 0.23), step - 0.28, 0.31, 0.66, 0x5c6261, dx, dy)
@@ -648,15 +688,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
                   const level = floor + j * baseLevel
                   b.box(...atOffset(mid, level, 0.34), step - 0.13, 0.94, 0.15, 0xc8bdad, dx, dy)
                   b.box(...atOffset(mid, level + 0.11, 0.77), step - 0.13, 0.1, 0.53, wallTone, dx, dy)
-                  b.box(
-                    ...atOffset(mid, level + 0.92, 0.77),
-                    step - 0.13,
-                    0.075,
-                    0.075,
-                    0x494f51,
-                    dx,
-                    dy,
-                  )
+                  b.box(...atOffset(mid, level + 0.92, 0.77), step - 0.13, 0.075, 0.075, 0x494f51, dx, dy)
                   for (let bar = 0; bar < 8; bar++)
                     b.box(
                       ...atOffset(u + 0.16 + ((step - 0.32) * bar) / 7, level + 0.6, 0.77),
@@ -869,7 +901,16 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         }
       }
     }
-    if (lod < 2 && !tank && !shed && ty !== 'farm' && !temple && ids.length && seed % 3 === 1) {
+    if (
+      lod < 2 &&
+      !tank &&
+      !shed &&
+      ty !== 'farm' &&
+      !temple &&
+      ids.length &&
+      seed % 3 === 1 &&
+      !roofTank.has(b.owner)
+    ) {
       let max = 0,
         cx = 0,
         cy = 0
@@ -923,43 +964,41 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       ctx.lineWidth = 1.53
       ctx.strokeStyle = '#cececa'
       ctx.stroke()
-      const count = rise / run < 0.12 ? 1 : Math.ceil(rise / 0.17)
+      const { count, landing, pitch, step } = flight(run, rise)
       // A projected entrance is only shown where the clear approach actually
       // reaches an outer wall. Its orientation follows that edge exactly.
-      const frame = (
-        u: number,
-        v: number,
-        top: number,
-        d: number,
-        width: number,
-        H: number,
-        col: number,
-      ) => street.box(x + dx * u - dy * v, y + dy * u + dx * v, level + top, d, width, H, col, dx, dy)
+      const frame = (u: number, v: number, top: number, d: number, width: number, H: number, col: number) =>
+        street.box(x + dx * u - dy * v, y + dy * u + dx * v, level + top, d, width, H, col, dx, dy)
       frame(0.075, 0, 0, 0.14, 1.51, 2.37, 0x867965)
       frame(0.16, 0, 0.025, 0.04, 1.29, 2.2, 0x3a4849)
       frame(0.19, 0, 0.18, 0.03, 0.045, 2.04, 0xb8b6a9)
       frame(0.19, 0, 1.78, 0.03, 1.3, 0.045, 0xb8b6a9)
       frame(0.21, 0.105, 0.82, 0.035, 0.055, 0.32, 0xe4d6af)
-      frame(0.35, 0, -0.14, 0.7, 1.53, 0.18, 0xb4ada0)
+      // First drop is the vertical front of the landing. No horizontal face under it.
+      const slab = Math.max(0.2, step + 0.02)
+      frame(landing / 2, 0, -slab, landing, 1.53, slab, 0xb4ada0)
       if (rise > 0.8) {
         for (const side of [-0.69, 0.69]) {
           const bars = Math.ceil(run / 1.5)
-          for (let j = 0; j <= bars; j++)
-            frame((run * j) / bars, side, (-rise * j) / bars, 0.044, 0.044, 0.89, 0x555e5f)
+          for (let j = 0; j <= bars; j++) {
+            const d = landing + ((run - landing) * j) / bars
+            const foot = -offset(run, rise, d) - 0.04
+            frame(d, side, foot, 0.044, 0.044, 0.89 - (rise * j) / bars - foot, 0x555e5f)
+          }
           street.face(
-            point(0, side, level + 0.83),
+            point(landing, side, level + 0.83),
             point(run, side, level - rise + 0.83),
             point(run, side, level - rise + 0.9),
-            point(0, side, level + 0.9),
+            point(landing, side, level + 0.9),
             0x7e8480,
           )
         }
       }
-      for (let k = 0; k < count; k++) {
-        const l = (run * k) / count,
-          r = (run * (k + 1)) / count,
-          top = level - (rise * k) / count,
-          back = count === 1 ? level - rise + 0.04 : top
+      for (let k = count > 1 ? 1 : 0; k < count; k++) {
+        const l = landing + pitch * (count > 1 ? k - 1 : 0),
+          r = l + pitch,
+          top = level - step * k,
+          back = count === 1 ? level - rise : top
         const left = point(l, -0.7, top),
           right = point(l, 0.7, top),
           u = point(r, -0.7, back),
@@ -968,13 +1007,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         const bottom =
           Math.min(h(left[0], left[1]), h(right[0], right[1]), h(u[0], u[1]), h(v[0], v[1]), back) - 0.25
         if (count > 1)
-          street.face(
-            u,
-            v,
-            point(r, 0.7, top - rise / count),
-            point(r, -0.7, top - rise / count),
-            0x84817c,
-          )
+          street.face(u, v, point(r, 0.7, top - rise / count), point(r, -0.7, top - rise / count), 0x84817c)
         for (const sign of [-0.7, 0.7])
           street.face(
             point(l, sign, bottom),
@@ -1058,15 +1091,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         for (let a = 0; a < p.length; a += 2) ctx.lineTo(p[a] / 100, p[a + 1] / 100)
         ctx.lineWidth = pass === 0 ? w + (asphalt ? 0.52 : 0.36) : pass === 1 ? w : 0.19
         ctx.strokeStyle =
-          pass === 0
-            ? '#a4a69d'
-            : pass === 2
-              ? '#ffe6a3'
-              : rail
-                ? '#81776d'
-                : asphalt
-                  ? '#a4a69d'
-                  : '#aa9f89'
+          pass === 0 ? '#a4a69d' : pass === 2 ? '#ffe6a3' : rail ? '#81776d' : asphalt ? '#a4a69d' : '#aa9f89'
         ctx.setLineDash(pass === 2 ? [5, 3] : [])
         ctx.lineDashOffset = -start
         ctx.stroke()
@@ -1091,9 +1116,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
             y,
             h(x, y) +
               k +
-              (bridge
-                ? Math.min(5, Math.max(0, Math.min(dist + s, total - dist - s) * 0.12)) + 0.14
-                : 0),
+              (bridge ? Math.min(5, Math.max(0, Math.min(dist + s, total - dist - s) * 0.12)) + 0.14 : 0),
           ]
         }
         for (let t = 0; t < len; t += 4) {
@@ -1114,8 +1137,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               for (const side of [-1, 1]) {
                 const o = side * (w * 0.5 + 0.08),
                   c = Math.floor(s / 3) % 2 === 0 ? 0xaaa89f : 0x99968c
-                if ([t, (t + end) * 0.5, end].some((a) => crosses(point(a, o, 0), seed, dx, dy)))
-                  continue
+                if ([t, (t + end) * 0.5, end].some((a) => crosses(point(a, o, 0), seed, dx, dy))) continue
                 street.face(
                   point(t, o, -0.14),
                   point(end, o, -0.14),
@@ -1256,15 +1278,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       }
     }
   if (lod < 2) {
-    const mark = (
-      x: number,
-      y: number,
-      a: number,
-      L: number,
-      depth: number,
-      col: number,
-      lift = 0.045,
-    ) => {
+    const mark = (x: number, y: number, a: number, L: number, depth: number, col: number, lift = 0.045) => {
       const dx = Math.cos(a),
         dy = Math.sin(a)
       const v = (u: number, v: number): V => {
@@ -1272,13 +1286,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
           N = y + dy * u + dx * v
         return [X, N, h(X, N) + lift]
       }
-      street.face(
-        v(-L / 2, -depth / 2),
-        v(L / 2, -depth / 2),
-        v(L / 2, depth / 2),
-        v(-L / 2, depth / 2),
-        col,
-      )
+      street.face(v(-L / 2, -depth / 2), v(L / 2, -depth / 2), v(L / 2, depth / 2), v(-L / 2, depth / 2), col)
     }
     if (r.yard && lod === 0) {
       const bays: number[][] = []
@@ -1310,11 +1318,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
                 for (const v of [-2.3, 0, 2.3]) {
                   const X = a + dx * u - dy * v,
                     Y = b + dy * u + dx * v
-                  if (
-                    !free(X, Y) ||
-                    Math.abs(h(X, Y) - h(a, b)) > 0.39 ||
-                    crosses([X, Y, 0], id, dx, dy)
-                  )
+                  if (!free(X, Y) || Math.abs(h(X, Y) - h(a, b)) > 0.39 || crosses([X, Y, 0], id, dx, dy))
                     clear = false
                 }
               if (
@@ -1347,15 +1351,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         const t = (k - (count - 1) * 0.5) * 0.77
         mark(x - dy * t, y + dx * t, a, 2.52, 0.385, 0xeee9d7, 0.065)
       }
-      mark(
-        x + dx * 1.95 - dy * w * 0.245,
-        y + dy * 1.95 + dx * w * 0.245,
-        a,
-        0.33,
-        w * 0.44,
-        0xece9df,
-        0.07,
-      )
+      mark(x + dx * 1.95 - dy * w * 0.245, y + dy * 1.95 + dx * w * 0.245, a, 0.33, w * 0.44, 0xece9df, 0.07)
     }
     // The open water stays outside the tunnel. Recess the dark portal beneath its concrete lintel.
     for (const [x, y, a, radius] of r.mouths || []) {
@@ -1377,20 +1373,8 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         width: number,
         height: number,
         col: number,
-      ) =>
-        street.box(
-          x + u * dx - v * dy,
-          y + u * dy + v * dx,
-          z + base,
-          length,
-          width,
-          height,
-          col,
-          dx,
-          dy,
-        )
-      for (const side of [-1, 1])
-        piece(-0.44, side * (radius + 0.11), -0.25, 2.1, 0.23, H + 0.25, 0x979489)
+      ) => street.box(x + u * dx - v * dy, y + u * dy + v * dx, z + base, length, width, height, col, dx, dy)
+      for (const side of [-1, 1]) piece(-0.44, side * (radius + 0.11), -0.25, 2.1, 0.23, H + 0.25, 0x979489)
       piece(0.49, 0, -0.24, 1.08, radius * 2, H + 0.24, 0x202b2a)
       piece(0.32, 0, H, 1.48, 2 * radius + 0.58, 0.2, 0xb2afa3)
       piece(0.81, 0, H + 0.2, 0.28, 2 * radius + 0.48, 0.22, 0x878578)
@@ -1534,6 +1518,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     trees: new Float32Array(trees),
     lamps,
     decor: r.decor || [],
+    streetKit: r.streetKit || [],
     meta,
   }
 }

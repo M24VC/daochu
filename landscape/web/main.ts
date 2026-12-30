@@ -1,5 +1,6 @@
 import { regionFor, crs } from './regions'
 import { building, t, translate, type Key, type Feature } from './text'
+import { Streetside } from './streetside'
 import { Walking } from './walking'
 import { Player } from './player'
 import { Furniture } from './props'
@@ -171,6 +172,7 @@ const horizon = new T.Mesh(grid, hills)
 scene.add(horizon)
 const furniture = new Furniture()
 const walk = new Walking(W, H)
+const kit = new Streetside(walk)
 const player = new Player(scene)
 // On non-multiplexed connections, avoid a burst of concurrent vegetation
 // downloads competing with the initial terrain tiles. FileLoader and GLTFLoader
@@ -309,6 +311,7 @@ function dispose(group: T.Group) {
   scene.remove(group)
   group.traverse((o: any) => {
     if (o.isPoints) o.geometry.dispose()
+    else if (o.isBatchedMesh) return // streetside releases its geometry and batch textures
     else if (o.isInstancedMesh) o.dispose()
     else if (o.isMesh) {
       o.geometry.dispose()
@@ -414,6 +417,8 @@ function install(t: any) {
     revision: t.revision,
     trees: t.trees,
     decor: t.decor || [],
+    streetKit: t.streetKit,
+    ownerIds: t.meta.map(([id]: [string]) => id),
   })
   walk.street(key, t.x0, t.y0, t.lod === 0 ? t.street.p : undefined)
   if (t.d < 650) furniture.dirty = true
@@ -719,6 +724,7 @@ function frame(now: number) {
     walk.props(furniture)
     perf.peakRefresh = Math.max(perf.peakRefresh, performance.now() - refreshStart)
   }
+  kit.update(cam.position, loaded, night.value, detail ? street : undefined)
   if (flying) player.hide()
   else {
     // Keep the previous frame during a teleport until the destination is safe.

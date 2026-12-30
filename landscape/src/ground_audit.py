@@ -53,21 +53,14 @@ def measure(manifest, tiles, z):
             floor = base / 20
             if not new or "deck" in opt:
                 high = max(
-                    [floor]
-                    + [
-                        terrain(local, x / 100, y / 100)
-                        for r in rings
-                        for x, y in zip(r[::2], r[1::2])
-                    ]
+                    [floor] + [terrain(local, x / 100, y / 100) for r in rings for x, y in zip(r[::2], r[1::2])]
                 )
                 floor = min(floor + 0.7, high)
                 if "deck" in opt:
                     floor = max(opt["deck"], high + opt["clear"])
             rings = opt.get("ground", rings)
             corner = max(
-                terrain(z, 500 * i + x / 100, 500 * j + y / 100)
-                for r in rings
-                for x, y in zip(r[::2], r[1::2])
+                terrain(z, 500 * i + x / 100, 500 * j + y / 100) for r in rings for x, y in zip(r[::2], r[1::2])
             )
             profile = list(wall_profile(z, rings, i * 500, j * 500))
             # Round only below the precision of stored centimetre coordinates.
@@ -92,29 +85,39 @@ def measure(manifest, tiles, z):
 def compare(before, after):
     a = load(before)
     b = load(after)
-    assert (
-        a[0]["bounds"] == b[0]["bounds"]
-        and a[0]["views"] == b[0]["views"]
-        and a[1].keys() == b[1].keys()
-    )
-    counts = {"baseChanged": 0, "ways": 0, "decor": 0}
+    assert a[0]["bounds"] == b[0]["bounds"] and a[0]["views"] == b[0]["views"] and a[1].keys() == b[1].keys()
+    import shapely as sh
+
+    counts = {"banksChanged": 0, "baseChanged": 0, "ways": 0, "decor": 0}
     for key, t in a[1].items():
         other = b[1][key]
-        extra = {"plants", "approaches"}
+        extra = {"plants", "approaches", "streetKit"}
+        # Only contraction of inferred banks is allowed. Ring start order can change on clipping.
+        if t["wet"] != other["wet"]:
+
+            def wet(tile):
+                rings = [[np.reshape(r, (-1, 2)) for r in body] for body in tile["wet"]]
+                return sh.union_all([sh.make_valid(sh.Polygon(r[0], r[1:])) for r in rings])
+
+            assert wet(t).buffer(2).covers(wet(other)) or not other["wet"]
+            counts["banksChanged"] += 1
+        for field in ("block", "cover"):
+            old, new = [np.frombuffer(tile[field], np.uint8) for tile in (t, other)]
+            if field == "cover":
+                assert (old[old != new] == 80).all()
+            else:
+                assert ((old | new) == old).all()
         assert t.keys() - extra == other.keys() - extra
         assert extra <= other.keys() and len(other["plants"]) % 6 == 0
         assert all(len(v) == 7 and 0 < v[4] <= v[6] and v[5] > 0 for v in other["approaches"])
-        for field in t.keys() - extra - {"yard", "z", "b"}:
+        for field in t.keys() - extra - {"yard", "z", "b", "wet", "block", "cover"}:
             assert t[field] == other[field], (key, field)
         for k in ("ways", "decor"):
             counts[k] += len(t[k])
         assert len(t["b"]) == len(other["b"])
         for l, r in zip(t["b"], other["b"]):
             assert (
-                len(l) == len(r) == 10
-                and l[:8] == r[:8]
-                and l[9] == r[9]
-                and type(l[8]) is type(r[8]) is int
+                len(l) == len(r) == 10 and l[:8] == r[:8] and l[9] == r[9] and type(l[8]) is type(r[8]) is int
             )
             counts["baseChanged"] += int(l[8] != r[8])
     return dict(before=measure(*a), after=measure(*b), tiles=len(b[1]), **counts)
