@@ -14,8 +14,10 @@ export function startTraffic(
   walk: Walking,
   night: T.IUniform<number>,
   fail: (error: unknown) => void,
+  prepare: (group: T.Object3D) => Promise<void>,
 ) {
-  const fleet = new Fleet(scene),
+  const group = new T.Group()
+  const fleet = new Fleet(group),
     frustum = new T.Frustum(),
     matrix = new T.Matrix4(),
     ball = new T.Sphere()
@@ -26,8 +28,9 @@ export function startTraffic(
     request = 0,
     last = { x: Infinity, y: Infinity }
   fleet
-    .load(night, fail)
+    .load(night, fail, prepare)
     .then(() => {
+      scene.add(group)
       ready = true
     })
     .catch(fail)
@@ -41,9 +44,9 @@ export function startTraffic(
       token = ++request
     for (let a = i - 1; a <= i + 1; a++)
       for (let b = j - 1; b <= j + 1; b++) if (available.has(`${a}-${b}`)) keys.push(`${a}-${b}`)
-    loadTiles(base, keys)
+    loadTiles(base, keys, fail)
       .then((data) => {
-        if (request !== token) return
+        if (request !== token || !data.length) return
         const net = new Network(data)
         if (sim) sim.replace(net)
         else sim = new Simulation(net)

@@ -121,8 +121,12 @@ export class Path {
   }
 }
 
-export async function loadTiles(base: string, keys: string[]) {
-  return Promise.all(keys.map((key) => unpack(base + key + '.bin') as Promise<Tile>))
+export async function loadTiles(base: string, keys: string[], fail?: (e: unknown) => void) {
+  const tiles = await Promise.all(keys.map(async key => {
+    try { return await unpack(base + key + '.bin') as Tile }
+    catch (error) { if (!fail) throw error; fail(error) }
+  }))
+  return tiles.filter((tile): tile is Tile => !!tile)
 }
 
 // Keep each original way vertex once. Adjacent tiles have 25 m of overlap;

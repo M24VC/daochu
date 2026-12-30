@@ -1,8 +1,36 @@
 import { decode } from '@msgpack/msgpack'
-async function read(path: string) {
-  const r = await fetch(path)
-  if (!r.ok) throw new Error(path + ' ' + r.status)
-  return decode(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+// Share compressed bytes between drawing workers, walkability and traffic.
+// Keep only a bounded working set, including requests still in flight.
+const cache = new Map<string, Promise<Blob>>()
+export function compressed(path: string) {
+  const hit = cache.get(path)
+  if (hit) {
+    cache.delete(path)
+    cache.set(path, hit)
+    return hit
+  }
+  const request = retry(async () => {
+    const r = await fetch(path, { signal: AbortSignal.timeout(12000) })
+    if (!r.ok) throw Error(path + ' ' + r.status)
+    return r.blob()
+  })
+  if (!path.startsWith('blob:')) {
+    cache.set(path, request)
+    if (cache.size > 112) cache.delete(cache.keys().next().value!)
+  }
+  return request
+}
+async function read(path: string, attempts = 2): Promise<unknown> {
+  const body = await compressed(path)
+  try {
+    return decode(
+      await new Response(body.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
+    )
+  } catch (error) {
+    cache.delete(path)
+    if (attempts) return read(path, attempts - 1)
+    throw error
+  }
 }
 // 連線偶爾會中斷，重試兩次，否則畫面會缺一塊或停住。
 export async function retry<R>(load: () => Promise<R>): Promise<R> {
@@ -15,10 +43,10 @@ export async function retry<R>(load: () => Promise<R>): Promise<R> {
   }
   return load()
 }
-export const unpack = (path: string): Promise<any> => retry(() => read(path))
+export const unpack = (path: string): Promise<any> => read(path)
 export const json = (path: string | URL): Promise<any> =>
   retry(async () => {
-    const r = await fetch(path)
+    const r = await fetch(path, { signal: AbortSignal.timeout(12000) })
     if (!r.ok) throw new Error(path + ' ' + r.status)
     return r.json()
   })

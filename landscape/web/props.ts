@@ -1,7 +1,8 @@
+import { bitmap, model, slot } from './models'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { height, json, retry } from './world'
+import { height, json } from './world'
 import { lowland, night, regionSize } from './materials'
 
 // All scene tiles share one set of meshes per asset/LOD. Keep masked foliage and flat colours separate.
@@ -41,10 +42,7 @@ function pack(root: T.Group, limit: number, level: number) {
     chunks.push(g)
   })
   if (chunks.length)
-    install(
-      mergeGeometries(chunks)!,
-      new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
-    )
+    install(mergeGeometries(chunks)!, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
   return { parts, n: 0, limit }
 }
 // 網站可能放在子路徑，不能用根目錄網址。
@@ -57,7 +55,15 @@ manager.addHandler(
   /\.webp$/i,
   Object.assign(new T.TextureLoader(), {
     load(url: string, ok: (map: T.Texture) => void, _progress: unknown, fail: (e: unknown) => void) {
-      if (!maps.has(url)) maps.set(url, new T.TextureLoader().loadAsync(url))
+      if (!maps.has(url))
+        maps.set(
+          url,
+          bitmap(url).then((image) => {
+            const map = new T.Texture(image)
+            map.needsUpdate = true
+            return map
+          }),
+        )
       maps.get(url)!.then(ok, fail)
     },
   }),
@@ -177,7 +183,7 @@ export class Furniture {
   last = new T.Vector3(1e6, 1e6, 1e6)
   dirty = true
   ready = false
-  async open(scene: T.Scene, fail: (error: unknown) => void) {
+  async open(scene: T.Scene, fail: (error: unknown) => void, prepare: (group: T.Group) => Promise<void>) {
     const { models } = await json(shared + 'manifest.json')
     const requests: number[][] = []
     for (const lod of [0, 1, 2]) {
@@ -189,31 +195,28 @@ export class Furniture {
         const [id, lod] = requests.shift()!,
           m = lowland.models[id - PLANT]
         try {
-          const batch = m
-            ? vegetation((await retry(() => plants.loadAsync(shared + m.lods[lod].path))).scene, m, lod)
-            : pack((await retry(() => loader.loadAsync(`${shared}${id}-${lod}.glb`))).scene, 340, lod)
+          await slot()
+          const gltf = m ? await model(plants, m.lods[lod].path) : await model(loader, `${id}-${lod}.glb`)
+          await slot()
+          const batch = m ? vegetation(gltf.scene, m, lod) : pack(gltf.scene, 340, lod)
+          const group = new T.Group()
+          for (const part of batch.parts) group.add(part)
+          await prepare(group)
+          await slot()
           this.sets.set(id * 3 + lod, batch)
-          for (const part of batch.parts) scene.add(part)
+          scene.add(group)
+          this.dirty = true
         } catch (e) {
           // 少一種模型仍要能走動，不要讓整頁停住。
           fail(e)
         }
       }
     }
-    await Promise.all(Array.from({ length: 8 }, next))
+    await Promise.all(Array.from({ length: 3 }, next))
     this.ready = true
     this.dirty = true
   }
-  place(
-    id: number,
-    lod: number,
-    x: number,
-    y: number,
-    z: number,
-    angle: number,
-    size: number,
-    c: number,
-  ) {
+  place(id: number, lod: number, x: number, y: number, z: number, angle: number, size: number, c: number) {
     const set = this.sets.get(id * 3 + lod)
     if (!set || set.n >= set.limit) return
     dummy.rotation.y = angle
@@ -244,7 +247,7 @@ export class Furniture {
     if (r > mid * scale * 0.89 - 1) this.place(PLANT + i, 2, x, y, z, yaw, scale, shade)
   }
   update(cam: T.Vector3, items: Map<string, any>, hidden?: (x: number, y: number) => boolean) {
-    if (!this.ready) return false
+    if (!this.sets.size) return false
     if (!this.dirty && this.last.distanceToSquared(cam) < 0.9025) return false
     this.last.copy(cam)
     this.dirty = false
