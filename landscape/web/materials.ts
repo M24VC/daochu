@@ -458,6 +458,7 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
         '#include <map_fragment>',
         `
    if(gp.x>=cut.x && gp.x<=cut.z && -gp.y>=cut.y && -gp.y<=cut.w)discard;
+   if(textureLod(map,vMapUv,0.).a<.5) discard;
    vec3 tag=texture2D(map,vMapUv).rgb;float stain=texture2D(grain,gp*.0019).r-.5;
    float speck=texture2D(grain,gp*.016).r-.5;float haze=texture2D(grain,gp*.00029).r-.5;
    vec3 result=tag;float dist=length(vViewPosition);vec2 p=gp+vec2(.18*stain,.12*stain);

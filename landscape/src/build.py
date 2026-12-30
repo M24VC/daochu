@@ -302,11 +302,18 @@ def make(pilot=False, refresh=True):
     props_by_tile, junctions = plan(buildings, lines, water, zone, props, cover, approach_z, tiles)
     zs = bench_sites(zs, measured, lines, water, props_by_tile, (E, N), S)
     zs = regrade(zs, measured, lines, water, zone)
-    from infill import supported
+    from infill import supported, screening
+    from underpasses import profiles, facilities
+    surface_lines = lines.copy()
+    passages, corridors, flows = profiles(zone,zs,surface_lines)
+    reject=screening(buildings,lines,land,list(facilities()),corridors)
+    restricted=sh.union_all([zone,*corridors])
     from collections import Counter
-    accepted = [r for r in buildings if supported(r,zs)]
+    stable = [r for r in buildings if supported(r,zs)]
+    accepted = [r for r in stable if reject(r) is None]
+    stats['review_rejected'] = len(stable)-len(accepted)
     if len(accepted) != len(buildings):
-        stats["slope_rejected"] = len(buildings) - len(accepted)
+        stats["slope_rejected"] = len(buildings) - len(stable)
         buildings = accepted
         stats.update(heights=dict(Counter(b[6] for b in buildings)), types=dict(Counter(b[2] for b in buildings)),
                      sources=dict(Counter(b[1].split("-")[2] for b in buildings)),
@@ -316,10 +323,14 @@ def make(pilot=False, refresh=True):
         save(WORK / "inventory.json", stats)
         with PREPARED.open("wb") as f:
             pickle.dump((buildings, lines, land, water, props, zone, stats), f)
+    from plazas import plazas
+    paved, islands = plazas(surface_lines,land,buildings,restricted)
+    furnishing_zone = sh.union_all([restricted,*islands])
+    props_by_tile, junctions = plan(buildings, lines, water, furnishing_zone, props, cover, approach_z, tiles)
     yards = make_yards(buildings, cover, lines, land, water)
     culverts = mouths(water, lines, buildings, zone)
     groups = {(i, j): [] for i, j in tiles}
-    bins = sh.STRtree([l[0] for l in lines])
+    bins = sh.STRtree([l[0] for l in surface_lines])
     active = []
     for p, ident, ty, h, lv, seed, how, shared, features in buildings:
         x, y = p.representative_point().coords[0]
@@ -380,9 +391,9 @@ def make(pilot=False, refresh=True):
             ]
         )
         active.append(ident)
-    accesses = approaches(buildings, lines, water, zone, props_by_tile, zs, groups)
-    roots = scatter(buildings, lines, water, zone, props_by_tile, cover, zs, yards, accesses)
-    placed = place(groups, lines, water, zone, props_by_tile, junctions, accesses, roots, props, zs, yards)
+    accesses = approaches(buildings, lines, water, restricted, props_by_tile, zs, groups)
+    roots = scatter(buildings, lines, water, restricted, props_by_tile, cover, zs, yards, accesses, paved, islands)
+    placed = place(groups, lines, water, furnishing_zone, props_by_tile, junctions, accesses, roots, props, zs, yards)
     elevated = [p.buffer(0.02) for p, *_, features in buildings if "deck" in features]
     embedded = {
         k
@@ -399,7 +410,7 @@ def make(pilot=False, refresh=True):
         box = sh.box(x - 25, y - 25, x + S + 25, y + S + 25)
         ways = []
         for k in sorted(bins.query(box, predicate="intersects")):
-            l, ty, w, b, lanes, key = lines[k]
+            l, ty, w, b, lanes, key = surface_lines[k]
             for part in parts(l.intersection(box), LineString):
                 pts = [
                     c for a, d in part.coords for c in (round((a - x) * 100), round((d - y) * 100))
@@ -450,6 +461,10 @@ def make(pilot=False, refresh=True):
                 cover=cover[idx].tobytes(),
                 block=np.packbits(block[idx].ravel()).tobytes(),
                 ways=ways,
+                paving=[[encode(p.exterior)]+[encode(r) for r in p.interiors] for p in paved if p.intersects(box)],
+                islands=[encode(p.exterior) for p in islands if p.intersects(box)],
+                oneWay={str(r[5]):flows[r[5]] for r in ways if flows.get(r[5])},
+                passages=[rec for hull,rec in passages if hull.intersects(box)],
                 wet=wet,
                 b=groups[i, j],
                 points=local,
@@ -528,9 +543,12 @@ def make(pilot=False, refresh=True):
         ("roads", "OSM", C["snapshot"], "derived"),
         ("banks", "OSM river without width / building setbacks", C["snapshot"], "estimated"),
         ("water", "OSM", C["snapshot"], "derived"),
+        ("passages", "OSM tunnel/layer + estimated depth and portals", C["snapshot"], "estimated"),
+        ("markings", "OSM oneway, lanes, width and road class", C["snapshot"], "estimated"),
         ("infill", "roads, neighbouring buildings and land cover", C["snapshot"], "estimated"),
         ("arcade", "frontage and road clearance", C["snapshot"], "estimated"),
-        ("parking", "OSM parking areas", C["snapshot"], "estimated"),
+        ("islands", "OSM lane insets, kerbs and planting", C["snapshot"], "estimated"),
+        ("parking", "OSM and Overture parking areas, terminal aprons", C["snapshot"], "estimated"),
         ("appearance", "daochu", C["snapshot"], "estimated"),
         ("frontage", "OSM / Overture / land use", C["snapshot"], "estimated"),
         ("clearance", "OSM", C["snapshot"], "estimated"),

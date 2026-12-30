@@ -266,103 +266,42 @@ def rows(buildings, lines, land, water, zone, cover, road_tags):
                             parcel(*args)
     for args in segments:
         parcel(*args)
-    added.extend(back_lots(buildings + added, lines, land, water, zone, cover))
     return added
 
 
-# Courtyards and inner lanes without an explicit road segment. Support must
-# come from occupied neighbourhood cells that no frontage has accounted for.
-def back_lots(buildings, lines, land, water, zone, cover):
-    cells = sites()
-    if cells is None or not buildings:
-        return []
-    blocks = [r[0] for r in buildings]
-    tree = sh.STRtree(blocks)
-    street = [l for l, k, w, b, *_ in lines if k in STREETS and not b]
-    if not street:
-        return []
-    roads = sh.STRtree(street)
-    avoid = sh.STRtree(exclusions(lines, land, water, zone, cover))
-    q = cells.geometries
-    missing = q[sh.distance(q, tree.geometries.take(tree.nearest(q))) > 2.2]
-    near = sh.STRtree(missing)
-    placed = []
-    occupied = []
-    density = gaussian_filter((cover == 50).astype(float), 4)
-    for pt in missing:
-        x, y = pt.x, pt.y
-        i, j = int((x - E) // 10), int((y - N) // 10)
-        if not (0 <= i < cover.shape[1] and 0 <= j < cover.shape[0]) or density[j, i] < 0.65:
-            continue
-        if avoid.query(pt, predicate="intersects").size:
-            continue
-        if occupied and any(t.distance(pt) < 1.6 for t in occupied):
-            continue
-        line = street[roads.nearest(pt)]
-        if line.distance(pt) > 45:
-            continue
-        close = tree.query(pt, predicate="dwithin", distance=31)
-        close = sorted(
-            (k for k in close if buildings[k][2] == "town"), key=lambda k: (blocks[k].distance(pt), k)
-        )
-        if len(close) < 2:
-            continue
-        s = line.project(pt)
-        a = line.interpolate(max(0, s - 5))
-        b = line.interpolate(min(line.length, s + 5))
-        vec = np.array([b.x - a.x, b.y - a.y])
-        length = np.linalg.norm(vec)
-        if length < 1:
-            continue
-        u = vec / length
-        v = np.array([-u[1], u[0]])
-        cluster = near.query(pt, predicate="dwithin", distance=10)
-        center = sh.get_coordinates(near.geometries.take(cluster)).mean(axis=0)
-        dim = np.clip(5 + len(cluster) * 1.85, 6.8, 12)
-        p = Polygon(
-            [center + u * dx * dim / 2 + v * dy * 7.2 for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        )
-        free = p.intersection(REG)
-        for ix in (tree, avoid):
-            for k in sorted(ix.query(p, predicate="intersects")):
-                obstacle = ix.geometries[k]
-                free = free.difference(obstacle.buffer(0.55, join_style=2) if ix is tree else obstacle)
-        for prev in occupied:
-            if p.intersects(prev):
-                free = free.difference(prev)
-        if free.is_empty:
-            continue
-        g = free.buffer(-1.7, join_style=2).buffer(1.63, join_style=2)
-        pieces = [q for q in sh.get_parts(g) if q.area >= 36 and q.distance(pt) < 1]
-        if not pieces:
-            continue
-        p = sh.set_precision(max(pieces, key=lambda r: r.area).simplify(0.06), 0.01)
-        if (
-            not isinstance(p, Polygon)
-            or p.interiors
-            or not free.covers(p)
-            or p.minimum_clearance < 0.12
-            or p.area < 0.69 * p.minimum_rotated_rectangle.area
-        ):
-            continue
-        lv = max(2, min(5, round(float(np.median([buildings[k][4] for k in close[:6]])))))
-        seed = zlib.crc32(p.wkb)
-        key = f'B-{C["code"]}-EST-{seed:08x}-{zlib.crc32(p.wkb,1):08x}'
-        placed.append(
-            (
-                p,
-                key,
-                "town",
-                round(lv * RULES["referenceLevel"], 2),
-                lv,
-                seed,
-                "estimated",
-                [],
-                dict(interior=True),
-            )
-        )
-        occupied.append(p.buffer(0.52))
-    return placed
+def screening(buildings, lines, land, courts, ramps):
+    """Return one primary rejection reason per estimate. Never edit a surveyed footprint."""
+    mask=sites()
+    campuses=sh.STRtree(courts+[g for kind,g in land if kind in ('industrial','school','college','university','hospital','kindergarten','railway')])
+    majors=sh.STRtree([p for p,_,ty,_,_,_,how,*_ in buildings if how!='estimated' and
+        (ty in ('public','station','school') or (ty=='factory' and p.area>=250) or p.area>=1100)])
+    streets=sh.STRtree([g for g,k,width,raised,*_ in lines if not raised and k in STREETS and width>=4])
+    walls=sh.STRtree([g for g,k,*_ in lines if k in ('wall','fence','retaining_wall','city_wall')])
+    ramps=sh.STRtree(ramps)
+    def blocked(tree,p):return tree.query(p,predicate='intersects').size>0
+    def reject(row):
+        p,_,_,_,_,_,how,_,options=row
+        if how!='estimated':return None
+        if blocked(campuses,p):return 'campus'
+        if blocked(ramps,p):return 'underpass'
+        # Treat the same side of a street as an open forecourt until a block
+        # boundary or a distinct row of occupied premises separates it.
+        count=0 if mask is None else mask.query(p.buffer(-.55),predicate='intersects').size
+        for j in majors.query(p,predicate='dwithin',distance=34):
+            big=majors.geometries[j];line=sh.shortest_line(p,big)
+            if blocked(streets,line):continue
+            if line.length<9:return 'large_neighbour'
+            if not len(streets):continue
+            foot=Point(line.coords[-1]);road=streets.geometries[streets.nearest(p)]
+            if p.distance(road)<foot.distance(road) and (p.distance(road)<12 or count<3):return 'forecourt'
+            if not blocked(walls,line) and (count<2 or line.length<17):return 'open_ground'
+        if 'bay' not in options:return 'unverified_courtyard'
+        box=p.minimum_rotated_rectangle
+        if min(np.linalg.norm(np.diff(sh.get_coordinates(box),axis=0),axis=1))<4.1 or p.area<.81*box.area:return 'sliver'
+        if count<2 or p.area>count*174:return 'weak_support'
+        if options['interior'] and count<3:return 'rear'
+        return None
+    return reject
 
 
 def supported(row, z):

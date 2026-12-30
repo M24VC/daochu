@@ -104,7 +104,7 @@
     "wsf_area": 7497,
     "osm_lv": 13,
     "context": 488,
-    "estimated": 4170
+    "estimated": 579
   },
   "height_reference": {
     "wsf_area": "WSF 3D V02 / 90 m",
@@ -776,6 +776,18 @@
       "confidence": "derived",
       "pending_survey": false
     },
+    "passages": {
+      "source": "OSM tunnel/layer + estimated depth and portals",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "markings": {
+      "source": "OSM oneway, lanes, width and road class",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
     "infill": {
       "source": "roads, neighbouring buildings and land cover",
       "source_date": "2026-12-04",
@@ -789,8 +801,14 @@
       "confidence": "estimated",
       "pending_survey": true
     },
+    "islands": {
+      "source": "OSM lane insets, kerbs and planting",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
     "parking": {
-      "source": "OSM parking areas",
+      "source": "OSM and Overture parking areas, terminal aprons",
       "source_date": "2026-12-04",
       "confidence": "estimated",
       "pending_survey": true

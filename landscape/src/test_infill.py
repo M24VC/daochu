@@ -43,6 +43,29 @@ class InfillTests(unittest.TestCase):
             self.assertFalse(supported(shell, steep))
             self.assertTrue(supported(shell, np.zeros_like(steep)))
 
+    def test_court_with_address_support(self):
+        from infill import screening
+        lot = row(sh.box(4, 6, 10, 16), dict(bay=6, interior=False))
+        campus = (sh.box(0, 18, 60, 44), 'civic', 'public', 10, 3, 0, 'osm_lv', [], {})
+        sites = sh.STRtree([sh.Point(6, 10), sh.Point(8, 10)])
+        with patch('infill.sites', return_value=sites):
+            self.assertIsNone(screening([lot], [ROAD], [], [], [])(lot))
+            reject = screening([lot,campus], [ROAD], [], [], [])
+            self.assertEqual(reject(lot), 'large_neighbour')
+            self.assertIsNone(reject(campus))
+            self.assertEqual(screening([lot], [ROAD], [], [lot[0]], [])(lot), 'campus')
+            self.assertEqual(screening([lot], [ROAD], [], [], [lot[0]])(lot), 'underpass')
+
+    def test_unconfirmed_station(self):
+        from collections import Counter
+        from clearance import lower_structure
+        p = sh.box(0, 0, 30, 12)
+        edge = [(sh.box(-10, -4, 1, 15), 'rail', 'track', 12)]
+        for tags in [{'building':'transportation'}, {'building':'train_station','layer':'0'},
+                     {'building:part':'roof','layer':'1'}]:
+            opt, _, _ = lower_structure(p, 'test', tags, 'station', 12, edge, {}, Counter())
+            self.assertNotIn('piers', opt)
+
     def test_land_exclusions(self):
         use = [('parking', sh.box(40, 5, 50, 8)), ('school', sh.box(40, 10, 50, 25))]
         cover = np.array([[50, 10, 40, 80]], dtype='u1')

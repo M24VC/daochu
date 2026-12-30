@@ -173,7 +173,7 @@ def collect():
                 width = 3.2
             elif k == "barriers":
                 typ = t["barrier"]
-                if typ not in ["wall", "fence", "retaining_wall", "city_wall", "guard_rail"]:
+                if typ not in ["wall", "fence", "hedge", "retaining_wall", "city_wall", "guard_rail"]:
                     continue
                 width = 0.22
             else:

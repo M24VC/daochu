@@ -1,3 +1,4 @@
+import { arm, covered, type Passage } from './passage'
 import { flight, offset } from './steps'
 import { roadMask } from './roadMask'
 import earcut from 'earcut'
@@ -251,7 +252,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     lamps: number[] = [],
     meta: any[] = []
   const size = lod == 0 ? q[4] : lod == 1 ? Math.min(q[4], 1024) : 256
-  const ctx = raster(size)
+  const ctx = raster(size, !!r.passages?.length)
   ctx.scale(size / 500, size / 500)
   for (let j = 0; j <= 100; j++)
     for (let i = 0; i <= 100; i++) {
@@ -321,6 +322,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     const shed = ty === 'factory',
       tank = ty === 'tank',
       school = ty === 'school',
+      civic = school || ty === 'station' || ty === 'public',
       temple = ty === 'temple'
     const colour = tank
       ? 0xd1d0c8
@@ -391,6 +393,12 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       const j = (i + 2) % outer.length
       signed += outer[i] * outer[j + 1] - outer[j] * outer[i + 1]
     }
+    let entrance = -1, frontage = 0
+    if (civic) for (let i = 0; i < outer.length; i += 2) {
+      const j = (i + 2) % outer.length
+      const length = Math.hypot(outer[i] - outer[j], outer[i+1] - outer[j+1])
+      if (!shared.includes(i/2) && length > frontage) { entrance = i; frontage = length }
+    }
     // An alternative at-grade wall never alters the upper outline, identity, or stored source height.
     if (options.ground)
       for (const ring of options.ground) {
@@ -411,7 +419,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
             const left = bay * span,
               right = (bay + 1) * span,
               k = hash(seed + a, bay + 7)
-            const style =
+            const style = civic ? 0 :
               (shared.length && !options.arcade) || tank || length < 2.1
                 ? 0
                 : shed
@@ -430,7 +438,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               point(right, floor),
               point(right, ceiling),
               point(left, ceiling),
-              tint,
+              civic ? 0x52676a : tint,
               style,
               lod === 2 ? Math.max(1, Math.round(length / 4.9)) : 1,
             )
@@ -576,12 +584,61 @@ function tile(r: any, lod: number, q: number[], forest: number) {
           }
         }
         const from = ceiling || floor
-        if (!ceiling && lod < 2 && !plain && len > 3 && school) {
-          for (let n = 0; n < f; n++) {
-            const v = at(len / 2, floor + (n * H) / f + 0.43)
-            b.box(...v, len, 0.43, 0.64, 0xb16d4e, dx, dy)
+        if (civic) {
+          const levels = Math.max(1, f - Number(!!ceiling)), pitch = (roof - from) / levels
+          const band = (z: number, top: number, tint: number) =>
+            b.face(at(0, z), at(len, z), at(len, top), at(0, top), tint)
+          const station = ty === 'station'
+          if (station) {
+            const depth = roof-from, raised = !!options.piers
+            const base = from + depth*(raised ? .23 : .16)
+            band(from,base,0xaaa190)
+            const levels = raised ? 1 : Math.max(1,f)
+            for (let n=0; n<levels; n++) {
+              const step = (roof-base)/levels, z = base+n*step, top = z+step*.44
+              band(z,top,plain ? 0xc8c1b5 : 0x48585a)
+              band(top,z+step,0xd2cbbf)
+              if (lod<2 && len>1) b.box(...at(len/2,top),len,1.14,.14,0x847e72,dx,dy)
+            }
+            if (lod<2) {
+              for (let j=0; j<units; j++) b.box(...at((j+.5)*len/units,from),.32,.46,depth,0xc8baa6,dx,dy)
+              b.box(...at(len/2,roof-.24),len,raised ? 2.6 : 1.4,.35,0x686e6d,dx,dy)
+              if (!raised && ring===outer && i===entrance) {
+                b.box(...at(len/2,floor),len*.44,.49,2.93,0x304342,dx,dy)
+                b.box(...at(len/2,floor+2.97),len*.94,6.4,.36,0xb9b3a6,dx,dy)
+              }
+            }
+            continue
           }
-          b.box(...at(len * 0.5, roof - 0.28), len + 0.32, 1.6, 0.33, 0xe6d6bf, dx, dy)
+          const trim = school ? 0xc79b7c : 0xb9b9af
+          const entry = ring === outer && i === entrance && len > 4 && !options.piers
+          if (plain || lod === 2) band(from, roof, trim)
+          else {
+            for (let n = 0; n < levels; n++) {
+              const z = from + n * pitch, sill = z + (n || ceiling ? .34 : .09) * pitch
+              const head = z + .81 * pitch
+              band(z, sill, 0xe0ddd2)
+              band(sill, head, (n + seed) % 3 ? 0x536567 : 0x677879)
+              band(head, z + pitch, trim)
+              if (!lod && len>1.6) {
+                b.box(...at(len/2,head), len, .32, .115, 0xd2cec1, dx, dy)
+                b.box(...at(len/2,sill+(head-sill)*.69), len, .12, .056, 0xbac0be, dx, dy)
+              }
+            }
+            const bays = Math.max(1, Math.round(len / 4.2))
+            for (let j = 0; j < bays; j++) {
+              b.box(...at(len * j / bays, from), .37, .39, roof - from, 0xe2ded1, dx, dy)
+              if (!lod) for (const f of [.33,.67])
+                b.box(...at(len * (j+f) / bays, from), .066, .09, roof - from, 0xc6ccc9, dx, dy)
+            }
+          }
+          if (entry && lod < 2) {
+            const w = Math.min(len * .86, 9)
+            b.box(...at(len/2, floor), w * .56, .32, 2.67, 0x324c50, dx, dy)
+            b.box(...at(len/2, floor + 2.76), w, 3.6, .28, trim, dx, dy)
+            for (const k of [-1,0,1]) b.box(...at(len/2+k*w*.28, floor), .14, .38, 2.76, 0xe7dfcf, dx, dy)
+          }
+          continue
         }
         if (!ceiling && lod < 2 && len > 3 && temple) {
           for (let i = 0; i <= units; i++)
@@ -966,7 +1023,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       ty !== 'farm' &&
       !temple &&
       ids.length &&
-      seed % 3 === 1 &&
+      !civic && seed % 3 === 1 &&
       !roofTank.has(b.owner)
     ) {
       let max = 0,
@@ -1010,7 +1067,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     ctx.fillStyle = '#427c70'
     ctx.fill('evenodd')
   }
-  const barriers = ['fence', 'wall', 'retaining_wall', 'guard_rail', 'city_wall']
+  const barriers = ['hedge', 'fence', 'wall', 'retaining_wall', 'guard_rail', 'city_wall']
   if (lod < 2)
     for (const [x, y, a, level, run, rise, length] of r.approaches) {
       const dx = Math.cos(a),
@@ -1139,18 +1196,22 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       if (embedded) continue
       const rail = ty === 'rail',
         fence = barriers.includes(ty),
-        main = w >= 7,
+        oneWay = !!r.oneWay?.[seed],
+        trunk = ['motorway','trunk','primary','secondary','tertiary'].includes(ty),
+        main = (trunk || ['residential','unclassified'].includes(ty)) && w >= (oneWay ? 3.2 : 5.2),
+        count = Math.max(oneWay ? 1 : 2, lanes || Math.floor(w / 3.1)),
+        double = !oneWay && (w >= 7 || count > 2 || trunk),
         asphalt = w >= 2.5 && ty !== 'track'
       const furniture = rail ? tracks : street
       if (rail) tracks.owner = seed | 0
       if (!bridge && !fence) {
-        if (pass === 2 && (!main || rail || lod === 0)) continue
+        if (pass === 2 && (!main || rail || lod === 0 || oneWay)) continue
         ctx.beginPath()
         for (let a = 0; a < p.length; a += 2) ctx.lineTo(p[a] / 100, p[a + 1] / 100)
         ctx.lineWidth = pass === 0 ? w + (asphalt ? 0.52 : 0.36) : pass === 1 ? w : 0.19
         ctx.strokeStyle =
           pass === 0 ? '#a4a69d' : pass === 2 ? '#ffe6a3' : rail ? '#81776d' : asphalt ? '#a4a69d' : '#aa9f89'
-        ctx.setLineDash(pass === 2 ? [5, 3] : [])
+        ctx.setLineDash(pass === 2 && !double ? [4, 4] : [])
         ctx.lineDashOffset = -start
         ctx.stroke()
       }
@@ -1254,30 +1315,18 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               if (bridge || !crosses(point((t + end) / 2, offset, 0), seed, dx, dy))
                 stripe(t, end, offset, 0.072, 0xe1dfca)
             }
-            for (let a = Math.floor((dist + t) / 8) * 8 - dist; a < end; a += 8)
-              if (a + 4 > t) stripe(Math.max(a, t), Math.min(a + 4, end), 0, 0.092, 0xf2cd76)
-          }
-          if (
-            lod === 0 &&
-            !rail &&
-            !fence &&
-            !bridge &&
-            w >= 9 &&
-            !crosses(point((end + t) / 2, 0, 0), seed, dx, dy)
-          ) {
-            const N = Math.max(2, lanes || Math.round(w / 3.3))
-            if ((dist + t) % 9 < 4)
-              for (let m = 1; m < N; m++) {
-                const o = w * (m / N - 0.5)
-                if (Math.abs(o) < 0.38) continue
-                street.face(
-                  point(t, o - 0.065, 0.055),
-                  point(end, o - 0.065, 0.055),
-                  point(end, o + 0.065, 0.055),
-                  point(t, o + 0.065, 0.055),
-                  0xe4e0c9,
-                )
-              }
+            const dash = (o: number, color: number) => {
+              for (let a = Math.floor((dist + t) / 8) * 8 - dist; a < end; a += 8)
+                if (a + 4 > t) stripe(Math.max(a, t), Math.min(a + 4, end), o, .07, color)
+            }
+            // On odd two-way sections assign the extra lane to one direction.
+            const split = Math.floor(count/2)
+            for (let lane = 1; lane < count; lane++) {
+              const o = w * (lane/count - .5)
+              if (oneWay || lane !== split) dash(o, 0xf1f1e8)
+              else if (double) for (const d of [-.145, .145]) stripe(t, end, o+d, .075, 0xffc32b)
+              else dash(o, 0xffc32b)
+            }
           }
           if (fence)
             street.face(
@@ -1285,7 +1334,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               point(end, 0, -0.3),
               point(end, 0, 1.7),
               point(t, 0, 1.7),
-              0x9d9c91,
+              ty==='hedge' ? 0x516c40 : 0x9d9c91,
             )
           if (bridge) {
             furniture.face(
@@ -1462,18 +1511,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         }
       }
       if (id === 0) lamps.push(x + dx * 2.22, z + 7.8, -y - dy * 2.22)
-      if (id === 2 || id === 3 || id === 11) {
-        ctx.save()
-        ctx.translate(x, y)
-        ctx.rotate(a)
-        ctx.fillStyle = '#a3a49b'
-        ctx.fillRect(-2.8, -1.35, 5.6, 2.7)
-        ctx.restore()
-        for (const k of [-1, 1]) {
-          mark(x + dx * 2.6 * k, y + dy * 2.6 * k, a, 0.11, 2.46, 0xe3dfcf)
-          mark(x - dy * 1.23 * k, y + dx * 1.23 * k, a, 5.3, 0.11, 0xe3dfcf)
-        }
-      }
+      // Only the mapped parking mask above authorises a painted bay.
       if (id >= 12) {
         street.box(x, y, z - 0.08, 0.62, 0.65, 0.55, seed % 2 ? 0x91513b : 0x86786b, dx, dy)
         street.box(x, y, z + 0.41, 0.71, 0.74, 0.1, 0xb38568, dx, dy)
@@ -1512,14 +1550,13 @@ function tile(r: any, lod: number, q: number[], forest: number) {
           }
         }
       }
-      const reach = w / 2 + 0.56,
-        px = x + dy * reach,
-        py = y - dx * reach,
+      const [sx,sy] = arm(r.passages,x0+x,y0+y,dx,dy,w/2+.56),
+        reach = Math.hypot(sx,sy), px = x+sx, py = y+sy,
         base = h(px, py),
         top = base + 5.6
       street.box(px, py, base - 0.45, 0.18, 0.18, 6.3, 0x73746b)
       if (k === 'traffic_signals') {
-        street.box((x + px) / 2, (y + py) / 2, top, 0.13, reach + 0.15, 0.15, 0x62655e, dx, dy)
+        street.box((x + px) / 2, (y + py) / 2, top, 0.13, reach + 0.15, 0.15, 0x62655e, -sy/reach, sx/reach)
         street.box(x, y, top - 0.57, 0.36, 1.45, 0.59, 0x272e2b, dx, dy)
         street.box(x + dy * 0.43, y - dx * 0.43, top - 0.455, 0.39, 0.3, 0.3, 0xeb5832, dx, dy)
       }
@@ -1528,6 +1565,97 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         lamps.push(px, top + 0.23, -py)
       }
     }
+  // Apply exact parking polygons after noisy lots and shoulders, below
+  // the asphalt distance mask. Keep interior holes, even across tile seams.
+  const polygon = (rings:number[][], fill:string) => {
+    ctx.beginPath()
+    for (const p of rings) {
+      ctx.moveTo(p[0]/100,p[1]/100)
+      for (let j=2;j<p.length;j+=2) ctx.lineTo(p[j]/100,p[j+1]/100)
+      ctx.closePath()
+    }
+    ctx.fillStyle=fill
+    ctx.fill('evenodd')
+  }
+  for (const rings of r.paving || []) polygon(rings,'#a3a49b')
+  for (const p of r.islands || []) {
+    polygon([p],'#799055')
+    const edge = (i:number, offset:number, up:number):V => {
+      const n=p.length, a=(i+n-2)%n, b=(i+2)%n, dx=p[b]-p[a], dy=p[b+1]-p[a+1]
+      const k=offset/(Math.hypot(dx,dy)||1), x=p[i]/100+dy*k, y=p[i+1]/100-dx*k
+      return [x,y,h(x,y)+up]
+    }
+    for (let i=0;i<p.length;i+=2) {
+      const j=(i+2)%p.length, [x,y]=edge(i,0,0)
+      if (x<0 || x>=500 || y<0 || y>=500) continue
+      street.face(edge(i,0,-.12),edge(j,0,-.12),edge(j,0,.16),edge(i,0,.16),0x918f83)
+      street.face(edge(i,0,.16),edge(j,0,.16),edge(j,-.31,.16),edge(i,-.31,.16),0xc8c3b6)
+      street.face(edge(i,-.31,.16),edge(j,-.31,.16),edge(j,-.31,-.03),edge(i,-.31,-.03),0x9e9c93)
+      street.face(edge(i,.23,.047),edge(j,.23,.047),edge(j,.38,.047),edge(i,.38,.047),0xf8f6e7)
+    }
+  }
+  // Punch only the open cuts through the terrain alpha channel. The earth
+  // over the roof remains intact for the upper road, buildings and rails.
+  tracks.owner = -1
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.fillStyle = '#000'
+  for (const row of (r.passages || []) as Passage[]) {
+    const [,kind,width,flow,,curve] = row, half = width/2
+    const beyond = (j:number) => {
+      const p = curve[j]
+      for (const [, , , , , c] of r.passages as Passage[]) if (c !== curve) {
+        for (const k of [0,c.length-1]) if (c[k][0]===p[0] && c[k][1]===p[1] && c[k][2]===p[2])
+          return c[k ? k-1 : 1]
+      }
+      return p
+    }
+    const prev = beyond(0), next = beyond(curve.length-1)
+    const at = (i:number, side:number, up=0):V => {
+      const [x,y,,z] = curve[i], a = curve[i-1] || prev, b = curve[i+1] || next
+      const dx = b[0]-a[0], dy = b[1]-a[1], k = side/(Math.hypot(dx,dy)||1)
+      return [x-x0-dy*k,y-y0+dx*k,z+up]
+    }
+    for (let i=1; i<curve.length; i++) {
+      const a = curve[i-1], b = curve[i], roof = covered(row,a,b)
+      const x = (a[0]+b[0])/2-x0, y = (a[1]+b[1])/2-y0
+      const strip = (s:number,t:number,z:number,h:number,c:number) =>
+        tracks.face(at(i-1,s,z),at(i,s,h),at(i,t,h),at(i-1,t,z),c)
+      if (!roof) {
+        ctx.beginPath()
+        for (const p of [at(i-1,-half),at(i,-half),at(i,half),at(i-1,half)]) ctx.lineTo(p[0],p[1])
+        ctx.closePath(); ctx.fill()
+      }
+      if (x<0 || x>=500 || y<0 || y>=500) continue
+      strip(-half-.11,half+.11,.01,.01,roof ? 0x434444 : 0x666867)
+      if (roof) {
+        strip(-half,half,a[2]-.38,b[2]-.38,0x939792)
+        for (const j of [i-1,i]) {
+          const n = j===i ? i+1 : i-2
+          if (curve[n] && covered(row,curve[j],curve[n])) continue
+          const z = curve[j][2]
+          tracks.face(at(j,-half,z-.42),at(j,half,z-.42),at(j,half,z+.08),at(j,-half,z+.08),0xc2bdae)
+        }
+      }
+      for (const sign of [-1,1]) {
+        const side = sign*half, outer = side+sign*.26, lip = roof ? -.36 : .68
+        const za = a[2]+lip, zb = b[2]+lip
+        const skirt = Math.min(1.14,za,zb)
+        tracks.face(at(i-1,side,-.08),at(i,side,-.08),at(i,side,skirt),at(i-1,side,skirt),0x616764)
+        tracks.face(at(i-1,side,skirt),at(i,side,skirt),at(i,side,zb),at(i-1,side,za),i%4 ? 0xa4a399 : 0x9c9b93)
+        if (!roof) {
+          strip(side,outer,za,zb,0xc3c2b8)
+          tracks.face(at(i-1,outer,-.05),at(i,outer,-.05),at(i,outer,zb),at(i-1,outer,za),0x838581)
+        }
+        if (width>2.5) strip(side-sign*.23, side-sign*.12,.026,.026,0xefefe4)
+        if (!flow && width>=5.2 && (kind==='tertiary' || i%3)) {
+          const d = kind==='tertiary' ? sign*.14 : sign*.035
+          strip(d-.06,d+.06,.028,.028,0xffc32b)
+        }
+        if (!lod && i%4===1 && roof && sign===1)
+          tracks.box(x,y,(a[3]+b[3]+a[2]+b[2])/2-.47,1.1,.18,.1,0xffedc1)
+      }
+    }
+  }
   // Transfer render-ready ground data. Accumulate everything off the UI thread.
   const groundP = new Float32Array(z.length * 3),
     groundN = new Float32Array(z.length * 3)

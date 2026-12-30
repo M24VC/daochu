@@ -18,7 +18,7 @@ def catalogue():
     return {m["id"][8:]: i for i, m in enumerate(models)}
 
 
-def scatter(buildings, lines, water, zone, props, cover, z, yards, access):
+def scatter(buildings, lines, water, zone, props, cover, z, yards, access, paved=(), islands=()):
     catalogue_ids = catalogue()
     order = [
         "acacia",
@@ -79,6 +79,8 @@ def scatter(buildings, lines, water, zone, props, cover, z, yards, access):
     n = int(W * H * 0.079)
     x = rng.integers(0, W * 20, n, dtype=np.int32)
     y = rng.integers(0, H * 20, n, dtype=np.int32)
+    free = forbidden == 0
+    forbidden |= raster([*paved,*islands],1)
     ids = np.flatnonzero(~forbidden[(y + 10) // 20, (x + 10) // 20].astype(bool))
     x, y = x[ids], y[ids]
     q = ((y + 50) // 100, (x + 50) // 100)
@@ -129,6 +131,22 @@ def scatter(buildings, lines, water, zone, props, cover, z, yards, access):
     kind = codes[family, variant]
     priority = rng.random(n)
     keep &= (rise < 1.2) & ~((family < 7) & (verge[q] < 4) & (land == 50))
+    planted = []
+    for island in islands:
+        for offset,spacing,group in [(2.1,1.5,7),(6.5,13,1)]:
+            inner = island.buffer(-offset)
+            if inner.is_empty or inner.geom_type!='Polygon': continue
+            run = inner.exterior
+            for i in range(int(run.length/spacing)):
+                pt = run.interpolate(i*spacing)
+                a,b = round((pt.x-E)*20),round((pt.y-N)*20)
+                if not free[(b+10)//20,(a+10)//20]: continue
+                planted.append((a,b,group,codes[group,i%3]))
+    if planted:
+        u,v,g,m = np.array(planted).T
+        x,y,family,kind = np.r_[x,u],np.r_[y,v],np.r_[family,g],np.r_[kind,m]
+        priority = np.r_[priority,-np.ones(len(g))]
+        keep = np.r_[keep,np.ones(len(g),bool)]
     idx = np.flatnonzero(keep)
     points = np.column_stack([x[idx], y[idx]]) / 20
     pairs = cKDTree(points).query_pairs(2.55, output_type="ndarray")

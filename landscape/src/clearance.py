@@ -67,7 +67,16 @@ def lower_structure(p, ident, t, ty, h, intersections, support, stats):
     streets = [q for q, k, idx, a in intersections if k != "rail" and a > 0]
     big = any(a > 20 for q, k, idx, a in intersections)
     codes = {}
-    if rail and (
+    # A mapped level or clearance takes precedence. Without either, require
+    # a rail station with a through-track, not just a platform or a touching buffer.
+    part = t.get('building:part') or t.get('building')
+    def metres(key):
+        try: return float(str(t.get(key,0)).rstrip(' m'))
+        except ValueError: return 0
+    level,minimum = metres('layer'),metres('min_height')
+    crossing = part=='train_station' and 'layer' not in t and any(
+        sh.get_num_geometries(p.difference(q))>1 for q in rail)
+    if rail and part not in ('roof','canopy') and (level>0 or minimum>0 or crossing) and (
         ty == "station"
         or t.get("railway") == "station"
         or t.get("building") in ("train_station", "station")
@@ -86,7 +95,7 @@ def lower_structure(p, ident, t, ty, h, intersections, support, stats):
                     piers.append(pt)
         codes.update(
             deck=round(soffit, 2),
-            clear=RULES["stationClearance"],
+            clear=minimum or RULES["stationClearance"],
             piers=[[round(p0.x, 2), round(p0.y, 2)] for p0 in piers],
         )
         stats["elevated"] += 1
