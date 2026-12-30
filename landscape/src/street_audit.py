@@ -104,13 +104,17 @@ def audit():
                 )
             lo, hi = ground_limits(z, q)
             if m["anchor"] == "wall":
-                assert edge >= 0 and edge not in shared and not opts.get("clear") and lv >= 2
+                arcade = opts.get("arcade")
+                assert edge >= 0 and edge not in shared and lv >= 2
+                if opts.get("clear"):
+                    assert arcade and edge == arcade[0] and kind in ("fascia", "banner")
+                    assert abs(h - level - opts["clear"] + .19) < .001
                 key = (i, j, owner, edge, slot)
                 assert key not in mounts
                 mounts.add(key)
                 start, end = list(p.exterior.coords)[edge : edge + 2]
                 length = dist(start, end)
-                count = dict(opts.get("fronts", [])).get(edge, max(1, floor(length / 5 + 0.5)))
+                count = arcade[1] if arcade else dict(opts.get("fronts", [])).get(edge, max(1, floor(length / 5 + 0.5)))
                 step = length / count
                 segment = sh.LineString([start, end])
                 u = segment.project(sh.Point(x, y)) - slot * step

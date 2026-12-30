@@ -14,7 +14,7 @@ def excluded(t):
 
 
 def extra():
-    p = PRIVATE / "extra.json"
+    p = PRIVATE / "extra-land-v2.json"
     if p.exists():
         return read(p)
     x0, y0, x1, y1 = BBOX
@@ -23,22 +23,23 @@ def extra():
         osm.FileProcessor(os.path.relpath(ROOT.parent / "data/osm_taiwan" / C["osm"]))
         .with_locations("flex_mem")
         .with_filter(
-            osm.filter.KeyFilter("military", "landuse", "natural", "name", "highway", "power")
+            osm.filter.KeyFilter("military", "landuse", "natural", "name", "highway", "power", "amenity", "leisure", "parking")
         )
     )
     for f in proc:
         t = f.tags
+        special = t.get("amenity") in ("parking", "school", "kindergarten", "university", "college") or t.get("leisure") in ("park", "playground", "pitch", "stadium", "sports_centre", "garden") or t.get("parking")
         if f.is_node():
             if not (x0 <= f.lon <= x1 and y0 <= f.lat <= y1):
                 continue
             if (
                 t.get("highway") not in ("street_lamp", "traffic_signals")
                 and t.get("power") != "pole"
-                and not excluded(t)
+                and not excluded(t) and not special
             ):
                 continue
             xy = [(f.lon, f.lat)]
-        elif f.is_way() and (t.get("landuse") or t.get("natural") or excluded(t)):
+        elif f.is_way() and (t.get("landuse") or t.get("natural") or special or excluded(t)):
             if not len(f.nodes) or not f.nodes[0].location.valid():
                 continue
             p0 = f.nodes[0]

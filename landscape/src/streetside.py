@@ -249,16 +249,18 @@ def place(groups, lines, water, zone, props, joins, access, roots, nodes, z, yar
             outward = (q.x - mid.x) * nx + (q.y - mid.y) * ny
             if outward < 0.77 * mid.distance(q) or gap > 17:
                 continue
-            slots = fronts.get(e, max(1, down(length / 5 + 0.5)))
+            arcade = opt.get("arcade")
+            canopy = arcade and arcade[0] == e
+            slots = arcade[1] if canopy else fronts.get(e, max(1, down(length / 5 + 0.5)))
             step = length / slots
             shop = (
                 ty == "town"
-                and not opt.get("clear")
+                and (not opt.get("clear") or canopy)
                 and levels >= 2
                 and 2.96 <= height / levels <= 4.8
                 and gap > 0.42
                 and gap < 12
-                and (e in fronts or (road not in ("service", "track") and length >= 4.6 and seed % 5 >= 2))
+                and (canopy or e in fronts or (road not in ("service", "track") and length >= 4.6 and seed % 5 >= 2))
             )
             for slot in range(slots):
                 center = (slot + 0.5) * step
@@ -277,7 +279,7 @@ def place(groups, lines, water, zone, props, joins, access, roots, nodes, z, yar
                 mounted = False
                 if visible and step >= 3.65 and rng.random() < 0.34 + 0.46 * density:
                     band = min(3.1, height / levels - 0.16)
-                    if rng.random() < 0.35 and levels >= 2:
+                    if not canopy and rng.random() < 0.35 and levels >= 2:
                         mounted = drop(
                             "blade", *at(slot * step + 0.34, 0.004), ang, floor + 4.44, e, slot, 0.78, word
                         )
@@ -287,10 +289,10 @@ def place(groups, lines, water, zone, props, joins, access, roots, nodes, z, yar
                             category,
                             *at(center, 0.004),
                             ang,
-                            floor + band,
+                            floor + (opt["clear"] - 0.19 if canopy else band),
                             e,
                             slot,
-                            min(0.92, (step - 0.45) / 4.75),
+                            min(0.83 if canopy else 0.92, (step - 0.45) / 4.75),
                             word
                         )
                 if gap < 1.8 or rng.random() > 0.32 + 0.5 * density:

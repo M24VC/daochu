@@ -1,18 +1,43 @@
 import * as T from 'three'
-import { hash, json, retry } from './world'
-const loader = new T.TextureLoader()
+import { bitmap } from './models'
+import { partial, progress } from './progress'
+import { hash } from './world'
 const shared = new URL('shared/', document.baseURI)
-const [catalog, area] = await Promise.all(
-  ['shared/lowland.json', 'region/index.json'].map((p) => json(new URL(p, document.baseURI))),
-)
-export const lowland = catalog
-export const regionSize = new T.Vector2(area.bounds[2] - area.bounds[0], area.bounds[3] - area.bounds[1])
+// Vite embeds the build's own vegetation metadata. No second region lookup.
+// Detailed tree canopy maps can replace the neutral samples after first draw.
+declare const __LOWLAND_FALLBACK__: typeof import('../sample/shared/lowland.json')
+export const lowland = __LOWLAND_FALLBACK__
+export const regionSize = new T.Vector2()
 const canopy = lowland.lowlandVegetation.canopy
-const [finish, crowns, slopeMap, roughness] = await Promise.all(
-  ['finishes.webp', canopy.color, canopy.normal, canopy.roughness].map((path) =>
-    retry(() => loader.loadAsync(new URL(path, shared).href)),
-  ),
-)
+function swatch(color: string) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 32
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = color
+  ctx.fillRect(0,0,c.width,c.height)
+  return new T.CanvasTexture(c)
+}
+progress(1)
+const finish = await bitmap(new URL('finishes.webp', shared).href, true).then(image => {
+  const texture = new T.Texture(image)
+  texture.needsUpdate = true
+  return texture
+}).catch(error => {
+  partial(error)
+  return swatch('#887e74')
+})
+const crowns = swatch('#52694d'), slopeMap = swatch('#8080ff'), roughness = swatch('#c0c0c0')
+export async function loadCanopy() {
+  for (const [texture, path] of [[crowns, canopy.color], [slopeMap, canopy.normal], [roughness, canopy.roughness]] as const) {
+    try {
+      const image = await bitmap(new URL(path, shared).href, true)
+      texture.dispose()
+      texture.image = image
+      texture.needsUpdate = true
+      await new Promise(requestAnimationFrame)
+    } catch (e) { partial(e) }
+  }
+}
 for (const t of [finish, crowns, slopeMap, roughness]) {
   if (t === finish || t === crowns) t.colorSpace = T.SRGBColorSpace
   t.wrapS = t.wrapT = T.RepeatWrapping
@@ -359,7 +384,9 @@ function groundLayers() {
     ctx.drawImage(
       finish.image,
       (layer % 4) * size,
-      Math.floor(layer / 4) * size,
+      // The bitmap was flipped at decode time for WebGL. Reverse atlas rows
+      // here, keeping the pixels within each ground layer in GL order.
+      (3 - Math.floor(layer / 4)) * size,
       size,
       size,
       0,
@@ -368,10 +395,7 @@ function groundLayers() {
       size,
     )
     const rgba = ctx.getImageData(0, 0, size, size).data
-    for (let y = 0; y < size; y++) {
-      const offset = y * size * 4
-      data.set(rgba.subarray(offset, offset + size * 4), layer * stride + (size - 1 - y) * size * 4)
-    }
+    data.set(rgba, layer * stride)
   }
   const t = new T.DataArrayTexture(data, size, size, 8)
   t.colorSpace = T.SRGBColorSpace
@@ -434,6 +458,7 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
         '#include <map_fragment>',
         `
    if(gp.x>=cut.x && gp.x<=cut.z && -gp.y>=cut.y && -gp.y<=cut.w)discard;
+   if(textureLod(map,vMapUv,0.).a<.5) discard;
    vec3 tag=texture2D(map,vMapUv).rgb;float stain=texture2D(grain,gp*.0019).r-.5;
    float speck=texture2D(grain,gp*.016).r-.5;float haze=texture2D(grain,gp*.00029).r-.5;
    vec3 result=tag;float dist=length(vViewPosition);vec2 p=gp+vec2(.18*stain,.12*stain);

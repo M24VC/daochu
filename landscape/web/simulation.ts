@@ -43,6 +43,7 @@ const along = (a: Pose, b: Point) => (b.x - a.x) * a.u + (b.y - a.y) * a.v
 const side = (a: Pose, b: Point) => Math.abs((b.x - a.x) * a.v - (b.y - a.y) * a.u)
 // Separating axes of both oriented vehicle envelopes. People use a disc.
 export function conflicts(a: Pose, car: boolean, b: Pose, vehicle: boolean, model=0, other=0) {
+  if (Math.abs((a.lift??0)-(b.lift??0)) > 2) return false
   if (!car && !vehicle) return dist(a, b) < 0.79
   if (!vehicle || !car) {
     const c = car ? a : b,
@@ -68,6 +69,7 @@ function pose(path: Path, s: number, dir: number, car: boolean) {
   return p
 }
 function sidewalk(e: Edge) {
+  if (e.trail) return e.trail
   const route = new Path(),
     offset = e.speed ? e.width / 2 + 0.7 : 0
   route.add(roadPoint(e, 0, offset))
@@ -110,8 +112,8 @@ export class Simulation {
       const close = i < 10 && this.local.length && rand() < 0.83
       const pool = bus?this.busRoads:close ? this.local : this.roads
       const e = pool[Math.floor(rand() * pool.length)]
-      if (car && (!e.speed || e.width < 2.6 || e.length < 18)) continue
-      if (!car && (e.speed > 13 || (e.deck && e.speed))) continue
+      if (car && (!e.speed || e.width < 2.6 || (!e.tube && e.length < 18))) continue
+      if (!car && (e.speed > 13 || ((e.deck || e.tube) && e.speed))) continue
       const cross = !car && this.crossings.length && rand() < 0.24
       const entry=!car&&!cross&&this.approaches.length&&rand()<.12
       const route = entry?this.approaches[Math.floor(rand()*this.approaches.length)]:cross
@@ -126,7 +128,7 @@ export class Simulation {
         Math.max(car ? 6 : 2, projection + (car || rand() < 0.5 ? -offset : offset)),
       )
       const dir = car || (close && !cross ? near < projection : rand() > 0.5) ? 1 : -1
-      const s = entry?route.length*.75:cross
+      const s = e.tube && car ? 0 : entry?route.length*.75:cross
         ? dir === 1
           ? 1
           : route.length - 1
@@ -183,7 +185,7 @@ export class Simulation {
       const amount = this.map.density(eye)
       this.budget = [Math.round(cars * amount), Math.round(people * amount), range]
       this.roads = this.map.roads.filter(
-        (e) => e.length > 7 && dist(e.a, eye) < range + e.length && dist(e.b, eye) < range + e.length,
+        (e) => (e.length > 7 || (e.tube && !e.a.depth)) && dist(e.a, eye) < range + e.length && dist(e.b, eye) < range + e.length,
       )
       this.local = this.roads.filter((e) => {
         const t = Math.max(0, Math.min(e.length, (eye.x - e.a.x) * e.u + (eye.y - e.a.y) * e.v))
@@ -273,7 +275,8 @@ export class Simulation {
     }
     if (a.gate && path.gates[a.gate - 1].exit > a.s) limit = Math.min(limit, 5)
     const self=size(a.model)
-    const watch = (b: Point, vehicle: boolean, speed: number,model=0) => {
+    const watch = (b: Pose, vehicle: boolean, speed: number,model=0) => {
+      if (Math.abs((a.lift??0)-(b.lift??0)) > 2) return
       const ahead = along(a, b)
       if (ahead <= 0 || ahead > 30 || side(a,b)>(vehicle?Math.max(2.23,self.width+size(model).width+.04):self.width+.53)) return
       space = Math.min(space, ahead - (vehicle ? Math.max(4.65,self.half+size(model).half+1.5) : self.half+1.4) - Math.max(0, a.speed - speed) * 0.32)

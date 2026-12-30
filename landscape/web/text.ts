@@ -30,6 +30,15 @@ export const countyNames = {
 } satisfies Record<string, Line>
 export type County = keyof typeof countyNames
 const words = {
+  engine: ['準備 3D 畫面','Starting the 3D viewer','3D 表示を準備中','3D 화면 준비 중'],
+  baseMap: ['讀取地圖與材質','Loading map and materials','地図と素材を読み込み中','지도 및 재질 불러오는 중'],
+  ground: ['建立附近地形','Building nearby terrain','周辺の地形を作成中','주변 지형 생성 중'],
+  collision: ['確認可步行範圍','Checking walkable areas','歩ける範囲を確認中','이동 가능한 구역 확인 중'],
+  drawing: ['繪製第一個街景畫面','Rendering the first view','最初の景色を描画中','첫 화면 그리는 중'],
+  retry: ['重新載入','Try again','再読み込み','다시 시도'],
+  relocated: ['原位置的地形無法載入，已移至附近可行走區域。','The requested terrain is unavailable. Moved to nearby safe ground.','指定地点を読み込めないため、近くの歩ける場所に移動しました。','지형을 불러오지 못해 근처의 이동 가능한 곳으로 옮겼습니다.'],
+  degraded: ['部分地景未載入，可在已載入區域行走。','Some scenery is missing. You can walk in loaded areas.','一部の地形が未読込です。読み込んだ範囲を歩けます。','일부 지형을 불러오지 못했습니다. 로드된 구역에서는 걸을 수 있습니다.'],
+  blocked: ['無法確認腳下地形，請重新載入或返回地圖。','Ground data is unavailable. Try again or return to the map.','足元の地形を確認できません。再読み込みするか地図に戻ってください。','지면을 확인할 수 없습니다. 다시 시도하거나 지도로 돌아가세요.'],
   standard: [
     '此版本沒有試驗區，已開啟一般樣區。',
     'Pilot data is unavailable. Showing the standard sample.',
@@ -176,6 +185,8 @@ const words = {
   public: ['大型建物', 'Large building', '大型建築物', '대형 건물'],
   station: ['車站', 'Station', '駅', '역'],
   type: ['依類型推估', 'Estimated from building type', '建物の種類から推定', '건물 유형으로 추정'],
+  addressStats: ['政府門牌統計 · 政府資料開放授權第 1 版', 'Government address statistics · TW OGDL 1.0', '政府の住所統計 · TW OGDL 1.0', '정부 주소 통계 · TW OGDL 1.0'],
+  infill: ['推估補建，未經實地確認', 'Estimated infill, not surveyed', '推定による補完・現地未確認', '추정 보완 건물 · 현장 미확인'],
   context: [
     '依街廓與鄰棟推估',
     'Estimated from nearby buildings',
@@ -298,6 +309,7 @@ const methods = [
 ] as const satisfies Key[]
 export type Feature = {
   building_id: string
+  addressCounty?: County
   source: string
   source_date: string
   building_type: string
@@ -309,12 +321,13 @@ export type Feature = {
 export function building(f: Feature) {
   return [
     f.building_id,
-    `${f.source} ${f.source_date}`,
+    f.source === 'estimated' ? t('infill') : `${f.source} ${f.source_date}`,
     `${t(types.find((k) => k === f.building_type) ?? 'town')} · ${f.height_m} m`,
-    t(methods.find((k) => k === f.height_source) ?? 'unknown'),
+    f.source === 'estimated' ? t('context') : t(methods.find((k) => k === f.height_source) ?? 'unknown'),
     f.bays && `${t('bays')} · ${f.bays}`,
     f.clearance && t('clearance'),
     t('appearance'),
+    f.addressCounty && `${local(countyNames[f.addressCounty])} ${t('addressStats')}`,
   ]
     .filter(Boolean)
     .join('\n')
