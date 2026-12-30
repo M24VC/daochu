@@ -103,7 +103,8 @@
   "height_sources": {
     "wsf_area": 7497,
     "osm_lv": 13,
-    "context": 488
+    "context": 488,
+    "estimated": 4170
   },
   "height_reference": {
     "wsf_area": "WSF 3D V02 / 90 m",
@@ -774,6 +775,25 @@
       "source_date": "2026-12-04",
       "confidence": "derived",
       "pending_survey": false
+    },
+    "infill": {
+      "source": "roads, neighbouring buildings and land cover",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "context": "苗栗縣政府門牌點位統計，依政府資料開放授權條款第1版利用之衍生物。https://data.gov.tw/license • OpenAddresses / Overture 2026-11-18.0 https://docs.overturemaps.org/attribution/#taiwan"
+    },
+    "arcade": {
+      "source": "frontage and road clearance",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "parking": {
+      "source": "OSM parking areas",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
     },
     "appearance": {
       "source": "daochu",

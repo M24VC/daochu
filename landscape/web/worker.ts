@@ -139,6 +139,7 @@ function paintLots(ctx: OffscreenCanvasRenderingContext2D, samples: Uint8Array) 
     '#eca730',
     '#719647',
     '#cb5440',
+    '#544f60',
   ]
   const crop = new Path2D(),
     bund = new Path2D()
@@ -347,7 +348,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     // The producer computes the finished level on the full regional terrain,
     // including neighbouring tiles. Use the recessed footprint at grade.
     const floor = base / 20,
-      ceiling = options.clear ? Math.max(options.deck || 0, high + options.clear) : 0,
+      ceiling = options.arcade ? floor + options.clear : options.clear ? Math.max(options.deck || 0, high + options.clear) : 0,
       roof = Math.max(floor + H, ceiling + 2.7)
     if (!options.piers) {
       const old = b.cladding
@@ -383,6 +384,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       b.cladding = old
     }
     const row = new Map<number, number>(options.fronts || [])
+    if (options.arcade) row.set(options.arcade[0], options.arcade[1])
     const outer = rings[0]
     let signed = 0
     for (let i = 0; i < outer.length; i += 2) {
@@ -400,7 +402,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
             Y = ring[k + 1] / 100
           const length = Math.hypot(x - X, y - Y)
           if (length < 0.02) continue
-          const count = lod === 2 ? 1 : Math.max(1, Math.round(length / 4.9)),
+          const count = lod === 2 ? 1 : Math.max(1, Math.round(length / (options.bay || 4.9))),
             span = length / count
           const ux = (X - x) / length,
             uy = (Y - y) / length
@@ -410,7 +412,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               right = (bay + 1) * span,
               k = hash(seed + a, bay + 7)
             const style =
-              shared.length || tank || length < 2.1
+              (shared.length && !options.arcade) || tank || length < 2.1
                 ? 0
                 : shed
                   ? 3
@@ -432,7 +434,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
               style,
               lod === 2 ? Math.max(1, Math.round(length / 4.9)) : 1,
             )
-            if (lod === 0 && span > 2.3 && !shared.length && ty === 'town') {
+            if (lod === 0 && span > 2.3 && (!shared.length || options.arcade) && ty === 'town') {
               const [x1, y1] = point((left + right) / 2, 0)
               const trim = [0x66746c, 0x8c4b39, 0x374c5a, 0xab8b56][Math.floor(k * 4)]
               b.box(x1, y1, ceiling - 0.55, span - 0.14, 0.2, 0.39, trim, ux, uy)
@@ -441,6 +443,62 @@ function tile(r: any, lod: number, q: number[], forest: number) {
           }
         }
       }
+    if (options.arcade && lod < 2) {
+      const [edge, bays, posts] = options.arcade
+      const j = edge * 2,
+        k = (j + 2) % outer.length
+      const x = outer[j] / 100,
+        y = outer[j + 1] / 100
+      const u = outer[k] / 100 - x,
+        v = outer[k + 1] / 100 - y,
+        L = Math.hypot(u, v)
+      const dx = u / L,
+        dy = v / L,
+        side = Math.sign(signed)
+      const at = (d: number, inset: number) =>
+        [x + dx * d - side * dy * inset, y + dy * d + side * dx * inset] as const
+      const tint = [0xb8ab95, 0x849b93, 0xc3a587, 0x8294a1][seed % 4]
+      b.box(...at(L / 2, 0.33), ceiling - 0.34, L, 0.54, 0.37, tint, dx, dy)
+      for (let n = 0; n < bays; n++) {
+        const m = (L * (n + 0.5)) / bays,
+          width = L / bays
+        b.box(...at(m, 1.34), ceiling - 0.15, 0.16, 2.5, 0.16, 0xb8b4ac, dx, dy)
+        if (signs.get(b.owner + '-' + edge)?.has(n)) {
+          b.box(...at(m, 0.06), ceiling - 0.5, width - 0.26, 0.12, 0.62, tint, dx, dy)
+          continue
+        }
+        if (lod === 0 && hash(seed, n) > 0.35)
+          b.box(
+            ...at(m, 0.04),
+            ceiling - 0.52,
+            width - 0.34,
+            0.16,
+            0.42,
+            [0x346458, 0xa44d30, 0x526676, 0xe7d7af][(seed + n) % 4],
+            dx,
+            dy,
+          )
+      }
+      // Pavement follows the same terrain triangles as the walk surface.
+      ctx.beginPath()
+      ctx.moveTo(...at(0, 1.35))
+      ctx.lineTo(...at(L, 1.35))
+      ctx.lineWidth = 2.64
+      ctx.strokeStyle = '#cececa'
+      ctx.stroke()
+      for (const column of options.ground.slice(-posts)) {
+        const cx = (column[0] + column[4]) / 200,
+          cy = (column[1] + column[5]) / 200
+        const z = h(cx, cy)
+        b.box(cx, cy, z - 0.25, 0.41, 0.41, 0.85, tint, dx, dy)
+        b.box(cx, cy, ceiling - 0.52, 0.49, 0.49, 0.24, 0xd6cec0, dx, dy)
+      }
+      if (lod === 0)
+        for (let n = 0; n < bays; n++) {
+          const m = (L * (n + 0.5)) / bays
+          b.box(...at(m, 1.52), ceiling - 0.09, 0.19, 1.22, 0.08, 0xeee6d5, dx, dy)
+        }
+    }
     if (options.piers)
       for (const [x, y] of options.piers) {
         const start = h(x, y) - 0.45
@@ -542,7 +600,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
           b.box(...at(len * 0.48, floor + H * 0.59), len * 0.66, 2, 0.18, 0x688999, dx, dy)
           for (let a = 2; a < len; a += 5) b.box(...at(a, floor), 0.16, 0.34, H, 0x87928f, dx, dy)
         }
-        const shops = ring === outer ? signs.get(b.owner + '-' + i / 2) : undefined
+        const shops = ring === outer && !options.arcade ? signs.get(b.owner + '-' + i / 2) : undefined
         const bays =
           ring === outer
             ? (row.get(i / 2) ?? (shops ? Math.max(1, Math.round(len / 5)) : undefined))
@@ -1293,7 +1351,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       const free = (x: number, y: number) => {
         if (x < 1 || y < 1 || x > 499 || y > 499) return false
         const v = r.yard[Math.round(y / 2) * 251 + Math.round(x / 2)]
-        return v === 3 || v === 5 || v === 6
+        return v === 10
       }
       for (const [ty, w, bridge, , line, id, start, total] of r.ways) {
         if (bridge || w < 2.6 || w > 10 || ty === 'rail' || ty === 'track' || total < 14) continue

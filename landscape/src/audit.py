@@ -43,7 +43,7 @@ def audit():
             p = sh.Polygon(paths[0], paths[1:])
             ids.append(id)
             assert re.fullmatch(
-                r"B-" + C["code"] + r"-(?:OSM-[wr]\d+|OVT-[0-9a-f-]{36})(?:-\d+)?", id
+                r"B-" + C["code"] + r"-(?:OSM-[wr]\d+|OVT-[0-9a-f-]{36}|EST-[0-9a-f]{8}-[0-9a-f]{8})(?:-\d+)?", id
             ), id
             max_shift = max(max_shift, p.hausdorff_distance(original[id]))
             height_counts[how] += 1

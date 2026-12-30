@@ -165,6 +165,10 @@ def make_yards(buildings, cover, lines, land, water):
     field = gaussian_filter(crop.astype("f"), 1.85)
     # Low-pass only the land classification. Do not filter imagery or road masks.
     field[walk | (footprint != 0) | (kind == 80)] = 0
+    parking = paint([(p.buffer(-1.45), 1) for k,p in land if k=="parking" and not p.buffer(-1.45).is_empty]) > 0
+    parking &= ~preserve & ~shore & (footprint == 0)
+    surface[parking] = 10
+    field[parking] = 0
     return surface | (np.rint(field * 15).astype(np.uint8) << 4)
 
 

@@ -96,7 +96,7 @@ def part(j, kind):
         groups.append(i)
         tbl = pf.read_row_group(
             i,
-            columns=[
+            columns=["geometry", "sources"] if kind=="addresses/address" else [
                 "id",
                 "geometry",
                 "class",
@@ -194,6 +194,12 @@ def rasters():
         print("WorldCover", np.unique(grid, return_counts=True), flush=True)
     from elevation_inputs import refresh
 
+    # Supplemental sources are optional for older offline data sets.
+    for layer in ("addresses/address", "base/infrastructure"):
+        try:
+            overture(layer)
+        except (OSError, ValueError, KeyError) as error:
+            print("Supplement unavailable", layer, error)
     refresh("wsf")
     refresh("ghs", "--retry-ghs" in sys.argv)
 
