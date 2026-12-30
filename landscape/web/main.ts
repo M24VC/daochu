@@ -1,3 +1,4 @@
+import { regionFor, crs } from './regions'
 import { building, t, translate, type Key, type Feature } from './text'
 import { Streetside } from './streetside'
 import { Walking } from './walking'
@@ -7,7 +8,7 @@ import type { prepareStreet } from './street'
 import * as T from 'three'
 import proj4 from 'proj4'
 import { unpack, json, height, colors } from './world'
-import { facades, plain, surface, atmosphere, hills, night, trust } from './materials'
+import { facades, plain, surface, atmosphere, hills, night, trust, regionSize, lowland } from './materials'
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement
 let info: Key | Feature | null = null
 let status: Key | (() => string) = 'loading'
@@ -20,12 +21,27 @@ function showStatus(value: typeof status) {
   $('status').textContent = typeof value === 'function' ? value() : t(value)
 }
 const query = new URLSearchParams(location.search),
-  base = new URL(query.has('pilot') ? 'pilot/' : 'region/', document.baseURI).href
-const config = await json(base + 'index.json'),
+  region = regionFor(query)
+if (!region) throw new Error('Unavailable region')
+let base = new URL(region.path, document.baseURI).href
+async function loadIndex() {
+  if (query.has('pilot')) {
+    const pilot = new URL('pilot/', document.baseURI).href
+    const response = await fetch(pilot + 'index.json')
+    if (response.status === 404 || response.headers.get('Content-Type')?.includes('text/html')) {
+      showInfo('standard')
+    } else {
+      base = pilot
+      if (response.ok) return response.json()
+    }
+  }
+  return json(base + 'index.json')
+}
+const config = await loadIndex(),
   [E, N, X, Y] = config.bounds,
   W = X - E,
   H = Y - N
-const crs = '+proj=tmerc +lat_0=0 +lon_0=121 +k=0.9999 +x_0=250000 +y_0=0 +ellps=GRS80 +units=m +no_defs'
+regionSize.set(W, H)
 const renderer = new T.WebGLRenderer({
   antialias: true,
   powerPreference: 'high-performance',
@@ -158,7 +174,35 @@ const furniture = new Furniture()
 const walk = new Walking(W, H)
 const kit = new Streetside(walk)
 const player = new Player(scene)
-const propLoad = furniture.open(scene, propError).catch(propError)
+// On non-multiplexed connections, avoid a burst of concurrent vegetation
+// downloads competing with the initial terrain tiles. FileLoader and GLTFLoader
+// share the same byte cache. Release the staging buffers after parsing.
+async function openFurniture() {
+  const protocol = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  if (T.Cache.enabled || ['h2', 'h3'].includes(protocol?.nextHopProtocol ?? '')) {
+    return furniture.open(scene, propError)
+  }
+  const files: string[] = lowland.models.flatMap((m: { lods: { path: string }[] }) =>
+    m.lods.map(({ path }) => new URL('shared/' + path, document.baseURI).href),
+  )
+  const loader = new T.FileLoader().setResponseType('arraybuffer')
+  const stage = async () => {
+    while (files.length) {
+      const url = files.shift()!
+      // A miss still goes through the normal loader's retry and error handling.
+      await loader.loadAsync(url).catch(() => undefined)
+    }
+  }
+  T.Cache.enabled = true
+  try {
+    await Promise.all([stage(), stage(), stage()])
+    await furniture.open(scene, propError)
+  } finally {
+    T.Cache.enabled = false
+    T.Cache.clear()
+  }
+}
+void openFurniture().catch(propError)
 function propError(e: unknown) {
   showInfo('partial')
   errors.push(String(e))
@@ -687,7 +731,7 @@ function frame(now: number) {
     const step = walk.ready(x, y) && furniture.ready && walk.step(x, y, dx, dy,floor)
     if (!step) {
       dirty = false
-      if (errors.length) showStatus('failed')
+      if (errors.length) { document.body.classList.add('ready');showStatus('failed') }
       requestAnimationFrame(frame)
       return
     }
@@ -719,6 +763,7 @@ function frame(now: number) {
     !renderer.getContext().isContextLost()
   ) {
     firstReady = performance.now()
+    document.body.classList.add('ready')
     void import('./traffic').then(({ startTraffic }) => {
       traffic = startTraffic(scene, base, config.tiles, floor, walk, night, trafficError)
     }).catch(trafficError)
