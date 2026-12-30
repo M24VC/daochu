@@ -1,4 +1,4 @@
-import { retry } from './world'
+import { model, slot } from './models'
 import * as T from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -40,21 +40,22 @@ function palette(file: GLTF, rig: T.Skeleton) {
 }
 const bones = `
 uniform sampler2D poses;
+uniform int influences;
 attribute vec4 joints,weights;
 mat4 fetchPose(int x,int y){return mat4(texelFetch(poses,ivec2(x,y),0),texelFetch(poses,ivec2(x+1,y),0),
   texelFetch(poses,ivec2(x+2,y),0),texelFetch(poses,ivec2(x+3,y),0));}
 mat4 sampleClip(float j,float time){int i=int(j)*4,t=int(time); float f=fract(time);
   return fetchPose(i,t)*(1.-f)+fetchPose(i,t+1)*f;}
 mat4 bone(float j){
- if(state.w>.999)return sampleClip(j,state.x);
- if(state.w<.001)return sampleClip(j,state.z);
- return (1.-state.w)*sampleClip(j,state.z)+state.w*sampleClip(j,state.x);
+ mat4 a=sampleClip(j,state.w<.001?state.z:state.x);
+ if(state.w<.001 || state.w>.999)return a;
+ return (1.-state.w)*sampleClip(j,state.z)+state.w*a;
 }
 `
-const skin = `mat4 skin=bone(joints.x)*weights.x;
- if(weights.y>0.)skin+=bone(joints.y)*weights.y;
- if(weights.z>0.)skin+=bone(joints.z)*weights.z;
- if(weights.w>0.)skin+=bone(joints.w)*weights.w;
+// Keep one joint loop. Four expanded copies of the clip blend make the
+// first driver draw stall even after KHR_parallel_shader_compile completes.
+const skin = `mat4 skin=mat4(0.);
+ for(int j=0;j<influences;j++)if(weights[j]>0.)skin+=bone(joints[j])*weights[j];
  vec3 local=(skin*vec4(position,1.)).xyz;objectNormal=mat3(skin)*objectNormal;`
 const wheels = `vec3 local=position;
  if(pivot.x>0.){float c=cos(state.x),s=sin(state.x);mat2 wheel=mat2(c,s,-s,c);
@@ -109,6 +110,7 @@ function batch(file: GLTF, night: T.IUniform<number>,id:number) {
   mat.onBeforeCompile = (s) => {
     bindRoadLight(s)
     s.uniforms.poses = { value: texture }
+    s.uniforms.influences = { value: 4 }
     s.uniforms.dark = night
     s.vertexShader =
       roadLightCode + `attribute vec4 state;attribute float role;uniform float dark;varying vec3 glow;
@@ -142,7 +144,7 @@ function batch(file: GLTF, night: T.IUniform<number>,id:number) {
   return { mesh, meta, state }
 }
 
-function install(scene: T.Scene, g: T.BufferGeometry, mat: T.Material, count: number) {
+function install(scene: T.Group, g: T.BufferGeometry, mat: T.Material, count: number) {
   const mesh = new T.InstancedMesh(g, mat, count)
   mesh.count = 0
   mesh.frustumCulled = false
@@ -157,11 +159,11 @@ function update(m: T.InstancedMesh) {
 }
 export class Fleet {
   private sets = new Map<number, ReturnType<typeof batch>>()
-  private scene: T.Scene
+  private scene: T.Group
   private lenses: T.InstancedMesh
   private housings:T.InstancedMesh
   private shadows: T.InstancedMesh
-  constructor(scene: T.Scene) {
+  constructor(scene: T.Group) {
     this.scene = scene
     this.lenses = install(
       scene,
@@ -169,6 +171,7 @@ export class Fleet {
       new T.MeshBasicMaterial({ toneMapped: false }),
       2400,
     )
+    this.lenses.setColorAt(0, tint)
     this.housings=install(scene,new T.BoxGeometry(1.57,.58,.16),new T.MeshBasicMaterial({color:0x242e2d,toneMapped:false}),800)
     const pixels = new Uint8Array(64 * 64 * 4)
     for (let i = 0; i < 4096; i++)
@@ -190,7 +193,8 @@ export class Fleet {
       capacity,
     )
   }
-  async load(night: T.IUniform<number>, fail: (e: unknown) => void) {
+  async load(night: T.IUniform<number>, fail: (e: unknown) => void, prepare: (o: T.Object3D) => Promise<void>) {
+    const signals = prepare(this.scene)
     const queue: [number,number][] = []
     for (const level of [1, 2, 0]) {
       for (let i = 0; i < 13; i++) {
@@ -201,10 +205,13 @@ export class Fleet {
     const loadNext = async () => {
       while (queue.length) {
         const [i, level] = queue.shift()!
-        const url = new URL(`shared/actor_${i}_${level}.glb`, document.baseURI)
+        const path = `actor_${i}_${level}.glb`
         try {
-          const data = await retry(() => loader.loadAsync(url.href))
+          await slot()
+          const data = await model(loader,path)
+          await slot()
           const part = batch(data, night, i)
+          await prepare(part.mesh)
           this.sets.set(i * 3 + level, part)
           this.scene.add(part.mesh)
         } catch (error) {
@@ -213,7 +220,7 @@ export class Fleet {
         await new Promise(requestAnimationFrame)
       }
     }
-    await Promise.all([loadNext(), loadNext(), loadNext()])
+    await Promise.all([signals, loadNext(), loadNext(), loadNext()])
   }
   hasModel(model: number) {
     return [1, 2, 0].some(level => this.sets.has(model * 3 + level))

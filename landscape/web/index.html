@@ -9,7 +9,15 @@
   </head>
   <body class="starting">
     <div id="atlas" hidden></div>
-    <div id="veil"><span id="opening"></span></div>
+    <div id="veil">
+      <div class="loadingBox" role="status">
+        <svg class="peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 19 12 4l9 15M3 19h6l6-10m-3 10 5-8"/></svg>
+        <div class="phase"><span id="opening"></span><span id="completed"></span></div>
+        <progress aria-labelledby="opening" id="loadingMeter" max="5" value="0"></progress>
+        <button id="retry" hidden></button>
+      </div>
+    </div>
+    <div id="recovery" role="status" hidden><span id="loadWarning"></span> <button id="recover"></button></div>
     <main id="scene"></main>
     <header>
       <a id="return"></a><b id="brand"></b><span id="location"></span>

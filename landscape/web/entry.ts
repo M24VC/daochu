@@ -1,3 +1,4 @@
+import { failure, progress } from './progress'
 import { regionFor } from './regions'
 import { lang, languageControl, t, translate, type Key } from './text'
 
@@ -36,17 +37,18 @@ const back = byId('return') as HTMLAnchorElement
 translate(() => {
   back.href = `?lang=${lang}`
   back.textContent = `← ${t('allTaiwan')}`
-  byId('opening').textContent = t(direct ? 'loading' : 'allTaiwan')
+  if (!direct) byId('opening').textContent = t('allTaiwan')
 })
 if (direct) {
   document.body.className = 'world'
+  progress(0)
   import('./main')
     .then(() => {
       loading = false
     })
     .catch((error) => {
       failed = true
-      document.body.className = 'world ready'
+      failure()
       byId('status').textContent = t('fatal')
       console.error(error)
     })

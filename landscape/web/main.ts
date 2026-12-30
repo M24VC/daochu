@@ -1,3 +1,6 @@
+import { idleModel, slot } from './models'
+import TileWorker from './worker?worker&inline'
+import { failure, partial, progress } from './progress'
 import { regionFor, crs } from './regions'
 import { building, t, translate, type Key, type Feature } from './text'
 import { Streetside } from './streetside'
@@ -7,8 +10,18 @@ import { Furniture } from './props'
 import type { prepareStreet } from './street'
 import * as T from 'three'
 import proj4 from 'proj4'
-import { unpack, json, height, colors } from './world'
-import { facades, plain, surface, atmosphere, hills, night, trust, regionSize, lowland } from './materials'
+import { unpack, json, compressed, height, colors } from './world'
+import {
+  facades,
+  plain,
+  surface,
+  atmosphere,
+  hills,
+  night,
+  trust,
+  regionSize,
+  loadCanopy,
+} from './materials'
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement
 let info: Key | Feature | null = null
 let status: Key | (() => string) = 'loading'
@@ -24,6 +37,7 @@ const query = new URLSearchParams(location.search),
   region = regionFor(query)
 if (!region) throw new Error('Unavailable region')
 let base = new URL(region.path, document.baseURI).href
+declare const __INDEX_FALLBACK__: typeof import('../sample/region/index.json')
 async function loadIndex() {
   if (query.has('pilot')) {
     const pilot = new URL('pilot/', document.baseURI).href
@@ -35,7 +49,11 @@ async function loadIndex() {
       if (response.ok) return response.json()
     }
   }
-  return json(base + 'index.json')
+  return json(base + 'index.json').catch((error) => {
+    if (region?.path !== 'region/' || query.has('pilot')) throw error
+    partial(error)
+    return __INDEX_FALLBACK__
+  })
 }
 const config = await loadIndex(),
   [E, N, X, Y] = config.bounds,
@@ -126,7 +144,12 @@ function resize() {
 }
 resize()
 window.onresize = resize
-const far = await unpack(base + 'horizon.bin'),
+const far = await unpack(base + 'horizon.bin').catch((error) => {
+    partial(error)
+    // Don't fabricate an elevation for a missing horizon. Only installed terrain
+    // may support walking; keep the locator available on an empty base map.
+    return { w: 0, h: 0, z: new Uint8Array(), map: new Uint8Array() }
+  }),
   fz = new Int16Array(far.z.slice().buffer),
   f = config.horizon
 const map = $('map') as unknown as HTMLCanvasElement,
@@ -169,44 +192,41 @@ grid.setAttribute('color', new T.Float32BufferAttribute(cols, 3))
 grid.setIndex(idx)
 grid.computeVertexNormals()
 const horizon = new T.Mesh(grid, hills)
-scene.add(horizon)
+if (far.w) scene.add(horizon)
 const furniture = new Furniture()
 const walk = new Walking(W, H)
-const kit = new Streetside(walk)
+let kit: Streetside | undefined
 const player = new Player(scene)
-// On non-multiplexed connections, avoid a burst of concurrent vegetation
-// downloads competing with the initial terrain tiles. FileLoader and GLTFLoader
-// share the same byte cache. Release the staging buffers after parsing.
-async function openFurniture() {
-  const protocol = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-  if (T.Cache.enabled || ['h2', 'h3'].includes(protocol?.nextHopProtocol ?? '')) {
-    return furniture.open(scene, propError)
-  }
-  const files: string[] = lowland.models.flatMap((m: { lods: { path: string }[] }) =>
-    m.lods.map(({ path }) => new URL('shared/' + path, document.baseURI).href),
-  )
-  const loader = new T.FileLoader().setResponseType('arraybuffer')
-  const stage = async () => {
-    while (files.length) {
-      const url = files.shift()!
-      // A miss still goes through the normal loader's retry and error handling.
-      await loader.loadAsync(url).catch(() => undefined)
-    }
-  }
-  T.Cache.enabled = true
-  try {
-    await Promise.all([stage(), stage(), stage()])
-    await furniture.open(scene, propError)
-  } finally {
-    T.Cache.enabled = false
-    T.Cache.clear()
-  }
+let firstReady = 0
+progress(2)
+async function prepare(group: T.Object3D) {
+  await renderer.compileAsync(group, cam, scene)
 }
-void openFurniture().catch(propError)
-function propError(e: unknown) {
-  showInfo('partial')
-  errors.push(String(e))
-  console.error(e)
+function background() {
+  // Never compete with the spawn tile. Let the first frame present before any
+  // optional GLB work and space out the independent queues.
+  dirty = true
+  void furniture
+    .open(scene, partial, prepare)
+    .catch(partial)
+    .finally(() => {
+      furniture.ready = true
+      walk.releaseReservations()
+      dirty = true
+    })
+  setTimeout(() => {
+    kit = new Streetside(walk)
+  }, 450)
+  setTimeout(() => {
+    void loadCanopy().catch(partial)
+  }, 950)
+  setTimeout(() => {
+    void import('./traffic')
+      .then(({ startTraffic }) => {
+        traffic = startTraffic(scene, base, config.tiles, floor, walk, night, partial, prepare)
+      })
+      .catch(partial)
+  }, 650)
 }
 const lampMaterial = new T.PointsMaterial({
   size: 5,
@@ -311,7 +331,8 @@ function dispose(group: T.Group) {
   scene.remove(group)
   group.traverse((o: any) => {
     if (o.isPoints) o.geometry.dispose()
-    else if (o.isBatchedMesh) return // streetside releases its geometry and batch textures
+    else if (o.isBatchedMesh)
+      return // streetside releases its geometry and batch textures
     else if (o.isInstancedMesh) o.dispose()
     else if (o.isMesh) {
       o.geometry.dispose()
@@ -329,6 +350,31 @@ function install(t: any) {
   if (old) dispose(old.group)
   const group = new T.Group()
   group.position.set(t.x0, 0, -t.y0)
+  // Streetside builds a group synchronously on the tile. Compile each new
+  // material variant offscreen, including late replacements of the kit.
+  group.addEventListener('childadded', ({ child }) => {
+    if (!(child instanceof T.Group)) return
+    child.visible = false
+    queueMicrotask(async () => {
+      if (!child.children.some((o) => o instanceof T.BatchedMesh)) {
+        child.visible = true
+        return
+      }
+      try {
+        await prepare(child)
+      } catch (error) {
+        partial(error)
+      }
+      for (const part of child.children) part.visible = false
+      child.visible = true
+      for (const part of child.children) {
+        await slot()
+        if (!child.parent) return
+        part.visible = true
+      }
+      renderer.shadowMap.needsUpdate = true
+    })
+  })
   scene.add(group)
   const texture = t.surfaceMap as T.DataTexture
   const g = new T.BufferGeometry()
@@ -421,32 +467,64 @@ function install(t: any) {
     ownerIds: t.meta.map(([id]: [string]) => id),
   })
   walk.street(key, t.x0, t.y0, t.lod === 0 ? t.street.p : undefined)
+  if (t.lod === 0) {
+    walk.reserve(key, t.x0, t.y0, t.trees, t.decor, t.streetKit)
+    if (furniture.ready) walk.releaseReservations()
+  }
+  if (!firstReady && key === keyAt(x, y)) progress(3)
   if (t.d < 650) furniture.dirty = true
   if (detail) street?.apply(loaded.get(key), true)
   // A far tile cannot affect the 170 m shadow map.
   if (t.d < 160) dirty = true
 }
+const broken = new Set<string>()
+const active = new Map<Worker, { key: string; blob: string }>()
+function finish(w: Worker, data: (typeof arrivals)[number]) {
+  const job = active.get(w)
+  if (!job) return
+  if (job.blob) URL.revokeObjectURL(job.blob)
+  active.delete(w)
+  arrivals.push(data)
+  workers.push(w)
+  perf.peakQueue = Math.max(perf.peakQueue, arrivals.length)
+  pump()
+}
 function pump() {
   while (pending.length && workers.length && arrivals.length < 4) {
+    if (!firstReady && pending[0].d > 80) break
     const t = pending.shift()
-    if (busy.has(t.key)) continue
+    if (busy.has(t.key) || broken.has(t.key)) continue
     const w = workers.pop()!
     busy.add(t.key)
-    w.postMessage({ ...t, forest: config.planting?.forest ?? 0.53 })
+    active.set(w, { key: t.key, blob: '' })
+    // Worker accepts a URL. Give it a temporary handle to the same compressed
+    // bytes used by the collision layer, and revoke as soon as it replies.
+    compressed(t.url)
+      .then((bytes) => {
+        if (!active.has(w)) return
+        const blob = URL.createObjectURL(bytes)
+        active.set(w, { key: t.key, blob })
+        w.postMessage({ ...t, url: blob, forest: config.planting?.forest ?? 0.53 })
+      })
+      .catch((error) => finish(w, { key: t.key, error: String(error) }))
   }
 }
 for (let i = 0; i < 4; i++) {
-  const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+  const w = new TileWorker()
   workers.push(w)
-  w.onmessage = (e) => {
-    arrivals.push(e.data)
-    workers.push(w)
-    perf.peakQueue = Math.max(perf.peakQueue, arrivals.length)
-    pump()
-  }
+  w.onmessage = (e) => finish(w, e.data)
   w.onerror = (e) => {
-    errors.push(e.message)
-    console.error(e.message)
+    const job = active.get(w)
+    if (job?.blob) URL.revokeObjectURL(job.blob)
+    active.delete(w)
+    if (job) busy.delete(job.key)
+    const at = workers.indexOf(w)
+    if (at >= 0) workers.splice(at, 1)
+    if (!workers.length && !active.size) failure('blocked')
+    else {
+      partial(e.message)
+      dirty = true
+    }
   }
 }
 let x = 0,
@@ -468,7 +546,7 @@ function schedule() {
         Math.max(0, Math.abs(i * 500 + 250 - x) - 250),
         Math.max(0, Math.abs(j * 500 + 250 - y) - 250),
       )
-    if (d > q[0]) continue
+    if (d > q[0] || (!firstReady && d > 300)) continue
     const lod = d < q[2] ? 0 : d < q[1] ? 1 : 2,
       t = { key, lod, d, q, revision, url: base + key + '.bin', detail }
     targets.set(key, t)
@@ -482,7 +560,7 @@ function schedule() {
       loaded.delete(key)
       walk.removeStreet(key)
     }
-  walk.prepare(targets, errors)
+  walk.prepare(targets)
   pending.sort((a, b) => a.d - b.d)
   pump()
 }
@@ -492,9 +570,9 @@ function floor(a: number, b: number) {
   const t = loaded.get(keyAt(a, b))
   return t
     ? height(t.z, a % 500, b % 500)
-    : fz[Math.round((a + f) / 100) + Math.round((b + f) / 100) * far.w] / 2
+    : (fz[Math.round((a + f) / 100) + Math.round((b + f) / 100) * far.w] ?? 0) / 2
 }
-const footHeight=(x:number,y:number)=>walk.surface(x,y,floor,false,true)
+const footHeight = (x: number, y: number) => walk.surface(x, y, floor, false, true)
 function go(v: number[]) {
   ;[x, y, yaw, alt, pitch] = v
   x = T.MathUtils.clamp(x, 0.01, W - 0.01)
@@ -604,8 +682,7 @@ canvas.onpointercancel = () => {
 const rad = Math.PI / 180
 let prev = performance.now(),
   tick = prev,
-  frames = 0,
-  firstReady = 0
+  frames = 0
 // Allocate sRGB storage first, then stage at most one MiB per frame. Old LODs
 // remain visible until the last strip and its mip chain are complete. Both the
 // camera and screenshots see the original resolution, filter and anisotropy.
@@ -661,8 +738,12 @@ function drain() {
   arrivals.shift()
   busy.delete(d.key)
   if (d.error) {
+    bad++
     errors.push(d.error)
-    console.error(d.error)
+    broken.add(d.key)
+    walk.missing.add(d.key)
+    partial(d.error)
+    dirty = true
   } else if (due && d.revision === revision) {
     install(d)
     perf.installed++
@@ -678,16 +759,51 @@ function drain() {
 // Continue bounded queue work on a timer while suspended, without issuing any
 // render calls or changing the animation clock. Normal drawing uses one strip.
 setInterval(() => {
-  if (contextLost || !arrivals.length || performance.now() - prev < 150) return
+  if (contextLost) return
+  const idle = performance.now() - prev
+  if (firstReady && idle > 225) idleModel()
+  if (!arrivals.length || idle < 150) return
   perf.idleDrain++
   drain()
 }, 32)
 let traffic: ReturnType<typeof import('./traffic').startTraffic> | undefined
-function trafficError(error: unknown) {
-  showInfo('partial')
-  errors.push(String(error))
-  console.error(error)
+function relocate() {
+  // An unavailable origin has no safe ground. Use the nearest fully covered
+  // tile centre, never the coarse horizon or a walkable hole in a failed tile.
+  const choices: number[][] = config.tiles.map(([i, j]: number[]) => [i * 500 + 250, j * 500 + 250])
+  choices.sort(([a, b], [u, v]) => Math.hypot(x - a, y - b) - Math.hypot(x - u, y - v))
+  const safe = choices.find(([a, b]) => !walk.unsafe(a, b))
+  if (!safe) {
+    failure('blocked')
+    return false
+  }
+  go([...safe, yaw, 1.65, pitch])
+  partial('Moved to available terrain', true)
+  return true
 }
+// A successful submit precedes the GPU's first completed frame. Poll without
+// blocking the browser or accepting movement while the loading screen is up.
+function present() {
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  gl.flush()
+  function check() {
+    if (fence && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+      requestAnimationFrame(check)
+      return
+    }
+    if (fence) gl.deleteSync(fence)
+    if (!gl.isContextLost() && loaded.has(keyAt(x, y)) && (flying || walk.ready(x, y))) {
+      firstReady = prev = performance.now()
+      progress(5)
+      document.body.classList.add('ready')
+      background()
+    }
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(check)
+}
+let compiled = false
 function frame(now: number) {
   if (contextLost) {
     requestAnimationFrame(frame)
@@ -698,7 +814,8 @@ function frame(now: number) {
   const dt = Math.min(0.1, (now - prev) / 1000)
   prev = now
   frames++
-  const s = (flying ? 25 : 3) * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5 : 1) * dt,
+  const s =
+      (!firstReady ? 0 : flying ? 25 : 3) * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5 : 1) * dt,
     axis = (a: string, b: string) => Number(keys.has('Key' + a)) - Number(keys.has('Key' + b)),
     r = yaw * rad,
     A = axis('W', 'S') + joy[1],
@@ -724,20 +841,27 @@ function frame(now: number) {
     walk.props(furniture)
     perf.peakRefresh = Math.max(perf.peakRefresh, performance.now() - refreshStart)
   }
-  kit.update(cam.position, loaded, night.value, detail ? street : undefined)
+  kit?.update(cam.position, loaded, night.value, detail ? street : undefined)
+  if ((!flying || !firstReady) && (walk.unsafe(x, y) || !targets.has(keyAt(x, y)))) {
+    if (relocate()) requestAnimationFrame(frame)
+    return
+  }
   if (flying) player.hide()
   else {
     // Keep the previous frame during a teleport until the destination is safe.
-    const step = walk.ready(x, y) && furniture.ready && walk.step(x, y, dx, dy,floor)
+    const step = walk.ready(x, y) && walk.step(x, y, dx, dy, floor)
     if (!step) {
       dirty = false
-      if (errors.length) { document.body.classList.add('ready');showStatus('failed') }
+      if (step === undefined) {
+        failure('blocked')
+        return
+      }
       requestAnimationFrame(frame)
       return
     }
     x = step.x
     y = step.y
-    cam.position.set(x, alt + walk.camera(x,y,floor,dt), -y)
+    cam.position.set(x, alt + walk.camera(x, y, floor, dt), -y)
     player.update(step, r, pitch, dt, footHeight)
   }
   sky.position.copy(cam.position)
@@ -751,26 +875,37 @@ function frame(now: number) {
     dirty = false
   }
   traffic?.tick(dt, cam, quality, flying)
+  if (!firstReady) {
+    if (!loaded.has(keyAt(x, y))) {
+      requestAnimationFrame(frame)
+      return
+    }
+    if (!compiled) {
+      progress(4)
+      prepare(scene)
+        .then(() => {
+          compiled = true
+          requestAnimationFrame(frame)
+        })
+        .catch(() => failure())
+      return
+    }
+  }
   const beforeDraw = performance.now()
   renderer.render(scene, cam)
   const draw = performance.now() - beforeDraw
   perf.peakSubmit = Math.max(perf.peakSubmit, draw)
   if (draw > 14) perf.submitOver14++
-  if (
-    !firstReady &&
-    furniture.ready &&
-    loaded.has(keyAt(x, y)) &&
-    !renderer.getContext().isContextLost()
-  ) {
-    firstReady = performance.now()
-    document.body.classList.add('ready')
-    void import('./traffic').then(({ startTraffic }) => {
-      traffic = startTraffic(scene, base, config.tiles, floor, walk, night, trafficError)
-    }).catch(trafficError)
+  if (!firstReady && loaded.has(keyAt(x, y)) && !renderer.getContext().isContextLost()) {
+    present()
+    return
   }
   if (now - tick > 500) {
     const fps = Math.round((frames * 1000) / (now - tick))
-    showStatus(() => `${fps} fps　${t('tiles').replace('{n}',String(loaded.size))}　${Math.round(cam.position.y)} m`)
+    showStatus(
+      () =>
+        `${fps} fps　${t('tiles').replace('{n}', String(loaded.size))}　${Math.round(cam.position.y)} m`,
+    )
     frames = 0
     tick = now
     const lonlat = proj4(crs, 'EPSG:4326', [x + E, y + N])
@@ -819,7 +954,8 @@ function frame(now: number) {
     yaw,
     pitch,
     firstReady,
-    footHeight:footHeight(x,y),eyeHeight:cam.position.y,
+    footHeight: footHeight(x, y),
+    eyeHeight: cam.position.y,
     loaded: loaded.size,
     waiting: pending.length + busy.size + Number(!furniture.ready) + walk.waiting,
     perf,

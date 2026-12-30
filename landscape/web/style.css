@@ -136,7 +136,7 @@ footer {
   border-radius: 3px;
   background: #071416aa;
 }
-.clean > :not(main) {
+.clean.ready > :not(main, #recovery) {
   display: none !important;
 }
 #joy {
@@ -266,3 +266,19 @@ body.starting, body.overview {background:#092c2b}
 @media(max-width:480px){#return {font-size:12px;padding:4px}#return~#location{font-size:10px}}
 @media(max-width:370px){#return~#location{display:none}}
 @media(prefers-reduced-motion:reduce){#veil,#atlas * {transition:none!important}}
+
+.loadingBox {width:min(360px,82vw);text-align:center}
+.peak {width:52px;color:#c7ef93;margin-bottom:22px}
+.phase {display:flex;align-items:center;gap:16px;justify-content:space-between;text-align:start}
+#completed {font-variant-numeric:tabular-nums;white-space:nowrap;color:#c7ef93}
+#loadingMeter {appearance:none;display:block;margin:18px 0;width:100%;height:5px;background:#295049;border:none;border-radius:6px;overflow:hidden;accent-color:#c7ef93}
+#loadingMeter::-webkit-progress-bar {background:#295049}
+#loadingMeter::-webkit-progress-value {background:#c7ef93}
+#loadingMeter::-moz-progress-bar {background:#c7ef93}
+body:not(.world) #loadingMeter,body:not(.world) #completed,.problem #loadingMeter,.problem #completed {display:none}
+body:not(.world) .phase {justify-content:center}
+body.world:not(.ready) #veil {pointer-events:auto}
+#retry,#recover {background:#c7ef93;color:#103a2d;padding:7px 16px}
+#retry {margin-top:22px}
+#veil.problem~header {z-index:21}
+#recovery {position:fixed;left:50%;bottom:14%;transform:translateX(-50%);z-index:4;width:max-content;max-width:88%;padding:8px 12px;background:#102e29f5;border-radius:8px}
