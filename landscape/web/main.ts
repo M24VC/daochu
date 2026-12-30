@@ -434,9 +434,10 @@ function install(t: any) {
             bays,
             clearance,
             frontage: bays ? 'estimated' : undefined,
-            source: osm ? 'OSM' : 'Overture',
-            source_date: osm ? config.snapshot : config.release.slice(0, 10),
-            confidence: ['type', 'context', 'wsf_area', 'ghs_area', 'photo_lv', 'photo_h'].includes(
+            addressCounty: height_source === 'estimated' && config.layers?.infill?.context ? config.city : undefined,
+            source: height_source === 'estimated' ? 'estimated' : osm ? 'OSM' : 'Overture',
+            source_date: osm || height_source === 'estimated' ? config.snapshot : config.release.slice(0, 10),
+            confidence: ['estimated', 'type', 'context', 'wsf_area', 'ghs_area', 'photo_lv', 'photo_h'].includes(
               height_source,
             )
               ? 'estimated'

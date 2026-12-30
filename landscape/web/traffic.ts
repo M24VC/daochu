@@ -83,14 +83,14 @@ export function startTraffic(
       last = eye
       cam.updateMatrixWorld()
       frustum.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))
-      const player = flying ? undefined : { ...eye, u: 0, v: 1 }
+      const player = flying ? undefined : { ...eye, u: 0, v: 1, lift: walk.lift }
       for (let t = dt; t > 0; t -= 0.05) sim.step(Math.min(t, 0.05), eye, q, visible, player)
       // An entirely unavailable model must not become an invisible obstacle.
       for (let i = sim.actors.length - 1; i >= 0; i--)
         if (!fleet.hasModel(sim.actors[i].model)) sim.actors.splice(i, 1)
       const grid = new Grid()
       for (const a of sim.actors) {
-        if (dist(a, eye) > 12 || (a.lift ?? 0) > 2) continue
+        if (dist(a, eye) > 12 || Math.abs((a.lift ?? 0) - walk.lift) > 2) continue
         if(a.car)grid.box(a.x,a.y,size(a.model).half,size(a.model).width,a.u,a.v)
         else grid.add([[a.x, a.y]], 0.38)
       }

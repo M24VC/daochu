@@ -1,3 +1,4 @@
+import { floorAt, type Passage } from './passage'
 import { flight, offset } from './steps'
 import type { Furniture } from './props'
 import { Collision, Grid, type Building } from './collide'
@@ -21,6 +22,12 @@ export class Walking extends Collision {
   private dirty = true
   private expected = new Set<string>()
   private approaches = new Map<string, Approach[]>()
+  private tunnels = new Map<string, Passage[]>()
+  get lift() { return -this.depth }
+  private tunnel(x:number, y:number, radius=0) {
+    const rows = this.tunnels.get(`${Math.floor(x/500)}-${Math.floor(y/500)}`)
+    return rows && floorAt(rows, x, y, this.depth, radius)
+  }
   private eye = NaN
   waiting = 0
 
@@ -28,6 +35,7 @@ export class Walking extends Collision {
     for (const key of this.tiles.keys()) {
       if ((targets.get(key)?.d ?? Infinity) <= 600) continue
       this.tiles.delete(key)
+      this.tunnels.delete(key)
       this.approaches.delete(key)
       this.layers.delete(key)
     }
@@ -46,16 +54,19 @@ export class Walking extends Collision {
               i,
               j,
               b,
+              passages = [],
               approaches = [],
             }: {
               i: number
               j: number
               b: Building[]
+              passages?: Passage[]
               approaches?: number[][]
             }) => {
               if (this.tiles.get(key) !== entry) return
               const grid = new Grid()
               grid.buildings(i * 500, j * 500, b)
+              if (passages.length) this.tunnels.set(key,passages)
               this.approaches.set(
                 key,
                 approaches.map(([x, y, a, level, run, rise]) => ({
@@ -247,6 +258,8 @@ export class Walking extends Collision {
   // The approach starts at the door and points downhill. Match the rendered
   // landing, individual tread tops and ramp lip, including across tile seams.
   surface(x: number, y: number, ground: Floor, smooth = false, sole = false) {
+    const floor = this.tunnel(x,y)
+    if (floor?.depth) return floor.level
     let z = ground(x, y)
     // Ownership follows the building, which can extend well beyond its tile.
     // Search all prepared neighbours, including flights across a tile boundary.
@@ -279,11 +292,13 @@ export class Walking extends Collision {
   }
 
   land() {
+    this.depth = 0
     this.eye = NaN
     this.dirty = true
   }
 
   step(x: number, y: number, dx: number, dy: number, ground?: Floor) {
+    if (Number.isNaN(this.eye)) this.depth = this.tunnel(x,y)?.depth ?? 0
     const start = this.dirty ? this.stand(x, y) : { x, y }
     if (!start || this.unsafe(start.x, start.y)) return
     if (!this.ready(start.x, start.y)) return null
@@ -298,6 +313,9 @@ export class Walking extends Collision {
         const next = this.move(end.x, end.y, dx / steps, dy / steps)
         if (this.unsafe(next.x, next.y) || !this.ready(next.x, next.y)) break
         if (ground && Math.abs(this.surface(next.x, next.y, ground) - base) > 0.24) break
+        const passage = this.tunnel(next.x,next.y,.29)
+        if (passage?.wall || Math.abs((passage?.depth ?? 0)-this.depth)>.24) break
+        this.depth = passage?.depth ?? 0
         end = next
       }
     }

@@ -93,6 +93,15 @@ def collect():
         if excluded(t):
             ban.append((i, Point(p[0]).buffer(30) if len(p) < 3 else Polygon(p).buffer(0)))
             continue
+        use = t.get("amenity") if t.get("amenity") in ("parking", "school", "kindergarten", "college", "university") else t.get("leisure")
+        if t.get("parking") and not t.get("highway"):
+            use = "parking"
+        if use in ("parking", "school", "kindergarten", "university", "college", "park", "playground", "pitch", "stadium", "sports_centre", "garden"):
+            if len(p) == 1:
+                land.append(("reserve", Point(p[0]).buffer(12)))
+                continue
+            if len(p) > 3 and p[0] == p[-1]:
+                land.append((use, Polygon(p).buffer(0)))
         if len(p) == 1 and REG.covers(Point(p[0])):
             props.append([*p[0], t.get("highway", "pole")])
         elif len(p) > 3 and p[0] == p[-1]:
@@ -104,6 +113,10 @@ def collect():
             ban.append((i, g))
         else:
             land.append((t["class"], g))
+    if (DATA / "infrastructure.json").is_file():
+        for _, t, g in overture("infrastructure"):
+            if t["class"] in ("parking", "parking_space", "motorcycle_parking"):
+                land.append(("parking", g) if g.area else ("reserve", g.buffer(3)))
     src = {}
     for k in ["enclosures", "buildings", "roads", "water", "railways", "barriers"]:
         rows = list(osm(k))
@@ -160,7 +173,7 @@ def collect():
                 width = 3.2
             elif k == "barriers":
                 typ = t["barrier"]
-                if typ not in ["wall", "fence", "retaining_wall", "city_wall", "guard_rail"]:
+                if typ not in ["wall", "fence", "hedge", "retaining_wall", "city_wall", "guard_rail"]:
                     continue
                 width = 0.22
             else:
@@ -338,6 +351,18 @@ def collect():
                 options,
             )
         )
+    from infill import rows, cut_overhangs
+    from arcades import arcades
+    stats["setbacks"] = cut_overhangs(buildings, lines)
+    infill = rows(buildings, lines, land, water, zone, cover, road_tags)
+    buildings.extend(infill)
+    arcades(buildings, lines)
+    stats["arcades"] = sum("arcade" in b[8] for b in buildings)
+    hs.update(b[6] for b in infill)
+    types.update(b[2] for b in infill)
+    save(WORK / "heights.json", predictions + [
+        dict(key=b[1], ty=b[2], h=b[3], lv=b[4], source=b[6], anchor=False) for b in infill
+    ])
     stats.update(
         heights=dict(hs),
         types=dict(types),

@@ -185,6 +185,8 @@ const words = {
   public: ['大型建物', 'Large building', '大型建築物', '대형 건물'],
   station: ['車站', 'Station', '駅', '역'],
   type: ['依類型推估', 'Estimated from building type', '建物の種類から推定', '건물 유형으로 추정'],
+  addressStats: ['政府門牌統計 · 政府資料開放授權第 1 版', 'Government address statistics · TW OGDL 1.0', '政府の住所統計 · TW OGDL 1.0', '정부 주소 통계 · TW OGDL 1.0'],
+  infill: ['推估補建，未經實地確認', 'Estimated infill, not surveyed', '推定による補完・現地未確認', '추정 보완 건물 · 현장 미확인'],
   context: [
     '依街廓與鄰棟推估',
     'Estimated from nearby buildings',
@@ -307,6 +309,7 @@ const methods = [
 ] as const satisfies Key[]
 export type Feature = {
   building_id: string
+  addressCounty?: County
   source: string
   source_date: string
   building_type: string
@@ -318,12 +321,13 @@ export type Feature = {
 export function building(f: Feature) {
   return [
     f.building_id,
-    `${f.source} ${f.source_date}`,
+    f.source === 'estimated' ? t('infill') : `${f.source} ${f.source_date}`,
     `${t(types.find((k) => k === f.building_type) ?? 'town')} · ${f.height_m} m`,
-    t(methods.find((k) => k === f.height_source) ?? 'unknown'),
+    f.source === 'estimated' ? t('context') : t(methods.find((k) => k === f.height_source) ?? 'unknown'),
     f.bays && `${t('bays')} · ${f.bays}`,
     f.clearance && t('clearance'),
     t('appearance'),
+    f.addressCounty && `${local(countyNames[f.addressCounty])} ${t('addressStats')}`,
   ]
     .filter(Boolean)
     .join('\n')

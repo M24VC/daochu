@@ -103,7 +103,8 @@
   "height_sources": {
     "wsf_area": 7497,
     "osm_lv": 13,
-    "context": 488
+    "context": 488,
+    "estimated": 579
   },
   "height_reference": {
     "wsf_area": "WSF 3D V02 / 90 m",
@@ -774,6 +775,43 @@
       "source_date": "2026-12-04",
       "confidence": "derived",
       "pending_survey": false
+    },
+    "passages": {
+      "source": "OSM tunnel/layer + estimated depth and portals",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "markings": {
+      "source": "OSM oneway, lanes, width and road class",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "infill": {
+      "source": "roads, neighbouring buildings and land cover",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "context": "苗栗縣政府門牌點位統計，依政府資料開放授權條款第1版利用之衍生物。https://data.gov.tw/license • OpenAddresses / Overture 2026-11-18.0 https://docs.overturemaps.org/attribution/#taiwan"
+    },
+    "arcade": {
+      "source": "frontage and road clearance",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "islands": {
+      "source": "OSM lane insets, kerbs and planting",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "parking": {
+      "source": "OSM and Overture parking areas, terminal aprons",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
     },
     "appearance": {
       "source": "daochu",

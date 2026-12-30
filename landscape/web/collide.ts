@@ -109,9 +109,11 @@ export class Collision {
     this.layers.set('bounds', edges)
   }
 
+  protected depth = 0
   private query(x: number, y: number, u = x, v = y) {
     this.local.clear()
-    for (const grid of this.layers.values()) grid.nearby(x, y, u, v, this.local)
+    if (this.depth > 1.6) this.layers.get('traffic')?.nearby(x,y,u,v,this.local)
+    else for (const grid of this.layers.values()) grid.nearby(x, y, u, v, this.local)
     return this.local
   }
 

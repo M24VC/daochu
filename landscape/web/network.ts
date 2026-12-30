@@ -1,3 +1,4 @@
+import { arm, type Passage } from './passage'
 import { Grid, gap, type Building, type Point } from './collide'
 import { hash, unpack } from './world'
 
@@ -6,6 +7,8 @@ type Tile = {
   i: number
   j: number
   ways: Way[]
+  passages?: Passage[]
+  oneWay?: Record<number,number>
   points: [number, number, string][]
   joins: number[][]
   b: Building[]
@@ -13,9 +16,12 @@ type Tile = {
   approaches?: number[][]
   cover: Uint8Array
 }
-type Node = Point & { links: Edge[]; light?: Signal }
+type Node = Point & { depth?: number; links: Edge[]; light?: Signal }
 type Deck = { start: number; sign: number; total: number }
 export type Edge = {
+  tube?: boolean
+  single?: boolean
+  trail?: Path
   deck?: Deck
   a: Node
   b: Node
@@ -32,7 +38,7 @@ export function size(id:number) {
   if(id===12)return {half:5.71,width:1.56}
   return {half:id===10?2.31:id===2?1.86:2.25,width:id===2?.95:1.12}
 }
-export type Signal = Point & { angle: number; reach: number; offset: number }
+export type Signal = Point & { pole?:Point; angle: number; reach: number; offset: number }
 export type Gate = { at: number; node: Point & { light?: Signal }; axis: number; exit: number }
 type Position = Point & { lift?: number }
 export type Pose = Position & { u: number; v: number; grade?: number }
@@ -45,6 +51,10 @@ export const shift = (p: Point, u: number, v: number, d: number): Point => ({
 // on the original way, including when crossing a seam in reverse.
 export function along(e: Edge, d: number, side: number) {
   const p = shift(shift(e.a, e.u, e.v, d), e.v, -e.u, side)
+  if (e.tube) {
+    const t = d/e.length
+    return { ...p, lift: -((e.a.depth ?? 0)*(1-t)+(e.b.depth ?? 0)*t) }
+  }
   if (!e.deck) return { ...p, lift: 0 }
   const s = e.deck.start + d * e.deck.sign
   return { ...p, lift: 0.14 + Math.min(5, Math.max(0, Math.min(s, e.deck.total - s) * 0.12)) }
@@ -147,9 +157,12 @@ export class Network {
       { deck: number; speed: number; width: number; points: Map<Node, number> }
     >()
     const nodes = new Map<string, Node>()
+    const passages = new Map<number, Passage>(), flow = new Map<number,number>()
     for (const tile of tiles) {
       const X = tile.i * 500,
         Y = tile.j * 500
+      for (const r of tile.passages ?? []) passages.set(r[0],r)
+      for (const [id,dir] of Object.entries(tile.oneWay ?? {})) flow.set(+id,dir)
       this.cells.set(`${tile.i}-${tile.j}`, tile)
       this.solids.buildings(X, Y, tile.b)
       for (const [id, x, y, a] of tile.decor) {
@@ -168,7 +181,7 @@ export class Network {
       }
       for (const [kind, w, raised, , p, id, start, total, embedded] of tile.ways) {
         if (embedded) continue
-        if (['wall', 'guard_rail', 'fence', 'retaining_wall', 'city_wall'].includes(kind)) {
+        if (['wall', 'guard_rail', 'fence', 'hedge', 'retaining_wall', 'city_wall'].includes(kind)) {
           for (let j = 2; j < p.length; j += 2)
             this.solids.add([[X + p[j - 2] / 100, Y + p[j - 1] / 100, X + p[j] / 100, Y + p[j + 1] / 100]])
         }
@@ -218,14 +231,16 @@ export class Network {
             }
           }
         }
+        const [sx,sy] = arm(tile.passages,X+x,Y+y,Math.cos(angle),Math.sin(angle),reach)
         this.lights.push({
           x: X + x,
           y: Y + y,
           angle,
+          pole: {x:X+x+sx,y:Y+y+sy},
           reach,
           offset: hash(Math.round(X + x), Math.round(Y + y)) * 38,
         })
-        this.solids.add([[X + x + Math.sin(angle) * reach, Y + y - Math.cos(angle) * reach]], 0.13)
+        this.solids.add([[X+x+sx,Y+y+sy]], 0.13)
       }
       for (const [x,y,angle,,, ,length] of tile.approaches??[]) {
         const route=new Path(),p={x:X+x,y:Y+y},u=Math.cos(angle),v=Math.sin(angle)
@@ -247,7 +262,8 @@ export class Network {
         this.stripes.push(route)
       }
     }
-    for (const { points, speed, width, deck } of chains.values()) {
+    for (const [key,{ points, speed, width, deck }] of chains) {
+      const direction = flow.get(parseInt(key))
       const line = [...points].sort((a, b) => a[1] - b[1])
       for (let i = 1; i < line.length; i++) {
         const [a, s] = line[i - 1],
@@ -259,7 +275,9 @@ export class Network {
           [a, b],
           [b, a],
         ]) {
+          if (direction && speed && (from === a) !== (direction > 0)) continue
           const e = {
+            single: !!direction,
             deck: deck ? { start: from === a ? s : t, sign: from === a ? 1 : -1, total: deck } : undefined,
             a: from,
             b: to,
@@ -274,6 +292,47 @@ export class Network {
         }
       }
     }
+    // Reuse surface nodes only at open ends. An XY crossing at depth must
+    // neither introduce a turn nor inherit a traffic light from above.
+    const paths: Node[][] = []
+    for (const [,kind,width,dir,,curve] of passages.values()) {
+      const speed = speeds[kind] ?? (kind === 'track' ? 3 : 0)
+      const line = curve.map(([x,y,depth]) => {
+        const key = `${Math.round(x*100)},${Math.round(y*100)}` + (depth ? `:${depth}` : '')
+        let n = nodes.get(key)
+        if (!n) nodes.set(key,n={x,y,depth,links:[]})
+        return n
+      })
+      if (!speed) {
+        paths.push(line)
+        continue
+      }
+      for (let j=1; j<line.length; j++) for (const sign of dir ? [dir] : [1,-1]) {
+        const a = line[sign>0 ? j-1 : j], b = line[sign>0 ? j : j-1], length = dist(a,b)
+        if (length < .005) continue
+        const e = {a,b,width,speed,length,tube:true,single:!!dir,u:(b.x-a.x)/length,v:(b.y-a.y)/length}
+        a.links.push(e)
+        this.roads.push(e)
+      }
+    }
+    // Connect mapped stair flights and their underground corridor before
+    // selecting a pedestrian route. Never join to an overlying sidewalk.
+    while (paths.length) {
+      const line = paths.pop()!
+      for (let end=0; end<2; end++) {
+        line.reverse()
+        while (line.at(-1)!.depth) {
+          const n = line.at(-1), k = paths.findIndex(p => p[0]===n || p.at(-1)===n)
+          if (k<0) break
+          const p = paths.splice(k,1)[0]
+          if (p[0]!==n) p.reverse()
+          line.push(...p.slice(1))
+        }
+      }
+      const trail = new Path(), a = line[0], b = line.at(-1)!, length = dist(a,b) || 1
+      for (const p of line) trail.add({x:p.x,y:p.y,lift:-(p.depth??0)})
+      this.roads.push({a,b,length:trail.length,u:(b.x-a.x)/length,v:(b.y-a.y)/length,width:2,speed:0,trail})
+    }
     // Multiple heads on a divided junction must use the same reference clock.
     // A head aligned with the cross street sees the opposite phase.
     const centres: Signal[]=[]
@@ -284,7 +343,7 @@ export class Network {
       let best = 8,
         match: Node | undefined
       for (const n of nodes.values())
-        if (n.links.length && dist(s, n) < best) {
+        if (!n.depth && n.links.length && dist(s, n) < best) {
           best = dist(s, n)
           match = n
         }
@@ -302,9 +361,12 @@ export class Network {
   clear(p: Pose, car: boolean, marked = false, model=0) {
     const { x, y, u, v } = p
     if (!this.cells.has(`${Math.floor(x / 500)}-${Math.floor(y / 500)}`)) return false
+    if ((p.lift ?? 0) < -1.6) return true
     const set = this.nearby
     set.clear()
-    if (!car && !marked) {
+    // Negative lift identifies an explicit underground footway, including
+    // the first stair. The surface lane mask has no vertical information.
+    if (!car && !marked && (p.lift ?? 0) >= 0) {
       this.lanes.nearby(x, y, x, y, set)
       for (const shape of set) if (gap(shape, x, y) < -0.36) return false
       set.clear()
@@ -330,10 +392,10 @@ export class Network {
 export function drive(first: Edge, random: () => number, model=0) {
   const route = new Path()
   const bus=model===12, bike=rider(model)
-  const lane = (e: Edge) => bike ? Math.max(.28,e.width/2-.72) : Math.max(.05,Math.min(e.width*(bus?.25:.22),e.width/2-1.18))
+  const lane = (e: Edge) => e.single && e.width<5 ? 0 : bike ? Math.max(.28,e.width/2-.72) : Math.max(.05,Math.min(e.width*(bus?.25:.22),e.width/2-1.18))
   let edge = first
   route.add(along(first, 0, lane(first)))
-  for (let i = 0; i < 90 && route.length < 700; i++) {
+  for (let i = 0; i < 350 && route.length < 700; i++) {
     route.speeds.push([route.length, edge.speed])
     const e = edge,
       n = e.b,

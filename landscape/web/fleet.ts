@@ -239,7 +239,7 @@ export class Fleet {
       const { mesh, meta, state } = set,
         i = mesh.count++,
         { x, y, u, v } = a
-      const h = (a.car?floor:pavement)(x, y) + (a.lift ?? 0),
+      const h = (a.car || (a.lift??0)<0 ? floor : pavement)(x, y) + (a.lift ?? 0),
         l = a.car ? 1.3 : 0.28,
         w = a.car ? 0.77 : 0.16
       const slope = (floor(x + l * u, y + l * v) - floor(x - l * u, y - l * v)) / (2 * l) + (a.grade ?? 0)
@@ -271,7 +271,7 @@ export class Fleet {
     dummy.scale.setScalar(1)
     for(const s of lights){
       if(dist(s,eye)>290||lamps.count+12>2400)continue
-      const h=floor(s.x+Math.sin(s.angle)*s.reach,s.y-Math.cos(s.angle)*s.reach)+5.295
+      const h=floor(s.pole?.x??s.x+Math.sin(s.angle)*s.reach,s.pole?.y??s.y-Math.cos(s.angle)*s.reach)+5.295
       for(let face=0;face<4;face++){
         const heading=s.angle+face*Math.PI/2,u=Math.cos(heading),v=Math.sin(heading)
         const active=aspect(s,face%2,clock)
