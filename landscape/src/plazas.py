@@ -9,10 +9,15 @@ from inventory import osm
 def plazas(lines, land, buildings, zone):
     parking = [p for kind,p in land if kind=='parking' and p.area>0]
     paved = sh.union_all(parking).intersection(REG).difference(zone)
+    # Keep the entire terminal verge continuous up to adjacent streets.
     for _,t,g in osm('buildings'):
-        if t.get('amenity')=='bus_station' and not zone.intersects(g):
+        if (t.get('amenity')=='bus_station' or t.get('building')=='train_station') and not zone.intersects(g):
             # Keep a straight-edged forecourt even if only a terminal outline is mapped.
             paved = paved.union(g.buffer(9,join_style='mitre').intersection(REG))
+    # Extend large lots to the edge of their apron without rolling the
+    # rasterised yard classification back over the surveyed boundary.
+    apron = [p.buffer(2.6,join_style='mitre') for p in sh.get_parts(paved) if p.area>120]
+    paved = sh.union_all([paved,*apron]).intersection(REG)
     paved = paved.difference(sh.union_all([zone]+[p for k,p in land if k in ('water','park','pitch')]))
     tagged = {k for k,t,_ in osm('roads') if t.get('junction') in ('roundabout','circular')}
     segments=[];widths=[];islands=[]

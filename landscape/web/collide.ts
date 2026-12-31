@@ -1,3 +1,5 @@
+import roadsideBounds from 'virtual:roadside-bounds'
+
 // Horizontal coordinates are metres east/north, not Three's x/z.
 export type Point = { x: number; y: number }
 type Outline = { rings: number[][]; radius: number }
@@ -41,6 +43,21 @@ export function gap(s: Outline, x: number, y: number) {
 }
 
 export class Grid {
+  benches(X:number,Y:number,rows:number[][]=[]) {
+    for (const [x,y,a,,run] of rows) for (const side of [-1,1]) {
+      const c=Math.cos(a),s=Math.sin(a),d=run-2.9
+      this.box(X+x+c*d-side*s*1.35,Y+y+s*d+side*c*1.35,1.32,.24,c,s)
+    }
+  }
+  equipment(X:number,Y:number,rows:number[][]=[]) {
+    for (const [id,u,v,,a] of rows) {
+      const [kind,[[l,,b],[r,,t]],solid]=roadsideBounds[id]
+      if (!solid) continue
+      const x=X+u,y=Y+v,c=Math.cos(a),s=Math.sin(a)
+      if (kind==='signal'||kind==='pole') this.add([[x,y]],kind==='signal'?.24:.2)
+      else this.box(x+(c*(l+r)+s*(b+t))/2,y+(s*(l+r)-c*(b+t))/2,(r-l)/2,(t-b)/2,c,s)
+    }
+  }
   private cells = new Map<string, Outline[]>()
 
   add(rings: number[][], padding = 0) {

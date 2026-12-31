@@ -891,6 +891,36 @@
       "confidence": "estimated",
       "pending_survey": true
     },
+    "roadside": {
+      "source": "OSM, roadside clearances and building use",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "bays": {
+      "source": "OSM spaces and parking polygons, Overture infrastructure",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "controls": {
+      "source": "OSM traffic signals and intersection geometry",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "cables": {
+      "source": "estimated pole attachments",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
+    "halls": {
+      "source": "OSM raised station outlines, tracks and entrances",
+      "source_date": "2026-12-04",
+      "confidence": "estimated",
+      "pending_survey": true
+    },
     "mouths": {
       "source": "OSM waterway tunnel endpoints",
       "source_date": "2026-12-04",

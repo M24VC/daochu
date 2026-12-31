@@ -2,6 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { Grid } from './collide'
 import type { Walking } from './walking'
+import { Roadside } from './roadside'
 import { retry } from './world'
 
 type Model = {
@@ -17,7 +18,7 @@ type Library = {
   night: { on: [number, number, number] }
 }
 type Part = { material: T.MeshStandardMaterial; geometry: T.BufferGeometry }
-type Tile = { group: T.Group; lod: number; streetKit: number[][]; ownerIds: string[] }
+type Tile = { cables?:number[][][]; roadside?: number[][]; group: T.Group; lod: number; streetKit: number[][]; ownerIds: string[] }
 type Detail = { distance: (x: number, y: number) => number; data: { hide: string[] } }
 const base = new URL('shared/', document.baseURI)
 async function resource(path: string) {
@@ -53,13 +54,14 @@ function loader() {
 const footing = new T.BoxGeometry(),
   cement = new T.MeshLambertMaterial({ color: 0x928e80 })
 export class Streetside {
+  private road = new Roadside()
   private lib!: Library
   private models = new Map<number, Part[][]>()
   private variants = new Map<string, T.BufferGeometry>()
   private lamps = new Map<T.Material, T.MeshStandardMaterial>()
   private tiles = new Map<
     string,
-    { tile: Tile; version: number; detail?: Detail; refresh: (p: T.Vector3) => void; dispose: () => void }
+    { tick:()=>void; tile: Tile; version: number; detail?: Detail; refresh: (p: T.Vector3) => void; dispose: () => void }
   >()
   private last = new T.Vector3(Infinity, 0, 0)
   constructor(private walk: Walking) {
@@ -69,6 +71,8 @@ export class Streetside {
     const lib: Library = await retry(async () => (await resource('streetside.json')).json()),
       glb = loader()
     this.lib = lib
+    retry(async ()=>(await resource('roadside_props.json')).json())
+      .then(data=>this.road.open(glb,data,lib.words)).catch(console.warn)
     const materials = new Map<string, T.MeshStandardMaterial>()
     await Promise.all(
       lib.bundles
@@ -212,13 +216,16 @@ export class Streetside {
         }
       })
     }
+    const equipment=this.road.install(group,origin,tile.roadside??[],tile.cables??[],(x,y)=>!!detail && detail.distance(x,y)<12)
     this.walk.streetKit(key, grid)
     return {
       tile,
-      version: this.models.size,
+      tick:equipment.tick,
+      version: this.models.size + Number(this.road.ready),
       detail,
-      refresh: (p: T.Vector3) => refreshers.forEach((f) => f(p)),
+      refresh: (p: T.Vector3) => { refreshers.forEach((f) => f(p));equipment.refresh(p) },
       dispose: () => {
+        equipment.dispose()
         group.removeFromParent()
         this.walk.layers.delete('kit:' + key)
         for (const b of batches) b.dispose()
@@ -230,12 +237,12 @@ export class Streetside {
     const moved = this.last.distanceToSquared(p) > 1
     if (moved) this.last.copy(p)
     for (const [k, t] of this.tiles)
-      if (loaded.get(k) !== t.tile || t.version !== this.models.size || t.detail !== detail) {
+      if (loaded.get(k) !== t.tile || t.version !== this.models.size + Number(this.road.ready) || t.detail !== detail) {
         t.dispose()
         this.tiles.delete(k)
       }
     for (const [k, t] of loaded) {
-      if (t.lod !== 0 || !t.streetKit.length) continue
+      if (t.lod !== 0 || (!t.streetKit.length && !t.roadside?.length)) continue
       if (!this.tiles.has(k)) {
         const data = this.install(k, t, detail)
         data.refresh(p)
@@ -243,5 +250,8 @@ export class Streetside {
       } else if (moved) this.tiles.get(k)!.refresh(p)
     }
     for (const m of this.lamps.values()) m.emissive.setRGB(...this.lib.night.on).multiplyScalar(night)
+  }
+  tick() {
+    for (const t of this.tiles.values()) t.tick()
   }
 }

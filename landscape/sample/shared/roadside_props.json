@@ -1,0 +1,3431 @@
+{
+  "schema": "roadside.props.1",
+  "license": "MIT",
+  "source": "procedural",
+  "source_date": "2026-12-31",
+  "confidence": "estimated",
+  "pending_survey": true,
+  "units": "m",
+  "up": "+Y",
+  "forward": "+Z",
+  "models": [
+    {
+      "id": "roadside_transformer_large_green",
+      "category": "transformer",
+      "label": "綠・大型變電箱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_large_green",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 602,
+          "boundsM": [
+            [
+              -1.0,
+              0.0,
+              -0.62
+            ],
+            [
+              1.0,
+              1.836,
+              0.626
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_large_green",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 154,
+          "boundsM": [
+            [
+              -1.0,
+              0.0,
+              -0.62
+            ],
+            [
+              1.0,
+              1.836,
+              0.626
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_large_green",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 78,
+          "boundsM": [
+            [
+              -1.0,
+              0.0,
+              -0.62
+            ],
+            [
+              1.0,
+              1.836,
+              0.626
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -1.0,
+          0.0,
+          -0.62
+        ],
+        [
+          1.0,
+          1.836,
+          0.626
+        ]
+      ],
+      "dimensionsM": {
+        "width": 2.0,
+        "height": 1.836,
+        "depth": 1.246
+      },
+      "attachmentsM": {
+        "door_1": [
+          0.0,
+          1.0488,
+          0.611
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        2.0,
+        1.246
+      ]
+    },
+    {
+      "id": "roadside_transformer_medium_green",
+      "category": "transformer",
+      "label": "綠・中型變電箱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_medium_green",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 486,
+          "boundsM": [
+            [
+              -0.72,
+              0.0,
+              -0.49
+            ],
+            [
+              0.72,
+              1.556,
+              0.496
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_medium_green",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 150,
+          "boundsM": [
+            [
+              -0.72,
+              0.0,
+              -0.49
+            ],
+            [
+              0.72,
+              1.556,
+              0.496
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_medium_green",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 74,
+          "boundsM": [
+            [
+              -0.72,
+              0.0,
+              -0.49
+            ],
+            [
+              0.72,
+              1.556,
+              0.496
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -0.72,
+          0.0,
+          -0.49
+        ],
+        [
+          0.72,
+          1.556,
+          0.496
+        ]
+      ],
+      "dimensionsM": {
+        "width": 1.44,
+        "height": 1.556,
+        "depth": 0.986
+      },
+      "attachmentsM": {
+        "door_1": [
+          0.0,
+          0.8976,
+          0.481
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        1.44,
+        0.986
+      ]
+    },
+    {
+      "id": "roadside_transformer_low_green",
+      "category": "transformer",
+      "label": "綠・矮箱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_low_green",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 486,
+          "boundsM": [
+            [
+              -0.66,
+              0.0,
+              -0.41
+            ],
+            [
+              0.66,
+              1.056,
+              0.416
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_low_green",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 150,
+          "boundsM": [
+            [
+              -0.66,
+              0.0,
+              -0.41
+            ],
+            [
+              0.66,
+              1.056,
+              0.416
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_low_green",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 74,
+          "boundsM": [
+            [
+              -0.66,
+              0.0,
+              -0.41
+            ],
+            [
+              0.66,
+              1.056,
+              0.416
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -0.66,
+          0.0,
+          -0.41
+        ],
+        [
+          0.66,
+          1.056,
+          0.416
+        ]
+      ],
+      "dimensionsM": {
+        "width": 1.32,
+        "height": 1.056,
+        "depth": 0.826
+      },
+      "attachmentsM": {
+        "door_1": [
+          0.0,
+          0.6276,
+          0.401
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        1.32,
+        0.826
+      ]
+    },
+    {
+      "id": "roadside_transformer_pair_green",
+      "category": "transformer",
+      "label": "綠・並排箱組",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_pair_green",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 960,
+          "boundsM": [
+            [
+              -1.325,
+              0.0,
+              -0.485
+            ],
+            [
+              1.325,
+              1.476,
+              0.491
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_pair_green",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 288,
+          "boundsM": [
+            [
+              -1.325,
+              0.0,
+              -0.485
+            ],
+            [
+              1.325,
+              1.476,
+              0.491
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_pair_green",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 136,
+          "boundsM": [
+            [
+              -1.325,
+              0.0,
+              -0.485
+            ],
+            [
+              1.325,
+              1.476,
+              0.491
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -1.325,
+          0.0,
+          -0.485
+        ],
+        [
+          1.325,
+          1.476,
+          0.491
+        ]
+      ],
+      "dimensionsM": {
+        "width": 2.65,
+        "height": 1.476,
+        "depth": 0.976
+      },
+      "attachmentsM": {
+        "door_1": [
+          -0.66,
+          0.8544,
+          0.476
+        ],
+        "door_2": [
+          0.66,
+          0.8544,
+          0.476
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        2.65,
+        0.976
+      ]
+    },
+    {
+      "id": "roadside_transformer_large_gray",
+      "category": "transformer",
+      "label": "灰・大型變電箱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_large_gray",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 602,
+          "boundsM": [
+            [
+              -1.0,
+              0.0,
+              -0.62
+            ],
+            [
+              1.0,
+              1.836,
+              0.626
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_large_gray",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 154,
+          "boundsM": [
+            [
+              -1.0,
+              0.0,
+              -0.62
+            ],
+            [
+              1.0,
+              1.836,
+              0.626
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_large_gray",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 78,
+          "boundsM": [
+            [
+              -1.0,
+              0.0,
+              -0.62
+            ],
+            [
+              1.0,
+              1.836,
+              0.626
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -1.0,
+          0.0,
+          -0.62
+        ],
+        [
+          1.0,
+          1.836,
+          0.626
+        ]
+      ],
+      "dimensionsM": {
+        "width": 2.0,
+        "height": 1.836,
+        "depth": 1.246
+      },
+      "attachmentsM": {
+        "door_1": [
+          0.0,
+          1.0488,
+          0.611
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        2.0,
+        1.246
+      ]
+    },
+    {
+      "id": "roadside_transformer_medium_gray",
+      "category": "transformer",
+      "label": "灰・中型變電箱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_medium_gray",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 486,
+          "boundsM": [
+            [
+              -0.72,
+              0.0,
+              -0.49
+            ],
+            [
+              0.72,
+              1.556,
+              0.496
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_medium_gray",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 150,
+          "boundsM": [
+            [
+              -0.72,
+              0.0,
+              -0.49
+            ],
+            [
+              0.72,
+              1.556,
+              0.496
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_medium_gray",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 74,
+          "boundsM": [
+            [
+              -0.72,
+              0.0,
+              -0.49
+            ],
+            [
+              0.72,
+              1.556,
+              0.496
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -0.72,
+          0.0,
+          -0.49
+        ],
+        [
+          0.72,
+          1.556,
+          0.496
+        ]
+      ],
+      "dimensionsM": {
+        "width": 1.44,
+        "height": 1.556,
+        "depth": 0.986
+      },
+      "attachmentsM": {
+        "door_1": [
+          0.0,
+          0.8976,
+          0.481
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        1.44,
+        0.986
+      ]
+    },
+    {
+      "id": "roadside_transformer_low_gray",
+      "category": "transformer",
+      "label": "灰・矮箱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_low_gray",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 486,
+          "boundsM": [
+            [
+              -0.66,
+              0.0,
+              -0.41
+            ],
+            [
+              0.66,
+              1.056,
+              0.416
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_low_gray",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 150,
+          "boundsM": [
+            [
+              -0.66,
+              0.0,
+              -0.41
+            ],
+            [
+              0.66,
+              1.056,
+              0.416
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_low_gray",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 74,
+          "boundsM": [
+            [
+              -0.66,
+              0.0,
+              -0.41
+            ],
+            [
+              0.66,
+              1.056,
+              0.416
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -0.66,
+          0.0,
+          -0.41
+        ],
+        [
+          0.66,
+          1.056,
+          0.416
+        ]
+      ],
+      "dimensionsM": {
+        "width": 1.32,
+        "height": 1.056,
+        "depth": 0.826
+      },
+      "attachmentsM": {
+        "door_1": [
+          0.0,
+          0.6276,
+          0.401
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        1.32,
+        0.826
+      ]
+    },
+    {
+      "id": "roadside_transformer_pair_gray",
+      "category": "transformer",
+      "label": "灰・並排箱組",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        19,
+        62
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_transformer_pair_gray",
+          "path": "roadside_power_lod0.glb",
+          "triangles": 960,
+          "boundsM": [
+            [
+              -1.325,
+              0.0,
+              -0.485
+            ],
+            [
+              1.325,
+              1.476,
+              0.491
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_transformer_pair_gray",
+          "path": "roadside_power_lod1.glb",
+          "triangles": 288,
+          "boundsM": [
+            [
+              -1.325,
+              0.0,
+              -0.485
+            ],
+            [
+              1.325,
+              1.476,
+              0.491
+            ]
+          ],
+          "fromM": 19
+        },
+        {
+          "lod": 2,
+          "node": "roadside_transformer_pair_gray",
+          "path": "roadside_power_lod2.glb",
+          "triangles": 136,
+          "boundsM": [
+            [
+              -1.325,
+              0.0,
+              -0.485
+            ],
+            [
+              1.325,
+              1.476,
+              0.491
+            ]
+          ],
+          "fromM": 62
+        }
+      ],
+      "boundsM": [
+        [
+          -1.325,
+          0.0,
+          -0.485
+        ],
+        [
+          1.325,
+          1.476,
+          0.491
+        ]
+      ],
+      "dimensionsM": {
+        "width": 2.65,
+        "height": 1.476,
+        "depth": 0.976
+      },
+      "attachmentsM": {
+        "door_1": [
+          -0.66,
+          0.8544,
+          0.476
+        ],
+        "door_2": [
+          0.66,
+          0.8544,
+          0.476
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "footprintM": [
+        2.65,
+        0.976
+      ]
+    },
+    {
+      "id": "roadside_pole_concrete",
+      "category": "pole",
+      "label": "水泥圓桿",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        106
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_pole_concrete",
+          "path": "roadside_poles_lod0.glb",
+          "triangles": 1552,
+          "boundsM": [
+            [
+              -1.09,
+              0.0,
+              -0.168
+            ],
+            [
+              1.09,
+              9.35,
+              0.202
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_pole_concrete",
+          "path": "roadside_poles_lod1.glb",
+          "triangles": 756,
+          "boundsM": [
+            [
+              -1.09,
+              0.0,
+              -0.168
+            ],
+            [
+              1.09,
+              9.35,
+              0.202
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_pole_concrete",
+          "path": "roadside_poles_lod2.glb",
+          "triangles": 340,
+          "boundsM": [
+            [
+              -1.09,
+              0.0,
+              -0.168
+            ],
+            [
+              1.09,
+              9.35,
+              0.202
+            ]
+          ],
+          "fromM": 106
+        }
+      ],
+      "boundsM": [
+        [
+          -1.09,
+          0.0,
+          -0.168
+        ],
+        [
+          1.09,
+          9.35,
+          0.202
+        ]
+      ],
+      "dimensionsM": {
+        "width": 2.18,
+        "height": 9.35,
+        "depth": 0.37
+      },
+      "attachmentsM": {
+        "crossarm_1_1": [
+          -0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_2": [
+          -0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_3": [
+          0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_4": [
+          0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_2_1": [
+          -0.978,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_2": [
+          -0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_3": [
+          0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_4": [
+          0.978,
+          7.754,
+          0.13
+        ],
+        "service": [
+          0.0,
+          5.54,
+          0.137
+        ],
+        "telecom": [
+          0.0,
+          4.46,
+          0.14
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "wireHooks": [
+        "crossarm_1_1",
+        "crossarm_1_2",
+        "crossarm_1_3",
+        "crossarm_1_4",
+        "crossarm_2_1",
+        "crossarm_2_2",
+        "crossarm_2_3",
+        "crossarm_2_4",
+        "service",
+        "telecom"
+      ],
+      "footprintM": [
+        2.18,
+        0.37
+      ]
+    },
+    {
+      "id": "roadside_pole_transformer",
+      "category": "pole",
+      "label": "單具變壓器桿",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        106
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_pole_transformer",
+          "path": "roadside_poles_lod0.glb",
+          "triangles": 2128,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              1.09,
+              9.35,
+              0.317
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_pole_transformer",
+          "path": "roadside_poles_lod1.glb",
+          "triangles": 1102,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              1.09,
+              9.35,
+              0.317
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_pole_transformer",
+          "path": "roadside_poles_lod2.glb",
+          "triangles": 490,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              1.09,
+              9.35,
+              0.317
+            ]
+          ],
+          "fromM": 106
+        }
+      ],
+      "boundsM": [
+        [
+          -1.628736,
+          0.0,
+          -1.114141
+        ],
+        [
+          1.09,
+          9.35,
+          0.317
+        ]
+      ],
+      "dimensionsM": {
+        "width": 2.718736,
+        "height": 9.35,
+        "depth": 1.431141
+      },
+      "attachmentsM": {
+        "crossarm_1_1": [
+          -0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_2": [
+          -0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_3": [
+          0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_4": [
+          0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_2_1": [
+          -0.978,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_2": [
+          -0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_3": [
+          0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_4": [
+          0.978,
+          7.754,
+          0.13
+        ],
+        "service": [
+          0.0,
+          5.54,
+          0.137
+        ],
+        "telecom": [
+          0.0,
+          4.46,
+          0.14
+        ],
+        "transformer_l": [
+          -0.413,
+          6.975,
+          0.055
+        ],
+        "service_end": [
+          -1.61,
+          5.71,
+          -1.08
+        ]
+      },
+      "signFaces": [],
+      "channels": [],
+      "wireHooks": [
+        "crossarm_1_1",
+        "crossarm_1_2",
+        "crossarm_1_3",
+        "crossarm_1_4",
+        "crossarm_2_1",
+        "crossarm_2_2",
+        "crossarm_2_3",
+        "crossarm_2_4",
+        "service",
+        "telecom",
+        "transformer_l",
+        "service_end"
+      ],
+      "footprintM": [
+        2.71874,
+        1.43114
+      ]
+    },
+    {
+      "id": "roadside_pole_service_lamp",
+      "category": "pole",
+      "label": "附燈接戶桿",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        106
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_pole_service_lamp",
+          "path": "roadside_poles_lod0.glb",
+          "triangles": 1906,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              2.435,
+              9.35,
+              0.202
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_pole_service_lamp",
+          "path": "roadside_poles_lod1.glb",
+          "triangles": 958,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              2.435,
+              9.35,
+              0.202
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_pole_service_lamp",
+          "path": "roadside_poles_lod2.glb",
+          "triangles": 436,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              2.435,
+              9.35,
+              0.202
+            ]
+          ],
+          "fromM": 106
+        }
+      ],
+      "boundsM": [
+        [
+          -1.628736,
+          0.0,
+          -1.114141
+        ],
+        [
+          2.435,
+          9.35,
+          0.202
+        ]
+      ],
+      "dimensionsM": {
+        "width": 4.063736,
+        "height": 9.35,
+        "depth": 1.316141
+      },
+      "attachmentsM": {
+        "crossarm_1_1": [
+          -0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_2": [
+          -0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_3": [
+          0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_4": [
+          0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_2_1": [
+          -0.978,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_2": [
+          -0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_3": [
+          0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_4": [
+          0.978,
+          7.754,
+          0.13
+        ],
+        "service": [
+          0.0,
+          5.54,
+          0.137
+        ],
+        "telecom": [
+          0.0,
+          4.46,
+          0.14
+        ],
+        "lamp": [
+          2.13,
+          5.254,
+          0.0
+        ],
+        "service_end": [
+          -1.61,
+          5.71,
+          -1.08
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_lamp"
+      ],
+      "wireHooks": [
+        "crossarm_1_1",
+        "crossarm_1_2",
+        "crossarm_1_3",
+        "crossarm_1_4",
+        "crossarm_2_1",
+        "crossarm_2_2",
+        "crossarm_2_3",
+        "crossarm_2_4",
+        "service",
+        "telecom",
+        "service_end"
+      ],
+      "footprintM": [
+        4.06374,
+        1.31614
+      ]
+    },
+    {
+      "id": "roadside_pole_pair_lamp",
+      "category": "pole",
+      "label": "雙變壓器路燈桿",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        106
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_pole_pair_lamp",
+          "path": "roadside_poles_lod0.glb",
+          "triangles": 2666,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              2.435,
+              9.35,
+              0.317
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_pole_pair_lamp",
+          "path": "roadside_poles_lod1.glb",
+          "triangles": 1514,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              2.435,
+              9.35,
+              0.317
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_pole_pair_lamp",
+          "path": "roadside_poles_lod2.glb",
+          "triangles": 648,
+          "boundsM": [
+            [
+              -1.628736,
+              0.0,
+              -1.114141
+            ],
+            [
+              2.435,
+              9.35,
+              0.317
+            ]
+          ],
+          "fromM": 106
+        }
+      ],
+      "boundsM": [
+        [
+          -1.628736,
+          0.0,
+          -1.114141
+        ],
+        [
+          2.435,
+          9.35,
+          0.317
+        ]
+      ],
+      "dimensionsM": {
+        "width": 4.063736,
+        "height": 9.35,
+        "depth": 1.431141
+      },
+      "attachmentsM": {
+        "crossarm_1_1": [
+          -0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_2": [
+          -0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_3": [
+          0.387,
+          9.104,
+          0.13
+        ],
+        "crossarm_1_4": [
+          0.978,
+          9.104,
+          0.13
+        ],
+        "crossarm_2_1": [
+          -0.978,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_2": [
+          -0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_3": [
+          0.387,
+          7.754,
+          0.13
+        ],
+        "crossarm_2_4": [
+          0.978,
+          7.754,
+          0.13
+        ],
+        "service": [
+          0.0,
+          5.54,
+          0.137
+        ],
+        "telecom": [
+          0.0,
+          4.46,
+          0.14
+        ],
+        "transformer_l": [
+          -0.413,
+          6.975,
+          0.055
+        ],
+        "transformer_r": [
+          0.413,
+          6.975,
+          0.055
+        ],
+        "lamp": [
+          2.13,
+          5.254,
+          0.0
+        ],
+        "service_end": [
+          -1.61,
+          5.71,
+          -1.08
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_lamp"
+      ],
+      "wireHooks": [
+        "crossarm_1_1",
+        "crossarm_1_2",
+        "crossarm_1_3",
+        "crossarm_1_4",
+        "crossarm_2_1",
+        "crossarm_2_2",
+        "crossarm_2_3",
+        "crossarm_2_4",
+        "service",
+        "telecom",
+        "transformer_l",
+        "transformer_r",
+        "service_end"
+      ],
+      "footprintM": [
+        4.06374,
+        1.43114
+      ]
+    },
+    {
+      "id": "roadside_pole_streetlight",
+      "category": "pole",
+      "label": "獨立路燈",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        106
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_pole_streetlight",
+          "path": "roadside_poles_lod0.glb",
+          "triangles": 370,
+          "boundsM": [
+            [
+              -0.168,
+              0.0,
+              -0.168
+            ],
+            [
+              2.435,
+              7.938,
+              0.168
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_pole_streetlight",
+          "path": "roadside_poles_lod1.glb",
+          "triangles": 274,
+          "boundsM": [
+            [
+              -0.168,
+              0.0,
+              -0.168
+            ],
+            [
+              2.435,
+              7.938,
+              0.168
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_pole_streetlight",
+          "path": "roadside_poles_lod2.glb",
+          "triangles": 144,
+          "boundsM": [
+            [
+              -0.168,
+              0.0,
+              -0.168
+            ],
+            [
+              2.435,
+              7.938,
+              0.168
+            ]
+          ],
+          "fromM": 106
+        }
+      ],
+      "boundsM": [
+        [
+          -0.168,
+          0.0,
+          -0.168
+        ],
+        [
+          2.435,
+          7.938,
+          0.168
+        ]
+      ],
+      "dimensionsM": {
+        "width": 2.603,
+        "height": 7.938,
+        "depth": 0.336
+      },
+      "attachmentsM": {
+        "lamp": [
+          2.13,
+          7.754,
+          0.0
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_lamp"
+      ],
+      "wireHooks": [],
+      "footprintM": [
+        2.603,
+        0.336
+      ]
+    },
+    {
+      "id": "roadside_signal_cantilever",
+      "category": "signal",
+      "label": "懸臂號誌",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        104
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_signal_cantilever",
+          "path": "roadside_traffic_lod0.glb",
+          "triangles": 662,
+          "boundsM": [
+            [
+              -0.194,
+              0.0,
+              -0.194
+            ],
+            [
+              4.31,
+              5.99,
+              0.348
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_signal_cantilever",
+          "path": "roadside_traffic_lod1.glb",
+          "triangles": 378,
+          "boundsM": [
+            [
+              -0.194,
+              0.0,
+              -0.194
+            ],
+            [
+              4.31,
+              5.99,
+              0.348
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_signal_cantilever",
+          "path": "roadside_traffic_lod2.glb",
+          "triangles": 212,
+          "boundsM": [
+            [
+              -0.194,
+              0.0,
+              -0.194
+            ],
+            [
+              4.31,
+              5.99,
+              0.348
+            ]
+          ],
+          "fromM": 104
+        }
+      ],
+      "boundsM": [
+        [
+          -0.194,
+          0.0,
+          -0.194
+        ],
+        [
+          4.31,
+          5.99,
+          0.348
+        ]
+      ],
+      "dimensionsM": {
+        "width": 4.504,
+        "height": 5.99,
+        "depth": 0.542
+      },
+      "attachmentsM": {
+        "arm_end": [
+          4.31,
+          5.87,
+          0.0
+        ],
+        "red": [
+          3.027,
+          5.19,
+          0.161
+        ],
+        "amber": [
+          3.43,
+          5.19,
+          0.161
+        ],
+        "green": [
+          3.833,
+          5.19,
+          0.161
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_red",
+        "roadside_amber",
+        "roadside_green"
+      ],
+      "switchable": true,
+      "footprintM": [
+        4.504,
+        0.542
+      ]
+    },
+    {
+      "id": "roadside_signal_upright",
+      "category": "signal",
+      "label": "直立號誌",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        104
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_signal_upright",
+          "path": "roadside_traffic_lod0.glb",
+          "triangles": 630,
+          "boundsM": [
+            [
+              -0.161,
+              0.0,
+              -0.161
+            ],
+            [
+              0.5725,
+              4.31,
+              0.348
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_signal_upright",
+          "path": "roadside_traffic_lod1.glb",
+          "triangles": 358,
+          "boundsM": [
+            [
+              -0.161,
+              0.0,
+              -0.161
+            ],
+            [
+              0.5725,
+              4.31,
+              0.348
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_signal_upright",
+          "path": "roadside_traffic_lod2.glb",
+          "triangles": 200,
+          "boundsM": [
+            [
+              -0.161,
+              0.0,
+              -0.161
+            ],
+            [
+              0.5725,
+              4.31,
+              0.348
+            ]
+          ],
+          "fromM": 104
+        }
+      ],
+      "boundsM": [
+        [
+          -0.161,
+          0.0,
+          -0.161
+        ],
+        [
+          0.5725,
+          4.31,
+          0.348
+        ]
+      ],
+      "dimensionsM": {
+        "width": 0.7335,
+        "height": 4.31,
+        "depth": 0.509
+      },
+      "attachmentsM": {
+        "red": [
+          0.348,
+          3.773,
+          0.161
+        ],
+        "amber": [
+          0.348,
+          3.37,
+          0.161
+        ],
+        "green": [
+          0.348,
+          2.967,
+          0.161
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_red",
+        "roadside_amber",
+        "roadside_green"
+      ],
+      "switchable": true,
+      "footprintM": [
+        0.7335,
+        0.509
+      ]
+    },
+    {
+      "id": "roadside_signal_horizontal",
+      "category": "signal",
+      "label": "橫式三燈頭",
+      "installSurface": "arm",
+      "origin": "head centre",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": false,
+      "switchDistancesMeters": [
+        32,
+        104
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_signal_horizontal",
+          "path": "roadside_traffic_lod0.glb",
+          "triangles": 330,
+          "boundsM": [
+            [
+              -0.6315,
+              -0.229,
+              -0.145
+            ],
+            [
+              0.6315,
+              0.229,
+              0.348
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_signal_horizontal",
+          "path": "roadside_traffic_lod1.glb",
+          "triangles": 206,
+          "boundsM": [
+            [
+              -0.6315,
+              -0.229,
+              -0.145
+            ],
+            [
+              0.6315,
+              0.229,
+              0.348
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_signal_horizontal",
+          "path": "roadside_traffic_lod2.glb",
+          "triangles": 80,
+          "boundsM": [
+            [
+              -0.6315,
+              -0.229,
+              -0.145
+            ],
+            [
+              0.6315,
+              0.229,
+              0.348
+            ]
+          ],
+          "fromM": 104
+        }
+      ],
+      "boundsM": [
+        [
+          -0.6315,
+          -0.229,
+          -0.145
+        ],
+        [
+          0.6315,
+          0.229,
+          0.348
+        ]
+      ],
+      "dimensionsM": {
+        "width": 1.263,
+        "height": 0.458,
+        "depth": 0.493
+      },
+      "attachmentsM": {
+        "red": [
+          -0.403,
+          0.0,
+          0.161
+        ],
+        "amber": [
+          0.0,
+          0.0,
+          0.161
+        ],
+        "green": [
+          0.403,
+          0.0,
+          0.161
+        ],
+        "arm_mount": [
+          0.0,
+          0.229,
+          0.0
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_red",
+        "roadside_amber",
+        "roadside_green"
+      ],
+      "switchable": true,
+      "footprintM": [
+        1.263,
+        0.493
+      ]
+    },
+    {
+      "id": "roadside_signal_left",
+      "category": "signal",
+      "label": "左轉四燈懸臂",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        104
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_signal_left",
+          "path": "roadside_traffic_lod0.glb",
+          "triangles": 750,
+          "boundsM": [
+            [
+              -0.194,
+              0.0,
+              -0.194
+            ],
+            [
+              4.31,
+              5.99,
+              0.348
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_signal_left",
+          "path": "roadside_traffic_lod1.glb",
+          "triangles": 432,
+          "boundsM": [
+            [
+              -0.194,
+              0.0,
+              -0.194
+            ],
+            [
+              4.31,
+              5.99,
+              0.348
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_signal_left",
+          "path": "roadside_traffic_lod2.glb",
+          "triangles": 229,
+          "boundsM": [
+            [
+              -0.194,
+              0.0,
+              -0.194
+            ],
+            [
+              4.31,
+              5.99,
+              0.348
+            ]
+          ],
+          "fromM": 104
+        }
+      ],
+      "boundsM": [
+        [
+          -0.194,
+          0.0,
+          -0.194
+        ],
+        [
+          4.31,
+          5.99,
+          0.348
+        ]
+      ],
+      "dimensionsM": {
+        "width": 4.504,
+        "height": 5.99,
+        "depth": 0.542
+      },
+      "attachmentsM": {
+        "arm_end": [
+          4.31,
+          5.87,
+          0.0
+        ],
+        "red": [
+          2.8255,
+          5.19,
+          0.161
+        ],
+        "amber": [
+          3.2285,
+          5.19,
+          0.161
+        ],
+        "green": [
+          3.6315,
+          5.19,
+          0.161
+        ],
+        "turn_left": [
+          4.0345,
+          5.19,
+          0.161
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_red",
+        "roadside_amber",
+        "roadside_green",
+        "roadside_turn_left"
+      ],
+      "switchable": true,
+      "footprintM": [
+        4.504,
+        0.542
+      ]
+    },
+    {
+      "id": "roadside_signal_pedestrian",
+      "category": "signal",
+      "label": "行人倒數號誌",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        104
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_signal_pedestrian",
+          "path": "roadside_traffic_lod0.glb",
+          "triangles": 490,
+          "boundsM": [
+            [
+              -0.161,
+              0.0,
+              -0.161
+            ],
+            [
+              0.5895,
+              3.0625,
+              0.348
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_signal_pedestrian",
+          "path": "roadside_traffic_lod1.glb",
+          "triangles": 278,
+          "boundsM": [
+            [
+              -0.161,
+              0.0,
+              -0.161
+            ],
+            [
+              0.5895,
+              3.0625,
+              0.348
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_signal_pedestrian",
+          "path": "roadside_traffic_lod2.glb",
+          "triangles": 172,
+          "boundsM": [
+            [
+              -0.161,
+              0.0,
+              -0.161
+            ],
+            [
+              0.5895,
+              3.0625,
+              0.348
+            ]
+          ],
+          "fromM": 104
+        }
+      ],
+      "boundsM": [
+        [
+          -0.161,
+          0.0,
+          -0.161
+        ],
+        [
+          0.5895,
+          3.0625,
+          0.348
+        ]
+      ],
+      "dimensionsM": {
+        "width": 0.7505,
+        "height": 3.0625,
+        "depth": 0.509
+      },
+      "attachmentsM": {
+        "stop": [
+          0.348,
+          2.835,
+          0.161
+        ],
+        "walk": [
+          0.348,
+          2.122,
+          0.161
+        ],
+        "display": [
+          0.348,
+          2.477,
+          0.15
+        ]
+      },
+      "signFaces": [],
+      "channels": [
+        "roadside_stop",
+        "roadside_walk",
+        "roadside_tens",
+        "roadside_units"
+      ],
+      "switchable": true,
+      "footprintM": [
+        0.7505,
+        0.509
+      ]
+    },
+    {
+      "id": "roadside_signal_controller",
+      "category": "signal",
+      "label": "號誌控制箱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        32,
+        104
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_signal_controller",
+          "path": "roadside_traffic_lod0.glb",
+          "triangles": 266,
+          "boundsM": [
+            [
+              -0.44,
+              0.0,
+              -0.307
+            ],
+            [
+              0.44,
+              1.601,
+              0.31
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_signal_controller",
+          "path": "roadside_traffic_lod1.glb",
+          "triangles": 110,
+          "boundsM": [
+            [
+              -0.44,
+              0.0,
+              -0.307
+            ],
+            [
+              0.44,
+              1.601,
+              0.31
+            ]
+          ],
+          "fromM": 32
+        },
+        {
+          "lod": 2,
+          "node": "roadside_signal_controller",
+          "path": "roadside_traffic_lod2.glb",
+          "triangles": 58,
+          "boundsM": [
+            [
+              -0.44,
+              0.0,
+              -0.307
+            ],
+            [
+              0.44,
+              1.601,
+              0.31
+            ]
+          ],
+          "fromM": 104
+        }
+      ],
+      "boundsM": [
+        [
+          -0.44,
+          0.0,
+          -0.307
+        ],
+        [
+          0.44,
+          1.601,
+          0.31
+        ]
+      ],
+      "dimensionsM": {
+        "width": 0.88,
+        "height": 1.601,
+        "depth": 0.617
+      },
+      "attachmentsM": {},
+      "signFaces": [],
+      "channels": [],
+      "switchable": false,
+      "footprintM": [
+        0.88,
+        0.617
+      ]
+    },
+    {
+      "id": "roadside_sign_blade",
+      "category": "sign",
+      "label": "直式懸挑",
+      "installSurface": "wall",
+      "origin": "back mounting centre",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": false,
+      "switchDistancesMeters": [
+        26,
+        86
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_sign_blade",
+          "path": "roadside_signs_lod0.glb",
+          "triangles": 108,
+          "boundsM": [
+            [
+              -0.109,
+              -1.4165,
+              0.0
+            ],
+            [
+              0.109,
+              1.4165,
+              0.953
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_sign_blade",
+          "path": "roadside_signs_lod1.glb",
+          "triangles": 76,
+          "boundsM": [
+            [
+              -0.109,
+              -1.4165,
+              0.0
+            ],
+            [
+              0.109,
+              1.4165,
+              0.953
+            ]
+          ],
+          "fromM": 26
+        },
+        {
+          "lod": 2,
+          "node": "roadside_sign_blade",
+          "path": "roadside_signs_lod2.glb",
+          "triangles": 56,
+          "boundsM": [
+            [
+              -0.109,
+              -1.4165,
+              0.0
+            ],
+            [
+              0.109,
+              1.4165,
+              0.953
+            ]
+          ],
+          "fromM": 86
+        }
+      ],
+      "boundsM": [
+        [
+          -0.109,
+          -1.4165,
+          0.0
+        ],
+        [
+          0.109,
+          1.4165,
+          0.953
+        ]
+      ],
+      "dimensionsM": {
+        "width": 0.218,
+        "height": 2.833,
+        "depth": 0.953
+      },
+      "attachmentsM": {},
+      "signFaces": [
+        {
+          "centerM": [
+            -0.099,
+            0,
+            0.58
+          ],
+          "u": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            0.6539999999999999,
+            2.755
+          ],
+          "material": "roadside_reverse_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        },
+        {
+          "centerM": [
+            0.099,
+            0,
+            0.58
+          ],
+          "u": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            0.6539999999999999,
+            2.755
+          ],
+          "material": "roadside_sign_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        }
+      ],
+      "channels": [
+        "roadside_reverse_face",
+        "roadside_sign_face"
+      ],
+      "blank": true,
+      "footprintM": [
+        0.218,
+        0.953
+      ]
+    },
+    {
+      "id": "roadside_sign_fascia",
+      "category": "sign",
+      "label": "橫式貼牆",
+      "installSurface": "wall",
+      "origin": "back mounting centre",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": false,
+      "switchDistancesMeters": [
+        26,
+        86
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_sign_fascia",
+          "path": "roadside_signs_lod0.glb",
+          "triangles": 182,
+          "boundsM": [
+            [
+              -1.9825,
+              -0.4215,
+              0.0
+            ],
+            [
+              1.9825,
+              0.4215,
+              0.1945
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_sign_fascia",
+          "path": "roadside_signs_lod1.glb",
+          "triangles": 62,
+          "boundsM": [
+            [
+              -1.9825,
+              -0.4215,
+              0.0
+            ],
+            [
+              1.9825,
+              0.4215,
+              0.1945
+            ]
+          ],
+          "fromM": 26
+        },
+        {
+          "lod": 2,
+          "node": "roadside_sign_fascia",
+          "path": "roadside_signs_lod2.glb",
+          "triangles": 18,
+          "boundsM": [
+            [
+              -1.9825,
+              -0.4215,
+              0.0
+            ],
+            [
+              1.9825,
+              0.4215,
+              0.1945
+            ]
+          ],
+          "fromM": 86
+        }
+      ],
+      "boundsM": [
+        [
+          -1.9825,
+          -0.4215,
+          0.0
+        ],
+        [
+          1.9825,
+          0.4215,
+          0.1945
+        ]
+      ],
+      "dimensionsM": {
+        "width": 3.965,
+        "height": 0.843,
+        "depth": 0.1945
+      },
+      "attachmentsM": {},
+      "signFaces": [
+        {
+          "centerM": [
+            0,
+            0,
+            0.179
+          ],
+          "u": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            3.89,
+            0.768
+          ],
+          "material": "roadside_sign_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        }
+      ],
+      "channels": [
+        "roadside_sign_face"
+      ],
+      "blank": true,
+      "footprintM": [
+        3.965,
+        0.1945
+      ]
+    },
+    {
+      "id": "roadside_sign_post",
+      "category": "sign",
+      "label": "獨立立柱",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        26,
+        86
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_sign_post",
+          "path": "roadside_signs_lod0.glb",
+          "triangles": 236,
+          "boundsM": [
+            [
+              -0.465,
+              0.0,
+              -0.221
+            ],
+            [
+              0.465,
+              3.4815,
+              0.221
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_sign_post",
+          "path": "roadside_signs_lod1.glb",
+          "triangles": 108,
+          "boundsM": [
+            [
+              -0.465,
+              0.0,
+              -0.221
+            ],
+            [
+              0.465,
+              3.4815,
+              0.221
+            ]
+          ],
+          "fromM": 26
+        },
+        {
+          "lod": 2,
+          "node": "roadside_sign_post",
+          "path": "roadside_signs_lod2.glb",
+          "triangles": 60,
+          "boundsM": [
+            [
+              -0.465,
+              0.0,
+              -0.221
+            ],
+            [
+              0.465,
+              3.4815,
+              0.221
+            ]
+          ],
+          "fromM": 86
+        }
+      ],
+      "boundsM": [
+        [
+          -0.465,
+          0.0,
+          -0.221
+        ],
+        [
+          0.465,
+          3.4815,
+          0.221
+        ]
+      ],
+      "dimensionsM": {
+        "width": 0.93,
+        "height": 3.4815,
+        "depth": 0.442
+      },
+      "attachmentsM": {},
+      "signFaces": [
+        {
+          "centerM": [
+            0,
+            2.47,
+            -0.08900000000000001
+          ],
+          "u": [
+            -1.0,
+            -0.0,
+            -0.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            0.855,
+            1.948
+          ],
+          "material": "roadside_reverse_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        },
+        {
+          "centerM": [
+            0,
+            2.47,
+            0.08900000000000001
+          ],
+          "u": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            0.855,
+            1.948
+          ],
+          "material": "roadside_sign_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        }
+      ],
+      "channels": [
+        "roadside_reverse_face",
+        "roadside_sign_face"
+      ],
+      "blank": true,
+      "footprintM": [
+        0.93,
+        0.442
+      ]
+    },
+    {
+      "id": "roadside_sign_roof",
+      "category": "sign",
+      "label": "屋頂鐵架",
+      "installSurface": "roof",
+      "origin": "roof foot, centred on front truss",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": false,
+      "switchDistancesMeters": [
+        26,
+        86
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_sign_roof",
+          "path": "roadside_signs_lod0.glb",
+          "triangles": 506,
+          "boundsM": [
+            [
+              -2.6075,
+              0.0,
+              -1.21
+            ],
+            [
+              2.6075,
+              2.635,
+              0.0794
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_sign_roof",
+          "path": "roadside_signs_lod1.glb",
+          "triangles": 386,
+          "boundsM": [
+            [
+              -2.6075,
+              0.0,
+              -1.21
+            ],
+            [
+              2.6075,
+              2.635,
+              0.0794
+            ]
+          ],
+          "fromM": 26
+        },
+        {
+          "lod": 2,
+          "node": "roadside_sign_roof",
+          "path": "roadside_signs_lod2.glb",
+          "triangles": 294,
+          "boundsM": [
+            [
+              -2.6075,
+              0.0,
+              -1.21
+            ],
+            [
+              2.6075,
+              2.635,
+              0.0794
+            ]
+          ],
+          "fromM": 86
+        }
+      ],
+      "boundsM": [
+        [
+          -2.6075,
+          0.0,
+          -1.21
+        ],
+        [
+          2.6075,
+          2.635,
+          0.0794
+        ]
+      ],
+      "dimensionsM": {
+        "width": 5.215,
+        "height": 2.635,
+        "depth": 1.2894
+      },
+      "attachmentsM": {},
+      "signFaces": [
+        {
+          "centerM": [
+            0,
+            1.68,
+            0.056999999999999995
+          ],
+          "u": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            5.14,
+            1.744
+          ],
+          "material": "roadside_sign_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        }
+      ],
+      "channels": [
+        "roadside_sign_face"
+      ],
+      "blank": true,
+      "footprintM": [
+        5.215,
+        1.2894
+      ]
+    },
+    {
+      "id": "roadside_sign_round",
+      "category": "sign",
+      "label": "圓形燈箱",
+      "installSurface": "wall",
+      "origin": "back mounting centre",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": false,
+      "switchDistancesMeters": [
+        26,
+        86
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_sign_round",
+          "path": "roadside_signs_lod0.glb",
+          "triangles": 306,
+          "boundsM": [
+            [
+              -0.459711,
+              -0.461,
+              0.0
+            ],
+            [
+              0.459711,
+              0.461,
+              0.313
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_sign_round",
+          "path": "roadside_signs_lod1.glb",
+          "triangles": 128,
+          "boundsM": [
+            [
+              -0.459711,
+              -0.461,
+              0.0
+            ],
+            [
+              0.459711,
+              0.461,
+              0.308
+            ]
+          ],
+          "fromM": 26
+        },
+        {
+          "lod": 2,
+          "node": "roadside_sign_round",
+          "path": "roadside_signs_lod2.glb",
+          "triangles": 78,
+          "boundsM": [
+            [
+              -0.459711,
+              -0.461,
+              0.0
+            ],
+            [
+              0.459711,
+              0.461,
+              0.308
+            ]
+          ],
+          "fromM": 86
+        }
+      ],
+      "boundsM": [
+        [
+          -0.459711,
+          -0.461,
+          0.0
+        ],
+        [
+          0.459711,
+          0.461,
+          0.313
+        ]
+      ],
+      "dimensionsM": {
+        "width": 0.919422,
+        "height": 0.922,
+        "depth": 0.313
+      },
+      "attachmentsM": {},
+      "signFaces": [
+        {
+          "centerM": [
+            0,
+            0,
+            0.308
+          ],
+          "sizeM": [
+            0.858,
+            0.858
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "material": "roadside_sign_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ],
+          "clip": "circle"
+        }
+      ],
+      "channels": [
+        "roadside_sign_face"
+      ],
+      "blank": true,
+      "footprintM": [
+        0.91942,
+        0.313
+      ]
+    },
+    {
+      "id": "roadside_sign_parking",
+      "category": "sign",
+      "label": "停車場立牌",
+      "installSurface": "ground",
+      "origin": "base anchor at grade",
+      "forward": "+Z",
+      "up": "+Y",
+      "confidence": "estimated",
+      "pending_survey": true,
+      "source": "procedural",
+      "source_date": "2026-12-31",
+      "license": "MIT",
+      "blocksWalking": true,
+      "switchDistancesMeters": [
+        26,
+        86
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "node": "roadside_sign_parking",
+          "path": "roadside_signs_lod0.glb",
+          "triangles": 252,
+          "boundsM": [
+            [
+              -0.335,
+              0.0,
+              -0.221
+            ],
+            [
+              0.335,
+              2.5215,
+              0.221
+            ]
+          ],
+          "fromM": 0
+        },
+        {
+          "lod": 1,
+          "node": "roadside_sign_parking",
+          "path": "roadside_signs_lod1.glb",
+          "triangles": 124,
+          "boundsM": [
+            [
+              -0.335,
+              0.0,
+              -0.221
+            ],
+            [
+              0.335,
+              2.5215,
+              0.221
+            ]
+          ],
+          "fromM": 26
+        },
+        {
+          "lod": 2,
+          "node": "roadside_sign_parking",
+          "path": "roadside_signs_lod2.glb",
+          "triangles": 76,
+          "boundsM": [
+            [
+              -0.335,
+              0.0,
+              -0.221
+            ],
+            [
+              0.335,
+              2.5215,
+              0.221
+            ]
+          ],
+          "fromM": 86
+        }
+      ],
+      "boundsM": [
+        [
+          -0.335,
+          0.0,
+          -0.221
+        ],
+        [
+          0.335,
+          2.5215,
+          0.221
+        ]
+      ],
+      "dimensionsM": {
+        "width": 0.67,
+        "height": 2.5215,
+        "depth": 0.442
+      },
+      "attachmentsM": {},
+      "signFaces": [
+        {
+          "centerM": [
+            0,
+            2.11,
+            -0.065
+          ],
+          "u": [
+            -1.0,
+            -0.0,
+            -0.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            0.595,
+            0.748
+          ],
+          "material": "roadside_reverse_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        },
+        {
+          "centerM": [
+            0,
+            2.11,
+            0.065
+          ],
+          "u": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ],
+          "sizeM": [
+            0.595,
+            0.748
+          ],
+          "material": "roadside_sign_face",
+          "uvRect": [
+            0.252,
+            0.254,
+            0.373,
+            0.496
+          ]
+        }
+      ],
+      "channels": [
+        "roadside_reverse_face",
+        "roadside_sign_face"
+      ],
+      "blank": true,
+      "footprintM": [
+        0.67,
+        0.442
+      ]
+    }
+  ],
+  "loading": "GLBs are libraries. Select a single named root for each instance and one LOD. All attachments use local metres, transform once by instance matrix.",
+  "placement": "Prefer open geographic data. Keep clear of travel lanes, pedestrian routes, ramps and doors. Face +Z towards approaching traffic at intersections. Do not overlap parking with junctions, bus stops or driveways.",
+  "atlas": {
+    "path": "roadside_surfaces.webp",
+    "size": [
+      2048,
+      1024
+    ],
+    "colorSpace": "sRGB",
+    "origin": "top-left",
+    "extension": "EXT_texture_webp",
+    "digits": [
+      [
+        0.752,
+        0.504,
+        0.873,
+        0.746
+      ],
+      [
+        0.877,
+        0.504,
+        0.998,
+        0.746
+      ],
+      [
+        0.002,
+        0.754,
+        0.123,
+        0.996
+      ],
+      [
+        0.127,
+        0.754,
+        0.248,
+        0.996
+      ],
+      [
+        0.252,
+        0.754,
+        0.373,
+        0.996
+      ],
+      [
+        0.377,
+        0.754,
+        0.498,
+        0.996
+      ],
+      [
+        0.502,
+        0.754,
+        0.623,
+        0.996
+      ],
+      [
+        0.627,
+        0.754,
+        0.748,
+        0.996
+      ],
+      [
+        0.752,
+        0.754,
+        0.873,
+        0.996
+      ],
+      [
+        0.877,
+        0.754,
+        0.998,
+        0.996
+      ]
+    ]
+  },
+  "lighting": {
+    "default": "off",
+    "colors": {
+      "roadside_lamp": "#ffe3a7",
+      "roadside_red": "#ff2919",
+      "roadside_amber": "#ffb519",
+      "roadside_green": "#15ef89",
+      "roadside_turn_left": "#18ef85",
+      "roadside_stop": "#ff3626",
+      "roadside_walk": "#12ef76",
+      "roadside_tens": "#ffb02e",
+      "roadside_units": "#ffb02e",
+      "roadside_screen": "#8ce7d7"
+    },
+    "countdown": "00..99. Remap tens and units UVs per instance. Clone both geometry and emissive material before editing.",
+    "signs": "Blank face materials roadside_sign_face and roadside_reverse_face have independent UVs. Use signFaces for axis and dimensions."
+  }
+}
