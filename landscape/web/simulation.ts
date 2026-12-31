@@ -221,6 +221,8 @@ export class Simulation {
       a.speed = 0
       return
     }
+    if (path.beacon && marked(path,s) && !marked(path,a.s) &&
+        aspect(path.beacon.light,path.beacon.axis,this.clock)!==2) { a.speed=0; return }
     const p = pose(path, s, a.dir, false)
     if (s < 0 || s > path.length || !this.map.clear(p, false, marked(path, s))) {
       a.dir *= -1

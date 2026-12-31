@@ -80,11 +80,40 @@ def profiles(zone, z, surface=None):
         corridor=line.buffer(width/2+.72)
         result.append((corridor,[code,k,width,flow,layer,curve,key in below]))
         corridors.append(corridor)
+    # A short approach pinched between a rail crossing and an intersection
+    # cannot safely absorb a full descent. Close the complete connected link,
+    # including its ramps, instead of sending traffic down a near-vertical cut.
+    closed=set()
+    def joints_of(row):return {tuple(p[:2]) for p in (row[5][0],row[5][-1]) if p[2]}
+    # Limit the estimated grade in both directions. Keep surface endpoints
+    # fixed and leave at least 4.8 m below a covered vehicle crossing.
+    for _,r in result:
+        if r[1] in ('footway','path','pedestrian','steps','cycleway'):continue
+        curve=r[5]
+        for order in [1,-1]:
+            seq=curve[::order]
+            for a,b in zip(seq,seq[1:-1]):
+                delta=.175*math.dist(a[:2],b[:2])
+                ground=b[3]+b[2]
+                required=4.8 if r[6] and b[2]>=4.8 else .04
+                b[3]=round(min(ground-required,a[3]+delta,max(a[3]-delta,b[3])),3)
+                b[2]=round(ground-b[3],3)
+    for _,r in result:
+        if r[1] not in ('footway','path','pedestrian','steps','cycleway') and any(
+                abs(a[3]-b[3])>.22*math.dist(a[:2],b[:2]) for a,b in zip(r[5],r[5][1:])):
+            closed.add(r[0])
+    while closed:
+        ends=set().union(*(joints_of(r) for _,r in result if r[0] in closed))
+        more={r[0] for _,r in result if ends & joints_of(r)}-closed
+        if not more:break
+        closed.update(more)
     if surface is not None:
         for j,(line,k,w,b,n,key) in enumerate(surface):
             if key in below or key in ramps:
                 surface[j]=(rest.get(key,sh.LineString()),k,w,b,n,key)
-    return result,corridors,oneway
+    from common import WORK,save
+    save(WORK/'closed-passages.json',[r for _,r in result if r[0] in closed])
+    return [(g,r) for g,r in result if r[0] not in closed],corridors,oneway
 
 
 def facilities():

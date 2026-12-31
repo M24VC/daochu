@@ -45,6 +45,14 @@ export function modelPacks(publicDir) {
   }
   return {
     name: 'local-model-packs',
+    resolveId(id) {
+      if (id==='virtual:roadside-bounds') return '\0'+id
+    },
+    load(id) {
+      if (id!=='\0virtual:roadside-bounds') return
+      const boxes=read('shared/roadside_props.json').models.map(m=>[m.category,m.boundsM,m.blocksWalking])
+      return `export default ${JSON.stringify(boxes)}`
+    },
     config() {
       return {
         define: {

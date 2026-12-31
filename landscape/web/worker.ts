@@ -270,7 +270,9 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       v = records[i + 1] / 20,
       packed = records[i + 2]
     if (hash(x0 * 20 + records[i], y0 * 20 + records[i + 1]) >= q[5]) continue
-    trees.push(u, h(u, v), -v, packed & 255, packed >> 8)
+    const islandTree = (r.islands?.length && (packed&255)<21 &&
+      r.islands.some((ring:number[])=>fits([ring],u,v,1,0,0,0)))
+    trees.push(u, h(u, v), -v, packed & 255, (packed >> 8)+(islandTree?256:0))
   }
   if (r.yard) paintLots(ctx, r.yard)
   ctx.lineJoin = 'round'
@@ -295,6 +297,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
   }
   const signs = new Map<string, Map<number, boolean>>(),
     roofTank = new Set<number>()
+  for (const row of r.roadside??[]) if (row[8]!==undefined) roofTank.add(row[8])
   for (const [, , , level, , , , owner, edge, slot] of r.streetKit || []) {
     if (owner < 0) continue
     if (edge < 0) {
@@ -947,9 +950,17 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     for (const v of ids) b.idx.push(v + off)
     if (ceiling) {
       const start = b.p.length / 3
-      for (let i = 0; i < data.length; i += 2) b.vert([data[i], data[i + 1], ceiling], paint(0x999586))
-      for (let i = 0; i < ids.length; i += 3)
-        b.idx.push(start + ids[i], start + ids[i + 2], start + ids[i + 1])
+      const underside=data.slice(), cuts=holes.slice()
+      if (options.piers) for (const [x,y,a,,,rise] of r.halls??[]) {
+        if (!fits(rings,x,y,1,0,0,0)) continue
+        cuts.push(underside.length/2)
+        const length=Math.min(7,rise+1)
+        for (const [u,v] of [[-.32,-.86],[length,-.86],[length,.86],[-.32,.86]])
+          underside.push(x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a))
+      }
+      const deck=cuts.length===holes.length ? ids : earcut(underside,cuts)
+      for (let i=0;i<underside.length;i+=2) b.vert([underside[i],underside[i+1],ceiling],paint(0xb5b3ad))
+      for (let i=0;i<deck.length;i+=3) b.idx.push(start+deck[i],start+deck[i+2],start+deck[i+1])
     }
     // Use the same footprint at all ranges. Ridge and eave dimensions follow its longest edge.
     if ((shed || temple || ty === 'farm') && !holes.length && data.length >= 6) {
@@ -1069,7 +1080,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
   }
   const barriers = ['hedge', 'fence', 'wall', 'retaining_wall', 'guard_rail', 'city_wall']
   if (lod < 2)
-    for (const [x, y, a, level, run, rise, length] of r.approaches) {
+    for (const [x, y, a, level, run, rise, length=run] of [...r.approaches,...(r.halls??[])]) {
       const dx = Math.cos(a),
         dy = Math.sin(a)
       const point = (u: number, v: number, z: number): V => [x + dx * u - dy * v, y + dy * u + dx * v, z]
@@ -1089,6 +1100,29 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       frame(0.19, 0, 0.18, 0.03, 0.045, 2.04, 0xb8b6a9)
       frame(0.19, 0, 1.78, 0.03, 1.3, 0.045, 0xb8b6a9)
       frame(0.21, 0.105, 0.82, 0.035, 0.055, 0.32, 0xe4d6af)
+      if (rise>3) {
+        // The stair terminates in an entrance under the concourse. Place a
+        // waiting bench and two screened sides beside its lower landing.
+        const grade = h(x+dx*run,y+dy*run)-level
+        for (const side of [-1,1]) {
+          frame(run-1.4,side*1.68,grade-.12,.13,.18,3.02,0x636968)
+          frame(run-4.4,side*1.68,grade-.12,.13,.18,3.02,0x636968)
+          frame(run-2.9,side*1.68,grade+.2,2.94,.08,2.33,0x708587)
+          frame(run-2.8,side*1.32,grade+2.84,4.45,1.08,.2,0x788987)
+          frame(run-3,side*1.64,grade+1.3,3.1,.19,.085,0xb5b6ac)
+          frame(run-3,side*1.64,grade-.12,.085,.19,3.02,0x636968)
+          frame(run-2.9,side*1.35,grade+.45,2.63,.48,.12,0xb59f78)
+          for(const u of [run-3.9,run-1.9])frame(u,side*1.35,grade-.12,.18,.38,.6,0x485452)
+        }
+        frame(run-.85,0,grade+2.84,1.24,2.2,.2,0x788987)
+        lamps.push(x+dx*(run-1),level+grade+2.8,-y-dy*(run-1))
+        frame(run-1,0,grade+2.79,.26,1.76,.05,0xffedcb)
+        frame(run-.57,0,grade+2.5,.17,3.6,.43,0x355763)
+        for (const side of [-1,1]) {
+          frame(run-.5,side*1.46,grade-.15,.32,.3,2.88,0xc4beb1)
+          frame(run-.46,side*1.46,grade+.15,.38,.38,.42,0x585d5e)
+        }
+      }
       // First drop is the vertical front of the landing. No horizontal face under it.
       const slab = Math.max(0.2, step + 0.02)
       frame(landing / 2, 0, -slab, landing, 1.53, slab, 0xb4ada0)
@@ -1395,59 +1429,15 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       }
       street.face(v(-L / 2, -depth / 2), v(L / 2, -depth / 2), v(L / 2, depth / 2), v(-L / 2, depth / 2), col)
     }
-    if (r.yard && lod === 0) {
-      const bays: number[][] = []
-      const free = (x: number, y: number) => {
-        if (x < 1 || y < 1 || x > 499 || y > 499) return false
-        const v = r.yard[Math.round(y / 2) * 251 + Math.round(x / 2)]
-        return v === 10
-      }
-      for (const [ty, w, bridge, , line, id, start, total] of r.ways) {
-        if (bridge || w < 2.6 || w > 10 || ty === 'rail' || ty === 'track' || total < 14) continue
-        let dist = start
-        for (let i = 2; i < line.length; i += 2) {
-          const x = line[i - 2] / 100,
-            y = line[i - 1] / 100,
-            ux = line[i] / 100 - x,
-            uy = line[i + 1] / 100 - y,
-            L = Math.hypot(ux, uy)
-          const dx = ux / L,
-            dy = uy / L,
-            angle = Math.atan2(dy, dx)
-          for (const side of [-1, 1]) {
-            const o = (w / 2 + 5.9) * side
-            for (let d = Math.ceil((dist + 1.5) / 2.55) * 2.55 - dist; d < L - 1.45; d += 2.55) {
-              const a = x + d * dx - o * dy,
-                b = y + d * dy + o * dx
-              if (!free(a, b) || crosses([a, b, 0], id, dx, dy)) continue
-              let clear = true
-              for (const u of [-1.25, 0, 1.25])
-                for (const v of [-2.3, 0, 2.3]) {
-                  const X = a + dx * u - dy * v,
-                    Y = b + dy * u + dx * v
-                  if (!free(X, Y) || Math.abs(h(X, Y) - h(a, b)) > 0.39 || crosses([X, Y, 0], id, dx, dy))
-                    clear = false
-                }
-              if (
-                !clear ||
-                bays.some(
-                  ([x0, y0, way, segment, bank]) =>
-                    (way !== id || segment !== i || bank !== side) && (a - x0) ** 2 + (b - y0) ** 2 < 31,
-                )
-              )
-                continue
-              bays.push([a, b, id, i, side])
-              // Join short strips on the same height function as the asphalt.
-              for (const k of [-1.215, 1.215])
-                for (let j = 0; j < 6; j++) {
-                  const v = (j - 2.5) * 0.78
-                  mark(a + dx * k - dy * v, b + dy * k + dx * v, angle, 0.105, 0.78, 0xd5d1b7, 0.038)
-                }
-              mark(a - dy * side * 2.3, b + dx * side * 2.3, angle, 2.53, 0.105, 0xdad4b8, 0.039)
-            }
-          }
-          dist += L
+    // Parking rectangles are reserved across the entire region before clipping.
+    for (const [x,y,a,width,length] of r.bays??[]) {
+      const dx=Math.cos(a), dy=Math.sin(a), n=Math.ceil(length/.72)
+      for (const side of [-1,1]) {
+        for (let j=0;j<n;j++) {
+          const d=(j+.5)*length/n-length/2, u=side*width/2
+          mark(x+dx*u-dy*d,y+dy*u+dx*d,a,.092,length/n,0xe8e6d9,.042)
         }
+        mark(x-dy*side*length/2,y+dx*side*length/2,a,width,.09,0xe8e6d9,.04)
       }
     }
     for (const [x, y, a, w] of r.joins || []) {
@@ -1486,30 +1476,10 @@ function tile(r: any, lod: number, q: number[], forest: number) {
       piece(0.32, 0, H, 1.48, 2 * radius + 0.58, 0.2, 0xb2afa3)
       piece(0.81, 0, H + 0.2, 0.28, 2 * radius + 0.48, 0.22, 0x878578)
     }
-    for (const [id, x, y, a, seed, ex, ey, ez] of r.decor || []) {
+    for (const [id, x, y, a, seed] of r.decor || []) {
       const dx = Math.cos(a),
         dy = Math.sin(a),
         z = h(x, y)
-      if (id === 1 && ex != null) {
-        const heading = Math.atan2(ey, ex),
-          u = Math.cos(heading),
-          v = Math.sin(heading)
-        for (const offset of [-0.61, 0.04, 0.61]) {
-          const line = (f: number, top: number): V => [
-            x + f * ex - v * offset,
-            y + f * ey + u * offset,
-            z + 8.38 + ez * f + top - 1.15 * 4 * f * (1 - f),
-          ]
-          for (let i = 0; i < 10; i++)
-            street.face(
-              line(i * 0.1, 0),
-              line((i + 1) * 0.1, 0),
-              line((i + 1) * 0.1, 0.035),
-              line(i * 0.1, 0.035),
-              0x302e2a,
-            )
-        }
-      }
       if (id === 0) lamps.push(x + dx * 2.22, z + 7.8, -y - dy * 2.22)
       // Only the mapped parking mask above authorises a painted bay.
       if (id >= 12) {
@@ -1527,6 +1497,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
   }
   if (lod < 2)
     for (const [x, y, k] of r.points) {
+      if (r.controls && k==='traffic_signals') continue
       let best = Infinity,
         dx = 1,
         dy = 0,
@@ -1577,7 +1548,7 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     ctx.fillStyle=fill
     ctx.fill('evenodd')
   }
-  for (const rings of r.paving || []) polygon(rings,'#a3a49b')
+  for (const rings of r.paving || []) polygon(rings,'#b0a4db')
   for (const p of r.islands || []) {
     polygon([p],'#799055')
     const edge = (i:number, offset:number, up:number):V => {
@@ -1626,7 +1597,9 @@ function tile(r: any, lod: number, q: number[], forest: number) {
         ctx.closePath(); ctx.fill()
       }
       if (x<0 || x>=500 || y<0 || y>=500) continue
+      tracks.owner = -2
       strip(-half-.11,half+.11,.01,.01,roof ? 0x434444 : 0x666867)
+      tracks.owner = -1
       if (roof) {
         strip(-half,half,a[2]-.38,b[2]-.38,0x939792)
         for (const j of [i-1,i]) {
@@ -1651,8 +1624,11 @@ function tile(r: any, lod: number, q: number[], forest: number) {
           const d = kind==='tertiary' ? sign*.14 : sign*.035
           strip(d-.06,d+.06,.028,.028,0xffc32b)
         }
-        if (!lod && i%4===1 && roof && sign===1)
+        if (!lod && i%4===1 && roof && sign===1) {
+          tracks.owner=-3
           tracks.box(x,y,(a[3]+b[3]+a[2]+b[2])/2-.47,1.1,.18,.1,0xffedc1)
+          tracks.owner=-1
+        }
       }
     }
   }
@@ -1703,7 +1679,9 @@ function tile(r: any, lod: number, q: number[], forest: number) {
     tracks: railway,
     trees: new Float32Array(trees),
     lamps,
-    decor: r.decor || [],
+    decor: r.roadside ? r.decor.filter((p:number[])=>p[0]!==1) : r.decor || [],
+    roadside: r.roadside,
+    cables: r.cables,
     streetKit: r.streetKit || [],
     meta,
   }

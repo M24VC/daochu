@@ -133,7 +133,7 @@ def scatter(buildings, lines, water, zone, props, cover, z, yards, access, paved
     keep &= (rise < 1.2) & ~((family < 7) & (verge[q] < 4) & (land == 50))
     planted = []
     for island in islands:
-        for offset,spacing,group in [(2.1,1.5,7),(6.5,13,1)]:
+        for offset,spacing,group in [(2.1,1.5,7),(7.5,21,1)]:
             inner = island.buffer(-offset)
             if inner.is_empty or inner.geom_type!='Polygon': continue
             run = inner.exterior

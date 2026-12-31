@@ -4,6 +4,7 @@ import type { Walking } from './walking'
 import {paintLights} from './materials'
 import { Fleet } from './fleet'
 import { Network, loadTiles, dist,size } from './network'
+import { phaseClock } from './roadside'
 import { Simulation } from './simulation'
 
 export function startTraffic(
@@ -96,7 +97,8 @@ export function startTraffic(
       }
       walk.layers.set('traffic', grid)
       paintLights(sim.clock,eye.x,eye.y,q,floor,sim.map.lamps,sim.actors,id=>size(id).half)
-      fleet.draw(sim.actors, sim.map.lights, sim.clock, eye, floor,(x,y)=>walk.surface(x,y,floor))
+      phaseClock.seconds=sim.clock
+      fleet.draw(sim.actors, sim.map.legacyLights, sim.clock, eye, floor,(x,y)=>walk.surface(x,y,floor))
     },
   }
 }

@@ -326,7 +326,18 @@ def make(pilot=False, refresh=True):
     from plazas import plazas
     paved, islands = plazas(surface_lines,land,buildings,restricted)
     furnishing_zone = sh.union_all([restricted,*islands])
-    props_by_tile, junctions = plan(buildings, lines, water, furnishing_zone, props, cover, approach_z, tiles)
+    from roadside_sources import sources
+    # Reserve mapped spaces, boarding areas, entrances and sign anchors before
+    # estimated street furniture competes for the same kerb frontage.
+    reserved=[]
+    for tags,g in sources(zone):
+        if tags.get('amenity')=='parking_space':reserved.append(g)
+        elif tags.get('highway')=='bus_stop':reserved.append(g.buffer(12))
+        elif tags.get('barrier') in ('gate','lift_gate') or tags.get('amenity')=='parking_entrance':
+            reserved.append(g.buffer(3.5))
+        elif tags.get('advertising'):reserved.append(g.buffer(.9))
+    keep_clear=sh.union_all([furnishing_zone,*reserved])
+    props_by_tile, junctions = plan(buildings, lines, water, keep_clear, props, cover, approach_z, tiles)
     yards = make_yards(buildings, cover, lines, land, water)
     culverts = mouths(water, lines, buildings, zone)
     groups = {(i, j): [] for i, j in tiles}
@@ -393,7 +404,10 @@ def make(pilot=False, refresh=True):
         active.append(ident)
     accesses = approaches(buildings, lines, water, restricted, props_by_tile, zs, groups)
     roots = scatter(buildings, lines, water, restricted, props_by_tile, cover, zs, yards, accesses, paved, islands)
-    placed = place(groups, lines, water, furnishing_zone, props_by_tile, junctions, accesses, roots, props, zs, yards)
+    placed = place(groups, lines, water, keep_clear, props_by_tile, junctions, accesses, roots, props, zs, yards)
+    from roadside import layout
+    equipment = layout(groups,surface_lines,water,furnishing_zone,props_by_tile,junctions,accesses,
+                       roots,props,zs,placed,land,flows)
     elevated = [p.buffer(0.02) for p, *_, features in buildings if "deck" in features]
     embedded = {
         k
@@ -475,6 +489,7 @@ def make(pilot=False, refresh=True):
                 joins=junctions[i, j],
                 mouths=culverts[i, j],
                 streetKit=placed[i, j],
+                **equipment[i,j],
             ),
         )
         dig.update(path.read_bytes())
@@ -562,6 +577,11 @@ def make(pilot=False, refresh=True):
         ("approaches", "DTM, facade and road clearance", C["snapshot"], "estimated"),
         ("foundation", "terrain and footprint perimeter", C["snapshot"], "estimated"),
         ("streetKit", "M24VC streetside / setbacks", "2026-12-29", "estimated"),
+        ("roadside", "OSM, roadside clearances and building use", C["snapshot"], "estimated"),
+        ("bays", "OSM spaces and parking polygons, Overture infrastructure", C["snapshot"], "estimated"),
+        ("controls", "OSM traffic signals and intersection geometry", C["snapshot"], "estimated"),
+        ("cables", "estimated pole attachments", C["snapshot"], "estimated"),
+        ("halls", "OSM raised station outlines, tracks and entrances", C["snapshot"], "estimated"),
         ("mouths", "OSM waterway tunnel endpoints", C["snapshot"], "estimated"),
     ]:
         manifest["layers"][k] = dict(

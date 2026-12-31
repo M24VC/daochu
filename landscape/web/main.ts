@@ -14,6 +14,7 @@ import { unpack, json, compressed, height, colors } from './world'
 import {
   facades,
   plain,
+  subway,
   surface,
   atmosphere,
   hills,
@@ -409,7 +410,9 @@ function install(t: any) {
     }
     geo.boundingSphere = new T.Sphere(new T.Vector3(250, t.z[5100], -250), 455)
     geo.setAttribute('normal', new T.BufferAttribute(batch.normals, 3))
-    const m = new T.Mesh(geo, isB ? facades : plain)
+    if (batch === t.tracks)
+      geo.setAttribute('lining',new T.BufferAttribute(Uint8Array.from(batch.ids,(id:number)=>id>=-3 && id<0 ? -id : 0),1))
+    const m = new T.Mesh(geo, isB ? facades : batch===t.tracks ? subway : plain)
     m.castShadow = m.receiveShadow = t.lod === 0
     if (batch === t.tracks) m.userData.rail = batch.ids
     if (isB) {
@@ -465,6 +468,8 @@ function install(t: any) {
     trees: t.trees,
     decor: t.decor || [],
     streetKit: t.streetKit,
+    roadside: t.roadside,
+    cables: t.cables,
     ownerIds: t.meta.map(([id]: [string]) => id),
   })
   walk.street(key, t.x0, t.y0, t.lod === 0 ? t.street.p : undefined)
@@ -876,6 +881,7 @@ function frame(now: number) {
     dirty = false
   }
   traffic?.tick(dt, cam, quality, flying)
+  kit?.tick()
   if (!firstReady) {
     if (!loaded.has(keyAt(x, y))) {
       requestAnimationFrame(frame)

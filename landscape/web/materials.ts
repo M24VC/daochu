@@ -359,7 +359,30 @@ export const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.Dou
 plain.onBeforeCompile=s=>{
  bindRoadLight(s)
  s.vertexShader='varying vec3 lightSite;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlightSite=(modelMatrix*vec4(position,1.)).xyz;')
- s.fragmentShader=roadLightCode+'varying vec3 lightSite;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*illumination(lightSite);')
+ s.fragmentShader=roadLightCode+'varying vec3 lightSite;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*illumination(lightSite);')
+}
+// World-space grit on the floor and vertical formwork seams on the walls.
+// Track vertices have lining=0. Depth and the light spacing are inferred.
+export const subway = plain.clone()
+subway.onBeforeCompile=(s,renderer)=>{
+ plain.onBeforeCompile(s,renderer)
+ s.uniforms.concreteNoise={value:noise}
+ s.vertexShader='attribute float lining;varying float section;\n'+s.vertexShader.replace(
+   '#include <begin_vertex>','#include <begin_vertex>\nsection=lining;')
+ s.fragmentShader='varying float section; uniform sampler2D concreteNoise;\n'+s.fragmentShader.replace(
+   '#include <color_fragment>',`#include <color_fragment>
+   if(section>.5){
+     vec2 uv=section>1.5 ? lightSite.xz : vec2(dot(lightSite.xz,vec2(.84,.54)),lightSite.y);
+     float dirt=texture2D(concreteNoise,uv*.004).r;
+     float spot=texture2D(concreteNoise,uv*.087).r;
+     float seam=1.-smoothstep(.006,.016+fwidth(uv.x)*.12,abs(fract(uv.x/3.2)-.5));
+     float joint=1.-smoothstep(.004,.014+fwidth(uv.y)*.17,abs(fract(uv.y/1.45)-.5));
+     float wet=texture2D(concreteNoise,uv*vec2(.012,.0008)).r;
+     diffuseColor.rgb*=(.78+.22*dirt+.15*spot)*(1.-.21*seam-.09*joint);
+     if(section<1.5)diffuseColor.rgb*=.82+.21*wet;
+   }`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+     if(section>2.5)totalEmissiveRadiance+=vec3(1.,.92,.7);
+     else if(section>.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.55,.50,.40)*(.74+.26*cos(dot(lightSite.xz,vec2(.51,.4))));`)
 }
 const pix = new Uint8Array(512 * 512)
 for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) pix[x + 512 * y] = hash(x, y) * 255
@@ -486,7 +509,7 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
      vec2 edge=abs(fract(gp/dims)-.5);vec2 footprint=fwidth(gp/dims);
      float seam=smoothstep(.477,.498,max(edge.x,edge.y))*(1.-smoothstep(.03,.23,length(footprint)));
      vec3 slab=materialCell(1.,gp/3.3)*1.51;
-     slab=mix(slab,materialCell(1.,mat2(.57,.82,-.82,.57)*gp/5.7)*1.53,.38+.28*haze);
+     slab=mix(slab,vec3(.29,.286,.274),.44);
      result=(flag>.5?materialCell(6.,gp/2.35)*1.82:slab)*(1.-.35*seam);
      result*=.93+.16*texture2D(grain,(floor(gp/dims)+.5)/512.).r;
    }else if(tag.g>tag.r*1.25&&tag.b>tag.r*1.15){
@@ -510,6 +533,11 @@ export function surface(t: T.Texture, asphaltMask: T.Texture) {
    }
    else if(tag.g>tag.b*1.5){result=tag*(.81+materialCell(3.,p/3.).g*1.3+.29*stain+.19*haze);}
    else{result*=.95+.29*stain+.15*speck;}
+   if(tag.b>.56 && tag.r>.28 && tag.g>.25){
+     vec2 joints=abs(fract(gp/vec2(3.8,5.4))-.5);
+     float seam=smoothstep(.494,.499,max(joints.x,joints.y));
+     result=mix(vec3(.286,.284,.268),materialCell(1.,gp/4.)*1.38,.32)*(1.-.13*seam);
+   }
    if(distanceMask>.06){
     vec3 asphalt=materialCell(0.,gp/4.04);vec3 repair=materialCell(7.,gp/5.3);
     vec3 tar=mix(asphalt,repair,smoothstep(.06,.24,haze)*.53)*1.65;

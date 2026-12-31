@@ -54,18 +54,25 @@ export class Walking extends Collision {
               i,
               j,
               b,
+              roadside = [],
+              halls = [],
               passages = [],
               approaches = [],
             }: {
               i: number
               j: number
               b: Building[]
+              roadside?: number[][]
+              halls?: number[][]
               passages?: Passage[]
               approaches?: number[][]
             }) => {
               if (this.tiles.get(key) !== entry) return
               const grid = new Grid()
               grid.buildings(i * 500, j * 500, b)
+              grid.equipment(i*500,j*500,roadside)
+              grid.benches(i*500,j*500,halls)
+              for (const [x,y,a,level,run,rise] of halls) approaches.push([x,y,a,level,run,rise,run])
               if (passages.length) this.tunnels.set(key,passages)
               this.approaches.set(
                 key,

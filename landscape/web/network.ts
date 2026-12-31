@@ -9,6 +9,9 @@ type Tile = {
   ways: Way[]
   passages?: Passage[]
   oneWay?: Record<number,number>
+  roadside?: number[][]
+  controls?: number[][]
+  halls?: number[][]
   points: [number, number, string][]
   joins: number[][]
   b: Building[]
@@ -89,6 +92,7 @@ export class Path {
     return 5
   }
   crossing?: [number, number]
+  beacon?: {light:Signal; axis:number}
   span(e: Edge, d: number, side: number) {
     if (e.deck) {
       const start = this.points.at(-1)
@@ -146,6 +150,7 @@ export class Network {
   lanes = new Grid()
   roads: Edge[] = []
   lights: Signal[] = []
+  legacyLights: Signal[] = []
   lamps:Point[]=[]
   stripes: Path[] = []
   entrances: Path[] = []
@@ -209,7 +214,13 @@ export class Network {
           if (!chain.points.has(node)) chain.points.set(node, s)
         }
       }
-      for (const [x, y, kind] of tile.points) {
+      this.solids.equipment(X,Y,tile.roadside)
+      this.solids.benches(X,Y,tile.halls)
+      for (const [x,y,a,,run] of tile.halls??[])
+        for (const u of [2,run-2]) this.lamps.push({x:X+x+Math.cos(a)*u,y:Y+y+Math.sin(a)*u})
+      for (const [x,y,angle,offset] of tile.controls??[])
+        this.lights.push({x:X+x,y:Y+y,angle,offset,reach:0})
+      for (const [x, y, kind] of tile.controls ? [] : tile.points) {
         if (kind !== 'traffic_signals') continue
         // Match the offset and orientation of the existing signal housing.
         let best = Infinity,
@@ -240,6 +251,7 @@ export class Network {
           reach,
           offset: hash(Math.round(X + x), Math.round(Y + y)) * 38,
         })
+        this.legacyLights.push(this.lights.at(-1)!)
         this.solids.add([[X+x+sx,Y+y+sy]], 0.13)
       }
       for (const [x,y,angle,,, ,length] of tile.approaches??[]) {
@@ -338,7 +350,7 @@ export class Network {
     const centres: Signal[]=[]
     for (const s of this.lights.sort((a,b)=>a.x-b.x||a.y-b.y)) {
       const ref=centres.find(c=>dist(c,s)<18)
-      if(ref)s.offset=(ref.offset+19*axis(ref,Math.cos(s.angle),Math.sin(s.angle)))%38
+      if(ref && s.reach)s.offset=(ref.offset+19*axis(ref,Math.cos(s.angle),Math.sin(s.angle)))%38
       else centres.push(s)
       let best = 8,
         match: Node | undefined
@@ -348,6 +360,14 @@ export class Network {
           match = n
         }
       if (match) match.light = s
+    }
+    for (const path of this.stripes) {
+      const p=path.at(path.length/2), [a,b]=path.points.slice(1,3)
+      let best=11
+      for (const light of this.lights) if (dist(light,p)<best) {
+        best=dist(light,p)
+        path.beacon={light,axis:axis(light,(b.x-a.x)/dist(a,b),(b.y-a.y)/dist(a,b))}
+      }
     }
   }
   density({ x, y }: Point) {

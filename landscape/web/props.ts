@@ -262,7 +262,7 @@ export class Furniture {
           Z = a[j + 2] - n
         if ((X - cam.x) ** 2 + (Z - cam.z) ** 2 > 92500 || hidden?.(X, -Z)) continue
         const k = a[j + 4]
-        this.plant(cam, X, a[j + 1] - 0.085, Z, a[j + 3], k, 0.83 + (k % 31) * 0.011)
+        this.plant(cam, X, a[j + 1] - 0.085, Z, a[j + 3], k & 255, k >= 256 ? .53 : 0.83 + (k % 31) * 0.011)
       }
       for (const [id, u, v, angle, k] of t.decor) {
         const X = x + u,
