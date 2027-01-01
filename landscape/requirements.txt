@@ -3,10 +3,10 @@ shapely==2.1.2
 scipy==1.15.3
 pyproj==3.7.1
 requests==2.33.1
-pyarrow==24.0.0
+pyarrow==26.0.1
 osmium==4.3.2
 msgpack==1.2.3
 rasterio==1.4.4
-Pillow==12.3.0
+Pillow==13.0.0
 psutil==7.2.2
 playwright==1.60.0
